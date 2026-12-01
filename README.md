@@ -68,3 +68,18 @@ playwright/     end-to-end tests
 This project is a derivative of Apache Superset and is distributed under the
 Apache License 2.0 (`LICENSE.txt`). Keep `LICENSE.txt` and `NOTICE`, keep the ASF
 headers on files that came from Superset, and mark files you change as modified.
+
+## Branches
+
+Work follows the phases of the Power BI parity plan (tracker: https://claude.ai/artifact/UTSJCW6JtjPWw5zxfW6zY3).
+
+| Branch | Purpose | Merges into |
+|---|---|---|
+| `main` | Released, working platform | — |
+| `phase/0` … `phase/4` | Integration branch for one phase (0 enable, 1 no-code data & model, 2 report authoring, 3 distribution & Office, 4 AI) | `main`, when the phase is done |
+| `phase/m` | Migration workstreams (converter, DAX translation, reconciliation) | `main` |
+| `p<phase>/<tracker-id>-<name>` | One feature, e.g. `p1/dp10-column-builder` | its `phase/<n>` branch |
+| `feat/fastapi-migration` | Flask → FastAPI rewrite, done after the features | `main`, last |
+
+Every feature branch name starts with its phase and tracker ID, so a branch, its pull
+request and its tracker row can always be matched up.
