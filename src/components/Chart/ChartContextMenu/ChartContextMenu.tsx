@@ -56,6 +56,7 @@ import { ResourceStatus } from 'src/hooks/apiResources/apiResources';
 import { useDrillDetailMenuItems } from '../useDrillDetailMenuItems';
 import { getMenuAdjustedY } from '../utils';
 import { DrillBySubmenu } from '../DrillBy/DrillBySubmenu';
+import { useDrillThroughMenuItem } from 'src/features/drillThrough';
 import DrillDetailModal from '../DrillDetail/DrillDetailModal';
 import { MenuItemTooltip } from '../DisabledMenuItemTooltip';
 import { Dataset } from '../types';
@@ -199,6 +200,17 @@ const ChartContextMenu = (
   }, []);
 
   const drillByModalConfig = selectedDrillByConfig ?? enhancedFilters?.drillBy;
+
+  // va12: dashboards to drill through to for the clicked point.
+  const drillThroughItem = useDrillThroughMenuItem(
+    displayedItems === ContextMenuItem.All ||
+      (Array.isArray(displayedItems) &&
+        displayedItems.includes(ContextMenuItem.DrillToDetail))
+      ? enhancedFilters?.drillToDetail
+      : undefined,
+    dashboardId,
+    () => closeContextMenu(),
+  );
 
   const menuItems: MenuItem[] = [];
 
@@ -421,6 +433,16 @@ const ChartContextMenu = (
         />
       ),
     });
+  }
+
+  if (drillThroughItem) {
+    if (menuItems.length > 0) {
+      menuItems.push({
+        key: 'divider-drill-through',
+        type: 'divider' as const,
+      });
+    }
+    menuItems.push(drillThroughItem);
   }
 
   const open = useCallback(

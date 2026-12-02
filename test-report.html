@@ -1,0 +1,277 @@
+<html><head><meta charset="utf-8"/><title>Test Report</title><style type="text/css">:root {
+  --text-primary: #111;
+  --text-secondary: #4f4f4f;
+  --success: #006633;
+  --success-bright: #80ffbf;
+  --danger: #cc071e;
+  --danger-bright: #fbdfe0;
+  --warning: #995c00;
+  --warning-bright: #ffeea8;
+  --panel: #eee;
+  --border: #949494;
+  --disabled: #6b6b6b;
+}
+
+html,
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-primary);
+}
+body {
+  padding: 2rem 1rem;
+}
+.jesthtml-content {
+  margin: 0 auto;
+  max-width: 70rem;
+}
+header {
+  display: flex;
+  align-items: center;
+}
+#title {
+  margin: 0;
+  flex-grow: 1;
+}
+#logo {
+  height: 4rem;
+}
+#timestamp {
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+#metadata-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.additional-information-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+/** SUMMARY */
+#summary {
+  color: var(--text-primary);
+  display: flex;
+  font-family: monospace;
+  font-size: 1rem;
+}
+#summary > div {
+  margin-right: 0.5rem;
+  background: var(--panel);
+  padding: 1rem;
+  min-width: 15rem;
+}
+#summary > div:last-child {
+  margin-right: 0;
+}
+@media only screen and (max-width: 720px) {
+  #summary {
+    flex-direction: column;
+  }
+  #summary > div {
+    margin-right: 0;
+    margin-top: 1rem;
+  }
+  #summary > div:first-child {
+    margin-top: 0;
+  }
+}
+
+.summary-total {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.summary-passed {
+  color: var(--success);
+  border-left: 0.4rem solid var(--success);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-failed,
+.summary-obsolete-snapshots {
+  color: var(--danger);
+  border-left: 0.4rem solid var(--danger);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-pending {
+  color: var(--warning);
+  border-left: 0.4rem solid var(--warning);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-empty {
+  color: var(--disabled);
+  border-left: 0.4rem solid var(--disabled);
+  margin-bottom: 0.15rem;
+}
+
+.test-result {
+  padding: 1rem;
+  margin-bottom: 0.25rem;
+}
+.test-result:last-child {
+  border: 0;
+}
+.test-result.passed {
+  background-color: var(--success-bright);
+  color: var(--success);
+}
+.test-result.failed {
+  background-color: var(--danger-bright);
+  color: var(--danger);
+}
+.test-result.pending {
+  background-color: var(--warning-bright);
+  color: var(--warning);
+}
+
+.test-info {
+  display: flex;
+  justify-content: space-between;
+}
+.test-suitename {
+  width: 20%;
+  text-align: left;
+  font-weight: bold;
+  word-break: break-word;
+}
+.test-title {
+  width: 40%;
+  text-align: left;
+  font-style: italic;
+}
+.test-status {
+  width: 20%;
+  text-align: right;
+}
+.test-duration {
+  width: 10%;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.failureMessages {
+  padding: 0 1rem;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--danger);
+}
+.failureMessages.suiteFailure {
+  border-top: none;
+}
+.failureMsg {
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+
+.suite-container {
+  margin-bottom: 1rem;
+}
+.suite-info {
+  padding: 1rem;
+  background-color: var(--panel);
+  color: var(--text-secondary);
+  border: 0.15rem solid;
+  border-color: var(--panel);
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+.suite-info:hover {
+  border-color: var(--border);
+  cursor: pointer;
+}
+.suite-info .suite-path {
+  word-break: break-all;
+  flex-grow: 1;
+  font-family: monospace;
+  font-size: 1rem;
+}
+.suite-info .suite-time {
+  margin-left: 1rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.85rem;
+}
+.suite-info .suite-time.warn {
+  background-color: var(--danger);
+  color: #fff;
+}
+.suite-info:before {
+  content: "\2303";
+  display: inline-block;
+  margin-right: 1rem;
+  transform: rotate(180deg) translateY(0.15rem);
+}
+.suite-container[open] .suite-info:before {
+  transform: rotate(0deg) translateY(0.15rem);
+}
+
+/* CONSOLE LOGS */
+.suite-consolelog {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: var(--panel);
+}
+.suite-consolelog-header {
+  font-weight: bold;
+}
+.suite-consolelog-item {
+  padding: 0.5rem;
+}
+.suite-consolelog-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-consolelog-item-origin {
+  color: var(--text-secondary);
+  font-weight: bold;
+}
+.suite-consolelog-item-message {
+  color: var(--text-primary);
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+
+/* OBSOLETE SNAPSHOTS */
+.suite-obsolete-snapshots {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: var(--danger-bright);
+  color: var(--danger);
+}
+.suite-obsolete-snapshots-header {
+  font-weight: bold;
+}
+.suite-obsolete-snapshots-item {
+  padding: 0.5rem;
+}
+.suite-obsolete-snapshots-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-obsolete-snapshots-item-message {
+  color: var(--text-primary);
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+</style></head><body><main class="jesthtml-content"><header><h1 id="title">Test Report</h1></header><section id="metadata-container"><div id="timestamp">Started: 2026-12-02 07:52:54</div><div id="summary"><div id="suite-summary"><div class="summary-total">Suites (7)</div><div class="summary-passed ">7 passed</div><div class="summary-failed  summary-empty">0 failed</div><div class="summary-pending  summary-empty">0 pending</div></div><div id="test-summary"><div class="summary-total">Tests (137)</div><div class="summary-passed ">137 passed</div><div class="summary-failed  summary-empty">0 failed</div><div class="summary-pending  summary-empty">0 pending</div></div></div></section><details id="suite-1" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.invariants.test.ts</div><div class="suite-time">0.781s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">dropCommentLines: strips comments structurally, not by leading marker</div><div class="test-status">passed</div><div class="test-duration">0.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">no file outside navigationUtils.ts imports from pathUtils</div><div class="test-status">passed</div><div class="test-duration">0.069s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">no raw absolute-path href in JSX outside the migration allow-list</div><div class="test-status">passed</div><div class="test-duration">0.054s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">RAW_HREF_ABSOLUTE_PATH_ALLOWLIST has no stale entries</div><div class="test-status">passed</div><div class="test-duration">0.054s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">applicationRoot() is called only from sanctioned modules</div><div class="test-status">passed</div><div class="test-duration">0.055s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">APPLICATION_ROOT_CALL_ALLOWLIST has no stale entries</div><div class="test-status">passed</div><div class="test-duration">0.055s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">no direct window.open/window.location navigation outside navigationUtils</div><div class="test-status">passed</div><div class="test-duration">0.055s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">DIRECT_DOM_NAV_SANCTIONED has no stale entries</div><div class="test-status">passed</div><div class="test-duration">0.055s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">DIRECT_DOM_NAV_ALLOWLIST has no stale entries</div><div class="test-status">passed</div><div class="test-duration">0.057s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">no hard-coded /superset/ path literals outside the migration allow-list</div><div class="test-status">passed</div><div class="test-duration">0.052s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">HARDCODED_SUPERSET_LITERAL_ALLOWLIST has no stale entries</div><div class="test-status">passed</div><div class="test-duration">0.052s</div></div></div></div></details><details id="suite-2" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.schemes.test.ts</div><div class="suite-time warn">7.552s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: data: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.419s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: vbscript: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.249s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: file: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.229s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: blob: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.226s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: chrome: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.224s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: about: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.227s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: DATA: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.234s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">subdir deploy: VBScript: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.232s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: data: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.255s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: vbscript: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.241s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: file: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.246s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: blob: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: chrome: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.214s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: about: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.221s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: DATA: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.229s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab neutralises dangerous schemes by appRoot prefix</div><div class="test-title">root deploy: VBScript: is neutralised into a prefixed path segment</div><div class="test-status">passed</div><div class="test-duration">0.236s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes data: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.23s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes vbscript: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes file: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.218s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes blob: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.226s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes chrome: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes about: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes DATA: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.225s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect neutralises dangerous schemes by appRoot prefix</div><div class="test-title">redirect prefixes VBScript: without executing the scheme</div><div class="test-status">passed</div><div class="test-duration">0.231s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for data: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.22s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for vbscript: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.21s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for file: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.212s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for blob: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.214s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for chrome: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.223s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for about: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.213s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for DATA: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.227s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl neutralises dangerous schemes</div><div class="test-title">subdir deploy: shareable URL for VBScript: is a prefixed path on this origin</div><div class="test-status">passed</div><div class="test-duration">0.215s</div></div></div></div></details><details id="suite-3" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.AppLink.test.tsx</div><div class="suite-time">1.354s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">renders an anchor with prefixed href under subdirectory deployment</div><div class="test-status">passed</div><div class="test-duration">0.006s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">passes through other anchor props</div><div class="test-status">passed</div><div class="test-duration">0.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">passes absolute URLs through without prefixing</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">throws on a backslash-laden authority-spoof href</div><div class="test-status">passed</div><div class="test-duration">0.011s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">throws on a protocol-relative href</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-4" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.directDom.test.tsx</div><div class="suite-time">0.88s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">helpers hand the correct single-prefix URL to the DOM under both deployments</div><div class="test-status">passed</div><div class="test-duration">0.49s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">openInNewTab / redirect reject open-redirect URL shapes</div><div class="test-status">passed</div><div class="test-duration">0.267s</div></div></div></div></details><details id="suite-5" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.appRoot.test.tsx</div><div class="suite-time">0.8s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">ensureAppRoot composes correctly under both deployments</div><div class="test-status">passed</div><div class="test-duration">0.455s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">ensureAppRoot is idempotent on already-prefixed paths under /superset</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div></div></details><details id="suite-6" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/features/drillThrough/api.test.ts</div><div class="suite-time">0.449s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">only the fields the target accepts go into its URL</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">a dashboard slug is used when it has one</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename"> </div><div class="test-title">clicked values come from equality filters</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-7" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/Users/saurabhkumar.jha/PycharmProjects/mdp-analytical-platform-fe/src/utils/navigationUtils.test.ts</div><div class="suite-time warn">18.416s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">passes router-relative path through unchanged when application root is empty</div><div class="test-status">passed</div><div class="test-duration">0.45s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">prefixes router-relative path with application root under subdirectory deployment</div><div class="test-status">passed</div><div class="test-duration">0.232s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">prefixes correctly for nested subdirectory roots</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">passes absolute URLs through unchanged regardless of application root</div><div class="test-status">passed</div><div class="test-duration">0.232s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">passes mailto: URLs through unchanged</div><div class="test-status">passed</div><div class="test-duration">0.235s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">uses noopener noreferrer for security on every call</div><div class="test-status">passed</div><div class="test-duration">0.226s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses protocol-relative URLs to block open-redirect via `//evil.com`</div><div class="test-status">passed</div><div class="test-duration">0.224s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses scheme-without-authority URL http:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses scheme-without-authority URL https:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.227s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses scheme-without-authority URL HTTP:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.246s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses scheme-without-authority URL ftp:evil.example.com/file</div><div class="test-status">passed</div><div class="test-duration">0.227s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "\t//evil.example.com" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.233s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "\n//evil.example.com" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.241s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "\r//evil.example.com" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.236s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "‎/foo" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.232s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "​/foo" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL "﻿/foo" containing control or zero-width chars</div><div class="test-status">passed</div><div class="test-duration">0.229s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ‪/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.226s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ‫/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.224s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ‬/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ‭/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.218s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ‮/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.215s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ⁦/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.235s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ⁧/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.237s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ⁨/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab</div><div class="test-title">refuses URL containing ⁩/foo bidi formatting mark</div><div class="test-status">passed</div><div class="test-duration">0.22s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">sets window.location.href to the unprefixed path under empty root</div><div class="test-status">passed</div><div class="test-duration">0.221s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">prefixes the path under a subdirectory deployment</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">passes absolute URLs through unchanged</div><div class="test-status">passed</div><div class="test-duration">0.21s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">does not double-encode percent-encoded query strings</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for /\evil.com under empty app root</div><div class="test-status">passed</div><div class="test-duration">0.223s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for /\evil.com under /superset app root</div><div class="test-status">passed</div><div class="test-duration">0.233s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for https://good@evil.com (userinfo)</div><div class="test-status">passed</div><div class="test-duration">0.208s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for //evil.com (already-blocked regression)</div><div class="test-status">passed</div><div class="test-duration">0.207s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL http:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.211s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL https:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.219s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL HTTP:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.219s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">redirect</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL ftp:evil.example.com/file</div><div class="test-status">passed</div><div class="test-duration">0.221s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for /\evil.com (default href)</div><div class="test-status">passed</div><div class="test-duration">0.235s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for /\evil.com (newWindow path)</div><div class="test-status">passed</div><div class="test-duration">0.221s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL http:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.22s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL https:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.213s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL HTTP:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.233s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">falls back to "/" + console.error for scheme-without-authority URL ftp:evil.example.com/file</div><div class="test-status">passed</div><div class="test-duration">0.226s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">refuses scheme-without-authority URL on the newWindow path</div><div class="test-status">passed</div><div class="test-duration">0.232s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">passes legitimate router-relative path through unchanged</div><div class="test-status">passed</div><div class="test-duration">0.234s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">uses window.location.assign (not href) for a router-relative path when { assign: true }</div><div class="test-status">passed</div><div class="test-duration">0.219s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo</div><div class="test-title">uses window.location.assign for an external URL when { assign: true }</div><div class="test-status">passed</div><div class="test-duration">0.216s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">no-ops + console.error for /\evil.com (does NOT trigger full-page nav)</div><div class="test-status">passed</div><div class="test-duration">0.216s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">no-ops + console.error for scheme-without-authority URL http:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.219s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">no-ops + console.error for scheme-without-authority URL https:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.215s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">no-ops + console.error for scheme-without-authority URL HTTP:evil.example.com/phish</div><div class="test-status">passed</div><div class="test-duration">0.203s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">no-ops + console.error for scheme-without-authority URL ftp:evil.example.com/file</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">passes legitimate router-relative path through to pushState</div><div class="test-status">passed</div><div class="test-duration">0.212s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">uses replaceState (not pushState) when { replace: true }</div><div class="test-status">passed</div><div class="test-duration">0.209s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">does not double-encode percent-encoded rison paths (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.201s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">single-encodes raw spaces and unicode path segments (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.197s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">preserves intentionally double-encoded %2520 (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.201s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">preserves literal %25 followed by hex (%25AB) (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.21s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">preserves lowercase hex escapes (%2f) (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.223s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateWithState</div><div class="test-title">single-encodes an invalid percent sequence (%zz) (pushState)</div><div class="test-status">passed</div><div class="test-duration">0.231s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">returns origin + unprefixed path under empty root</div><div class="test-status">passed</div><div class="test-duration">0.222s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">returns origin + prefixed path under subdirectory deployment</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">throws for /\evil.com under empty app root (composition pin)</div><div class="test-status">passed</div><div class="test-duration">0.203s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">throws for /\evil.com under /superset app root (composition pin)</div><div class="test-status">passed</div><div class="test-duration">0.223s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">throws for //evil.com (already-blocked regression)</div><div class="test-status">passed</div><div class="test-duration">0.214s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getShareableUrl</div><div class="test-title">throws for https://good@evil.com (userinfo)</div><div class="test-status">passed</div><div class="test-duration">0.219s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab — sibling-site coverage</div><div class="test-title">throws for /\evil.com under empty app root and never calls window.open</div><div class="test-status">passed</div><div class="test-duration">0.235s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab — sibling-site coverage</div><div class="test-title">throws for /\evil.com under /superset app root and never calls window.open</div><div class="test-status">passed</div><div class="test-duration">0.218s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openInNewTab — sibling-site coverage</div><div class="test-title">throws for https://good@evil.com (userinfo)</div><div class="test-status">passed</div><div class="test-duration">0.208s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo duplicate-assign suppression</div><div class="test-title">ignores a repeated assign to the same URL within the dedupe window</div><div class="test-status">passed</div><div class="test-duration">0.217s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo duplicate-assign suppression</div><div class="test-title">assigns different URLs in quick succession</div><div class="test-status">passed</div><div class="test-duration">0.266s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">navigateTo duplicate-assign suppression</div><div class="test-title">assigns the same URL again once the dedupe window has elapsed</div><div class="test-status">passed</div><div class="test-duration">0.289s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">openBlankTab opens the placeholder without noopener so the handle is usable</div><div class="test-status">passed</div><div class="test-duration">0.212s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">openBlankTab returns null when the browser blocks the popup</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab points a live claimed tab at the resolved URL</div><div class="test-status">passed</div><div class="test-duration">0.21s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab prefixes the app root before replacing</div><div class="test-status">passed</div><div class="test-duration">0.231s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab falls back to a fresh window.open when the tab is null</div><div class="test-status">passed</div><div class="test-duration">0.209s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab falls back when the claimed tab was already closed</div><div class="test-status">passed</div><div class="test-duration">0.205s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab does not expose the opener-connected tab to an external URL</div><div class="test-status">passed</div><div class="test-duration">0.215s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">navigateOpenedTab validates the URL before touching a claimed tab</div><div class="test-status">passed</div><div class="test-duration">0.211s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">openBlankTab / navigateOpenedTab / closeOpenedTab</div><div class="test-title">closeOpenedTab closes a live tab and no-ops on null or already-closed</div><div class="test-status">passed</div><div class="test-duration">0.205s</div></div></div></div></details></main></body></html>
