@@ -452,3 +452,50 @@ test('matrixify_mode_rows enabled should not render component', () => {
   });
   expect(container).toBeEmptyDOMElement();
 });
+
+test('a hierarchy offers the next level of the clicked field', async () => {
+  const onSelection = jest.fn();
+  renderSubmenu({
+    dataset: {
+      ...mockDataset,
+      hierarchies: [
+        { id: 'h1', name: 'Product', levels: ['col1', 'col2', 'col3'] },
+        { id: 'h2', name: 'Other', levels: ['col9', 'col10'] },
+      ],
+    },
+    drillByConfig: {
+      filters: [{ col: 'col2', op: '==', val: 'Bikes' }],
+      groupbyFieldName: 'groupby',
+    },
+    onSelection,
+  });
+  await expectDrillByEnabled();
+  const section = await screen.findByTestId('drill-down-hierarchy');
+  expect(within(section).getByText('Drill down')).toBeInTheDocument();
+  // Only the hierarchy that contains the clicked field, one level down.
+  expect(within(section).getByText('col3')).toBeInTheDocument();
+  expect(within(section).queryByText('col10')).not.toBeInTheDocument();
+  await userEvent.click(within(section).getByText('col3'));
+  expect(onSelection).toHaveBeenCalledWith(
+    expect.objectContaining({ column_name: 'col3' }),
+    expect.objectContaining({
+      filters: [{ col: 'col2', op: '==', val: 'Bikes' }],
+    }),
+  );
+});
+
+test('no drill-down section at the last level of a hierarchy', async () => {
+  renderSubmenu({
+    dataset: {
+      ...mockDataset,
+      hierarchies: [{ id: 'h1', name: 'Product', levels: ['col1', 'col2'] }],
+    },
+    drillByConfig: {
+      filters: [{ col: 'col2', op: '==', val: 'x' }],
+      groupbyFieldName: 'groupby',
+    },
+  });
+  await expectDrillByEnabled();
+  await screen.findByTestId('drill-by-submenu');
+  expect(screen.queryByTestId('drill-down-hierarchy')).not.toBeInTheDocument();
+});

@@ -192,6 +192,23 @@ export const DrillBySubmenu = ({
     ],
   );
 
+  // Hierarchies (md06): from the clicked field, the next level down.
+  const drillDowns = useMemo(() => {
+    const clicked = ensureIsArray(effectiveDrillByConfig?.filters)
+      .map(filter => filter.col)
+      .filter((col): col is string => typeof col === 'string');
+    const known = [
+      ...ensureIsArray(dataset?.drillable_columns),
+      ...ensureIsArray(dataset?.columns),
+    ];
+    return ensureIsArray(dataset?.hierarchies).flatMap(hierarchy => {
+      const level = hierarchy.levels.findIndex(name => clicked.includes(name));
+      const next = level >= 0 ? hierarchy.levels[level + 1] : undefined;
+      const column = next && known.find(col => col.column_name === next);
+      return column ? [{ hierarchy: hierarchy.name, column }] : [];
+    });
+  }, [dataset, effectiveDrillByConfig]);
+
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
     if (popoverOpen) {
@@ -361,6 +378,35 @@ export const DrillBySubmenu = ({
           `}
           value={searchInput}
         />
+      )}
+      {drillDowns.length > 0 && (
+        <div
+          data-test="drill-down-hierarchy"
+          css={css`
+            margin-bottom: ${theme.sizeUnit * 2}px;
+            padding-bottom: ${theme.sizeUnit * 2}px;
+            border-bottom: 1px solid ${theme.colorSplit};
+          `}
+        >
+          <div
+            css={css`
+              color: ${theme.colorTextSecondary};
+              margin-bottom: ${theme.sizeUnit}px;
+            `}
+          >
+            {t('Drill down')}
+          </div>
+          {drillDowns.map(({ hierarchy, column }) => (
+            <VirtualizedMenuItem
+              key={`${hierarchy}-${column.column_name}`}
+              tooltipText={t('Next level in %s', hierarchy)}
+              onClick={e => handleSelection(e, column)}
+              style={{ height: 32 }}
+            >
+              {column.verbose_name || column.column_name}
+            </VirtualizedMenuItem>
+          ))}
+        </div>
       )}
       {isLoadingDataset ? (
         <div
