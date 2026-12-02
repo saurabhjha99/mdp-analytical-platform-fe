@@ -23,3 +23,9 @@ export { StepForm } from './StepForm';
 export { StepModal } from './StepModal';
 export { AppliedSteps } from './AppliedSteps';
 export { EnterDataModal } from './EnterDataModal';
+export {
+  ColumnProfilePanel,
+  ColumnQuality,
+  formatValue,
+  percent,
+} from './ColumnProfile';

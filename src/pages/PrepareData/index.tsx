@@ -27,6 +27,8 @@ import {
   Flex,
   Input,
   Loading,
+  Select,
+  Switch,
   Table,
   Tag,
   Typography,
@@ -36,6 +38,9 @@ import { Icons } from '@superset-ui/core/components/Icons';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
 import {
   AppliedSteps,
+  ColumnProfile,
+  ColumnProfilePanel,
+  ColumnQuality,
   EnterDataModal,
   loadDataset,
   loadDatasetOptions,
@@ -47,6 +52,9 @@ import {
   starterStep,
   StepType,
   PreviewColumn,
+  profileColumn,
+  profileRecipe,
+  TableProfile,
 } from 'src/features/prepareData';
 
 const PREVIEW_ROWS = 100;
@@ -116,6 +124,17 @@ export default function PrepareData() {
   const [showSql, setShowSql] = useState(false);
   const [enteringData, setEnteringData] = useState(false);
   const [datasetNames, setDatasetNames] = useState<Record<number, string>>({});
+  // Column profiling (dp14), like Power Query's column quality and profile.
+  const [profiling, setProfiling] = useState(params.get('profile') === '1');
+  const [sample, setSample] = useState(true);
+  const [tableProfile, setTableProfile] = useState<TableProfile | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [columnName, setColumnName] = useState<string | null>(null);
+  const [columnProfile, setColumnProfile] = useState<ColumnProfile | null>(
+    null,
+  );
+  const [columnLoading, setColumnLoading] = useState(false);
+  const [columnError, setColumnError] = useState<string | null>(null);
 
   // Names for the datasets merge and append steps read, for their summaries.
   useEffect(() => {
@@ -191,6 +210,68 @@ export default function PrepareData() {
       live = false;
     };
   }, [sourceId, steps, selected]);
+
+  useEffect(() => {
+    if (!sourceId || !profiling) return undefined;
+    let live = true;
+    profileRecipe({ dataset_id: sourceId, steps }, selected, sample)
+      .then(result => {
+        if (!live) return;
+        setTableProfile(result);
+        setProfileError(null);
+      })
+      .catch(err => {
+        if (!live) return;
+        setTableProfile(null);
+        setProfileError(err.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [sourceId, steps, selected, profiling, sample]);
+
+  // The clicked column, or the first one when it isn't there at this step.
+  const profiledColumn =
+    preview?.columns.find(column => column.name === columnName)?.name ??
+    preview?.columns[0]?.name ??
+    null;
+
+  useEffect(() => {
+    if (!sourceId || !profiling || !profiledColumn) return undefined;
+    let live = true;
+    setColumnLoading(true);
+    profileColumn(
+      { dataset_id: sourceId, steps },
+      selected,
+      sample,
+      profiledColumn,
+    )
+      .then(result => {
+        if (!live) return;
+        setColumnProfile(result);
+        setColumnError(null);
+      })
+      .catch(err => {
+        if (!live) return;
+        setColumnProfile(null);
+        setColumnError(err.message);
+      })
+      .finally(() => live && setColumnLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [sourceId, steps, selected, profiling, sample, profiledColumn]);
+
+  const statsByName = useMemo(
+    () =>
+      Object.fromEntries(
+        (profiling && tableProfile ? tableProfile.columns : []).map(stats => [
+          stats.name,
+          stats,
+        ]),
+      ),
+    [profiling, tableProfile],
+  );
 
   const columnsBefore = async (index: number) =>
     sourceId
@@ -290,11 +371,33 @@ export default function PrepareData() {
     key: column.name,
     dataIndex: column.name,
     title: (
-      <Flex gap={4} align="center">
-        <Tag>{TYPE_LABELS[column.type] ?? column.type}</Tag>
-        <span>{column.name}</span>
+      <Flex vertical gap={4}>
+        <Flex gap={4} align="center">
+          <Tag>{TYPE_LABELS[column.type] ?? column.type}</Tag>
+          <Typography.Text
+            strong={profiling && column.name === profiledColumn}
+            type={
+              profiling && column.name === profiledColumn
+                ? 'success'
+                : undefined
+            }
+          >
+            {column.name}
+          </Typography.Text>
+        </Flex>
+        {statsByName[column.name] && (
+          <ColumnQuality stats={statsByName[column.name]} />
+        )}
       </Flex>
     ),
+    onHeaderCell: () =>
+      profiling
+        ? {
+            onClick: () => setColumnName(column.name),
+            style: { cursor: 'pointer' },
+            title: t('Profile %s', column.name),
+          }
+        : {},
     render: (value: unknown) =>
       value === null || value === undefined ? (
         <Typography.Text type="secondary" italic>
@@ -390,60 +493,116 @@ export default function PrepareData() {
 
         {sourceId && (
           <Flex gap="middle" align="start">
-            <Panel style={{ flex: 1 }}>
-              <Flex vertical gap="small">
-                <Flex justify="space-between" align="center">
-                  <Typography.Text strong>
-                    {selected === 0
-                      ? t('Source data')
-                      : t('Data after step %s', selected)}
-                  </Typography.Text>
-                  <Flex gap="small" align="center">
-                    {preview && (
-                      <Typography.Text type="secondary">
-                        {t(
-                          '%s columns · %s rows shown',
-                          preview.columns.length,
-                          preview.data.length,
-                        )}
-                      </Typography.Text>
-                    )}
-                    <Button
-                      buttonStyle="link"
-                      onClick={() => setShowSql(!showSql)}
-                      disabled={!preview}
-                    >
-                      {showSql ? t('Hide SQL') : t('View SQL')}
-                    </Button>
+            <Flex vertical gap="middle" style={{ flex: 1, minWidth: 0 }}>
+              <Panel>
+                <Flex vertical gap="small">
+                  <Flex justify="space-between" align="center">
+                    <Typography.Text strong>
+                      {selected === 0
+                        ? t('Source data')
+                        : t('Data after step %s', selected)}
+                    </Typography.Text>
+                    <Flex gap="small" align="center" wrap="wrap">
+                      <Flex gap={6} align="center">
+                        <Switch
+                          size="small"
+                          checked={profiling}
+                          onChange={setProfiling}
+                          aria-label={t('Column profile')}
+                          data-test="profile-toggle"
+                        />
+                        <Typography.Text>{t('Column profile')}</Typography.Text>
+                      </Flex>
+                      {profiling && (
+                        <div style={{ width: 210 }}>
+                          <Select
+                            ariaLabel={t('Rows to profile')}
+                            value={sample ? 'sample' : 'all'}
+                            onChange={value => setSample(value === 'sample')}
+                            options={[
+                              {
+                                value: 'sample',
+                                label: t('Based on top 1,000 rows'),
+                              },
+                              {
+                                value: 'all',
+                                label: t('Based on entire dataset'),
+                              },
+                            ]}
+                          />
+                        </div>
+                      )}
+                      {preview && (
+                        <Typography.Text type="secondary">
+                          {t(
+                            '%s columns · %s rows shown',
+                            preview.columns.length,
+                            preview.data.length,
+                          )}
+                        </Typography.Text>
+                      )}
+                      <Button
+                        buttonStyle="link"
+                        onClick={() => setShowSql(!showSql)}
+                        disabled={!preview}
+                      >
+                        {showSql ? t('Hide SQL') : t('View SQL')}
+                      </Button>
+                    </Flex>
                   </Flex>
+                  {error && <Alert type="error" message={error} />}
+                  {showSql && preview && (
+                    <Typography.Paragraph code copyable>
+                      {preview.sql}
+                    </Typography.Paragraph>
+                  )}
+                  {loading && !preview ? (
+                    <Loading position="inline-centered" />
+                  ) : (
+                    preview && (
+                      <Table
+                        data={preview.data.map((row, index) => ({
+                          ...row,
+                          __key: index,
+                        }))}
+                        rowKey="__key"
+                        columns={tableColumns}
+                        size={TableSize.Small}
+                        usePagination={false}
+                        scroll={{ x: 'max-content', y: 520 }}
+                        loading={loading}
+                        locale={{ emptyText: t('No rows') }}
+                      />
+                    )
+                  )}
+                  {profiling && profileError && (
+                    <Alert type="warning" message={profileError} />
+                  )}
                 </Flex>
-                {error && <Alert type="error" message={error} />}
-                {showSql && preview && (
-                  <Typography.Paragraph code copyable>
-                    {preview.sql}
-                  </Typography.Paragraph>
-                )}
-                {loading && !preview ? (
-                  <Loading position="inline-centered" />
-                ) : (
-                  preview && (
-                    <Table
-                      data={preview.data.map((row, index) => ({
-                        ...row,
-                        __key: index,
-                      }))}
-                      rowKey="__key"
-                      columns={tableColumns}
-                      size={TableSize.Small}
-                      usePagination={false}
-                      scroll={{ x: 'max-content', y: 520 }}
-                      loading={loading}
-                      locale={{ emptyText: t('No rows') }}
-                    />
-                  )
-                )}
-              </Flex>
-            </Panel>
+              </Panel>
+              {profiling && profiledColumn && (
+                <Panel>
+                  <ColumnProfilePanel
+                    column={profiledColumn}
+                    profile={columnProfile}
+                    loading={columnLoading && !columnProfile}
+                    error={columnError}
+                  />
+                  <Typography.Text
+                    type="secondary"
+                    style={{ display: 'block', marginTop: 8 }}
+                  >
+                    {sample
+                      ? t(
+                          'Column profiling based on the top 1,000 rows. Click a column heading to profile it.',
+                        )
+                      : t(
+                          'Column profiling based on the entire dataset. Click a column heading to profile it.',
+                        )}
+                  </Typography.Text>
+                </Panel>
+              )}
+            </Flex>
             <Panel style={{ flex: '0 0 380px' }}>
               <AppliedSteps
                 sourceLabel={sourceLabel}
