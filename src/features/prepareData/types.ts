@@ -111,6 +111,8 @@ export type Step = StepBase &
         prefix?: string;
         ignore_case?: boolean;
         ignore_spaces?: boolean;
+        /** Fuzzy merge (dp17): match by similarity, 0.3 to 1. */
+        similarity_threshold?: number | null;
       }
     | { type: 'append'; dataset_ids: number[] }
   );

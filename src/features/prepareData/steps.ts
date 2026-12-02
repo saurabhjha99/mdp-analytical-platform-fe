@@ -305,7 +305,14 @@ export function summarize(
     case 'pivot':
       return `${step.column} → ${list(step.values.map(String))}`;
     case 'merge':
-      return t('%s, %s join', named(step.dataset_id), step.how ?? 'left');
+      return step.similarity_threshold
+        ? t(
+            '%s, fuzzy %s join (%s%%)',
+            named(step.dataset_id),
+            step.how ?? 'left',
+            Math.round(step.similarity_threshold * 100),
+          )
+        : t('%s, %s join', named(step.dataset_id), step.how ?? 'left');
     case 'append':
       return list(step.dataset_ids.map(named));
     default:
