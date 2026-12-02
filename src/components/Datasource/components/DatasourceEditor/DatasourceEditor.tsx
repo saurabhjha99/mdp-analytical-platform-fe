@@ -94,6 +94,7 @@ import { DatabaseSelector } from '../../../DatabaseSelector';
 import type { DatabaseObject } from '../../../DatabaseSelector/types';
 import SpatialControl from 'src/explore/components/controls/SpatialControl';
 import CollectionTable from '../CollectionTable';
+import { ColumnBuilderLauncher } from 'src/features/columnBuilder/ColumnBuilderLauncher';
 import Fieldset from '../Fieldset';
 import Field from '../Field';
 import {
@@ -3258,6 +3259,18 @@ function DatasourceEditor({
             <DefaultColumnSettingsTitle>
               {t('Column Settings')}
             </DefaultColumnSettingsTitle>
+            <ColumnBuilderLauncher
+              datasourceId={datasource.id}
+              sourceColumns={[
+                ...databaseColumns,
+                ...calculatedColumns.filter(column => column.id),
+              ]}
+              calculatedColumns={calculatedColumns}
+              allColumnNames={[...databaseColumns, ...calculatedColumns].map(
+                column => column.column_name,
+              )}
+              onChange={cols => setColumns({ calculatedColumns: cols })}
+            />
             <Input.Search
               placeholder={t('Search calculated columns by name')}
               value={calculatedColumnSearchTerm}

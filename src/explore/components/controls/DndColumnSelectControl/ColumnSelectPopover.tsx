@@ -56,6 +56,8 @@ import sqlKeywords from 'src/SqlLab/utils/sqlKeywords';
 import { getColumnKeywords } from 'src/explore/controlUtils/getColumnKeywords';
 import { StyledColumnOption } from 'src/explore/components/optionRenderers';
 import SQLEditorWithValidation from 'src/components/SQLEditorWithValidation';
+import { ColumnBuilderModal } from 'src/features/columnBuilder/ColumnBuilderModal';
+import type { BuiltColumn } from 'src/features/columnBuilder/types';
 import {
   POPOVER_INITIAL_HEIGHT,
   POPOVER_INITIAL_WIDTH,
@@ -182,6 +184,7 @@ const ColumnSelectPopover = ({
   const [initialAdhocColumn, initialCalculatedColumn, initialSimpleColumn] =
     getInitialColumnValues(editedColumn, savedClassification);
 
+  const [showColumnBuilder, setShowColumnBuilder] = useState(false);
   const [adhocColumn, setAdhocColumn] = useState<AdhocColumn | undefined>(
     initialAdhocColumn,
   );
@@ -842,6 +845,33 @@ const ColumnSelectPopover = ({
             disabled: effectiveDisabledTabs.has(TABS_KEYS.SQL_EXPRESSION),
             children: (
               <>
+                {datasourceType === 'table' && datasource?.id && (
+                  <Button
+                    buttonSize="small"
+                    buttonStyle="link"
+                    onClick={() => setShowColumnBuilder(true)}
+                  >
+                    {t('Build without SQL…')}
+                  </Button>
+                )}
+                {showColumnBuilder && datasource?.id && (
+                  <ColumnBuilderModal
+                    show
+                    onHide={() => setShowColumnBuilder(false)}
+                    datasourceId={Number(datasource.id)}
+                    columns={columns}
+                    existingNames={columns.map(column => column.column_name)}
+                    onSave={(built: BuiltColumn) => {
+                      setShowColumnBuilder(false);
+                      onChange({
+                        label: built.verbose_name || built.column_name,
+                        sqlExpression: built.expression,
+                        expressionType: 'SQL',
+                      });
+                      onClose();
+                    }}
+                  />
+                )}
                 <SQLEditorWithValidation
                   value={
                     adhocColumn?.sqlExpression ||
