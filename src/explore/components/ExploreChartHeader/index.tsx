@@ -48,6 +48,12 @@ import { setSaveChartModalVisibility } from 'src/explore/actions/saveModalAction
 import { applyColors, resetColors } from 'src/utils/colorScheme';
 import ReportModal from 'src/features/reports/ReportModal';
 import { ShareModal } from 'src/features/share';
+import {
+  canSubscribe,
+  KPI_VIZ_TYPES,
+  KpiAlertModal,
+  SubscribeModal,
+} from 'src/features/subscriptions';
 import { makeUrl } from 'src/utils/navigationUtils';
 import { deleteActiveReport } from 'src/features/reports/ReportModal/actions';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
@@ -385,6 +391,16 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
   );
 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
+  const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
+  const canSubscribeChart =
+    Boolean(slice?.slice_id) &&
+    !isVersionPreviewActive &&
+    isUserWithPermissionsAndRoles(user) &&
+    canSubscribe(user.roles);
+  const canSetAlert =
+    canSubscribeChart &&
+    KPI_VIZ_TYPES.includes(slice?.form_data?.viz_type ?? '');
   const canShareChart =
     Boolean(slice?.slice_id) &&
     !isVersionPreviewActive &&
@@ -402,6 +418,28 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
   const rightPanelAdditionalItems = useMemo(
     () => (
       <>
+        {canSetAlert && (
+          <Button
+            buttonStyle="secondary"
+            onClick={() => setIsAlertModalOpen(true)}
+            data-test="set-alert-button"
+            icon={<Icons.BellOutlined />}
+            style={{ marginRight: 8 }}
+          >
+            {t('Set alert')}
+          </Button>
+        )}
+        {canSubscribeChart && (
+          <Button
+            buttonStyle="secondary"
+            onClick={() => setIsSubscribeModalOpen(true)}
+            data-test="subscribe-chart-button"
+            icon={<Icons.MailOutlined />}
+            style={{ marginRight: 8 }}
+          >
+            {t('Subscribe')}
+          </Button>
+        )}
         {canShareChart && (
           <Button
             buttonStyle="secondary"
@@ -434,7 +472,14 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
         </Tooltip>
       </>
     ),
-    [canShareChart, isVersionPreviewActive, saveDisabled, showModal],
+    [
+      canSetAlert,
+      canShareChart,
+      canSubscribeChart,
+      isVersionPreviewActive,
+      saveDisabled,
+      showModal,
+    ],
   );
 
   const menuDropdownProps = useMemo(
@@ -469,6 +514,23 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
         />
       )}
 
+      {isSubscribeModalOpen && slice?.slice_id && (
+        <SubscribeModal
+          show
+          kind="chart"
+          target={{ chartId: slice.slice_id }}
+          title={sliceName ?? ''}
+          onHide={() => setIsSubscribeModalOpen(false)}
+        />
+      )}
+      {isAlertModalOpen && slice?.slice_id && (
+        <KpiAlertModal
+          show
+          chartId={slice.slice_id}
+          chartName={sliceName ?? ''}
+          onHide={() => setIsAlertModalOpen(false)}
+        />
+      )}
       {isShareModalOpen && slice?.slice_id && (
         <ShareModal
           show
