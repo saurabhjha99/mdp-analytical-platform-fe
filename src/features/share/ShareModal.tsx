@@ -253,10 +253,13 @@ export function ShareModal({
               )}
               {!sharingGrantsData() && (
                 <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {t(
-                    'People also need access to the data behind this %s to see its charts.',
-                    noun,
-                  )}
+                  {resource === 'dashboard'
+                    ? t(
+                        'People also need access to the data behind this dashboard to see its charts.',
+                      )
+                    : t(
+                        'People also need access to the data behind this chart to see it.',
+                      )}
                 </Typography.Text>
               )}
               <Checkbox
