@@ -68,6 +68,8 @@ export interface SemanticModel {
   hierarchies?: Hierarchy[];
   /** md08: field → the field that orders its values. */
   sort_by?: Record<string, string>;
+  /** md14: role name → fields hidden from that role. */
+  object_security?: Record<string, string[]>;
 }
 
 /** A dataset as the diagram shows it. */
