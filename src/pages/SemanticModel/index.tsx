@@ -39,6 +39,7 @@ import { loadDatasetOptions } from 'src/features/prepareData';
 import {
   CalendarSettings,
   HierarchyEditor,
+  SortByEditor,
   checkModel,
   checkProblem,
   ColumnRef,
@@ -543,6 +544,11 @@ export default function SemanticModelPage() {
                   model={model}
                   fields={preview?.columns ?? []}
                   onChange={hierarchies => update({ hierarchies })}
+                />
+                <SortByEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  onChange={sortBy => update({ sort_by: sortBy })}
                 />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
