@@ -195,6 +195,16 @@ interface VirtualDataset extends Dataset {
  * those two from drifting. `kind`, not the optional `source_type`: `kind`
  * is required here and a schema Constant on the wire.
  */
+/** Whether a dataset was made with Prepare data (its steps are in extra). */
+const isPrepared = (extra?: string | DatasetExtra | null) => {
+  try {
+    const value = typeof extra === 'string' ? JSON.parse(extra) : extra;
+    return Boolean(value && 'mdp_prepare' in value);
+  } catch {
+    return false;
+  }
+};
+
 const isSemanticView = (d: Pick<Dataset, 'kind'>): boolean =>
   d.kind === 'semantic_view';
 
@@ -1210,6 +1220,18 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   onClick={handleEdit}
                 />
               )}
+              {canEdit && allowEdit && isPrepared(original.extra) && (
+                <ActionButton
+                  label={t('Edit steps')}
+                  tooltip={t('Edit the Prepare data steps')}
+                  placement="bottom"
+                  icon={<Icons.PartitionOutlined iconSize="l" />}
+                  dataTest="dataset-row-prepare"
+                  onClick={() =>
+                    history.push(`/dataset/prepare/?dataset=${original.id}`)
+                  }
+                />
+              )}
               {canExport && (
                 <ActionButton
                   label={t('Export')}
@@ -1270,6 +1292,7 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
       handleBulkDatasetExport,
       PREVENT_UNSAFE_DEFAULT_URLS_ON_DATASET,
       user,
+      history,
     ],
   );
 
@@ -1483,6 +1506,11 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   onClick: () => history.push('/dataset/add/'),
                 },
                 {
+                  key: 'prepare',
+                  label: t('Prepared dataset (no SQL)'),
+                  onClick: () => history.push('/dataset/prepare/'),
+                },
+                {
                   key: 'semantic-view',
                   label: t('Semantic View'),
                   onClick: () => setSemanticSetup('view'),
@@ -1510,6 +1538,14 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
         ),
       });
     } else {
+      buttonArr.push({
+        icon: <Icons.PartitionOutlined iconSize="m" />,
+        name: t('Prepare data'),
+        onClick: () => {
+          history.push('/dataset/prepare/');
+        },
+        buttonStyle: 'secondary',
+      });
       buttonArr.push({
         icon: <Icons.PlusOutlined iconSize="m" />,
         name: datasetLabel(),
