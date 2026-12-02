@@ -43,6 +43,7 @@ import { ErrorBoundary, BasicErrorAlert } from 'src/components';
 import { VisuallyHidden } from 'src/components/Accessibility';
 import BuilderComponentPane from 'src/dashboard/components/BuilderComponentPane';
 import DashboardHeader from 'src/dashboard/components/Header';
+import { DrillThroughBanner } from 'src/features/drillThrough';
 import HeadlessAutoRefresh from 'src/dashboard/components/Header/HeadlessAutoRefresh';
 import { Icons } from '@superset-ui/core/components/Icons';
 import IconButton from 'src/dashboard/components/IconButton';
@@ -764,6 +765,7 @@ const DashboardBuilder = () => {
             }
           />
         )}
+        {!hideDashboardHeader && <DrillThroughBanner />}
         {/* Report mode is a one-shot screenshot render (reports, thumbnails),
             so it must never start a refresh timer that could re-fetch charts
             mid-capture. */}

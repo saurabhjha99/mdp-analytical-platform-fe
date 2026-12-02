@@ -25,6 +25,7 @@ import { Menu, MenuItem } from '@superset-ui/core/components/Menu';
 import { t } from '@apache-superset/core/translation';
 import { isEmpty } from 'lodash-es';
 import { URL_PARAMS } from 'src/constants';
+import { DrillThroughSettings } from 'src/features/drillThrough';
 import { useShareMenuItems } from 'src/dashboard/components/menu/ShareMenuItems';
 import { useDownloadMenuItems } from 'src/dashboard/components/menu/DownloadMenuItems';
 import { useHeaderReportMenuItems } from 'src/features/reports/ReportModal/HeaderReportDropdown';
@@ -305,6 +306,19 @@ export const useHeaderActionsMenu = ({
           ? t('Exit fullscreen')
           : t('Enter fullscreen'),
       });
+    }
+
+    // va12: which fields other dashboards can drill through to this one on.
+    if (userCanEdit && !editMode && !isEmbedded && dashboardInfo?.id) {
+      menuItems.push(
+        createModalMenuItem(
+          'drill-through-settings',
+          <DrillThroughSettings
+            dashboardId={dashboardInfo.id}
+            metadata={dashboardInfo.metadata as Record<string, unknown>}
+          />,
+        ),
+      );
     }
 
     // Edit properties
