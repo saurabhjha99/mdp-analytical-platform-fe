@@ -39,6 +39,7 @@ import { loadDatasetOptions } from 'src/features/prepareData';
 import {
   CalendarSettings,
   HierarchyEditor,
+  ObjectSecurityEditor,
   SortByEditor,
   checkModel,
   checkProblem,
@@ -549,6 +550,11 @@ export default function SemanticModelPage() {
                   model={model}
                   fields={preview?.columns ?? []}
                   onChange={sortBy => update({ sort_by: sortBy })}
+                />
+                <ObjectSecurityEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  onChange={rules => update({ object_security: rules })}
                 />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
