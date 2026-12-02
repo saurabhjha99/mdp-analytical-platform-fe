@@ -61,6 +61,8 @@ import {
 } from 'src/dashboard/util/constants';
 import { TagType, TagTypeEnum } from 'src/components/Tag/TagType';
 import ReportModal from 'src/features/reports/ReportModal';
+import { ShareModal } from 'src/features/share';
+import { makeUrl } from 'src/utils/navigationUtils';
 import {
   deleteActiveReport,
   DeletableReport,
@@ -243,6 +245,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
   const [showingRefreshModal, setShowingRefreshModal] = useState(false);
   const [showingEmbedModal, setShowingEmbedModal] = useState(false);
   const [showingReportModal, setShowingReportModal] = useState(false);
+  const [showingShareModal, setShowingShareModal] = useState(false);
   const [currentReportDeleting, setCurrentReportDeleting] =
     useState<AlertObject | null>(null);
   const dashboardInfo = useSelector(
@@ -798,6 +801,20 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         ) : (
           <div css={actionButtonsStyle}>
             {NavExtension && <NavExtension />}
+            {userCanShare &&
+              !isEmbedded &&
+              isFeatureEnabled(FeatureFlag.EnableViewers) && (
+                <Button
+                  buttonStyle="secondary"
+                  onClick={() => setShowingShareModal(true)}
+                  data-test="share-dashboard-button"
+                  className="action-button"
+                  icon={<Icons.ShareAltOutlined iconSize="m" />}
+                  aria-label={t('Share')}
+                >
+                  {t('Share')}
+                </Button>
+              )}
             {userCanEdit && !isEmbedded && !isMobile && (
               <Button
                 buttonStyle="secondary"
@@ -832,6 +849,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
       undoLength,
       userCanEdit,
       userCanSaveAs,
+      userCanShare,
     ],
   );
 
@@ -947,6 +965,20 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         dashboardId={dashboardInfo.id}
         creationMethod="dashboards"
       />
+
+      {showingShareModal && (
+        <ShareModal
+          show
+          resource="dashboard"
+          id={dashboardInfo.id}
+          title={dashboardTitle ?? ''}
+          link={`${window.location.origin}${makeUrl(
+            `/superset/dashboard/${dashboardInfo.slug || dashboardInfo.id}/`,
+          )}`}
+          canManage={Boolean(userCanEdit)}
+          onHide={() => setShowingShareModal(false)}
+        />
+      )}
 
       {currentReportDeleting && (
         <DeleteModal
