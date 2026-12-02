@@ -50,6 +50,9 @@ export function checkProblem(check?: RelationshipCheck): string | null {
   if (check.unmatched_rows) {
     problems.push(t('%s rows find no match', check.unmatched_rows));
   }
+  if (check.missing_dates) {
+    problems.push(t('%s dates are missing', check.missing_dates));
+  }
   return problems.length ? problems.join(' · ') : null;
 }
 
@@ -139,6 +142,8 @@ interface ModelDiagramProps {
   tables: ModelTable[];
   infos: Record<number, TableInfo>;
   factId: number;
+  /** The dataset marked as the date table, if any. */
+  dateTableId?: number | null;
   relationships: Relationship[];
   checks: Record<string, RelationshipCheck>;
   selected: string | null;
@@ -154,6 +159,7 @@ export function ModelDiagram({
   tables,
   infos,
   factId,
+  dateTableId,
   relationships,
   checks,
   selected,
@@ -346,6 +352,9 @@ export function ModelDiagram({
               <Typography.Text ellipsis style={{ flex: 1 }}>
                 {info?.table_name ?? t('Loading…')}
               </Typography.Text>
+              {table.dataset_id === dateTableId && (
+                <Tag color="purple">{t('Date table')}</Tag>
+              )}
               {fact ? (
                 <Tag color="processing">{t('Fact')}</Tag>
               ) : (

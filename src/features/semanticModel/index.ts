@@ -25,3 +25,4 @@ export {
   type ColumnRef,
 } from './ModelDiagram';
 export { RelationshipEditor } from './RelationshipEditor';
+export { CalendarSettings, dateColumns, VARIANTS } from './CalendarSettings';
