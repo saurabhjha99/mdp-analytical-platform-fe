@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import { DataRecordValue } from '@superset-ui/core';
 import { GenericDataType } from '@apache-superset/core/common';
 import { noOp } from 'src/utils/common';
 import {
@@ -58,6 +59,11 @@ export default function transformProps(
   } = hooks;
   const [queryData] = queriesData;
   const { colnames = [], coltypes = [], data = [] } = queryData || {};
+  // md08: a column sorted by another column comes with its values' order.
+  const labelOrders = (
+    queryData as { label_orders?: Record<string, DataRecordValue[]> }
+  )?.label_orders;
+  const labelOrder = colnames[0] ? labelOrders?.[colnames[0]] : undefined;
   const coltypeMap: Record<string, GenericDataType> = colnames.reduce(
     (accumulator, item, index) => ({ ...accumulator, [item]: coltypes[index] }),
     {},
@@ -71,6 +77,7 @@ export default function transformProps(
     behaviors,
     height,
     data,
+    labelOrder,
     formData: newFormData,
     isRefreshing,
     setDataMask,

@@ -27,3 +27,4 @@ export {
 export { RelationshipEditor } from './RelationshipEditor';
 export { CalendarSettings, dateColumns, VARIANTS } from './CalendarSettings';
 export { DATE_HIERARCHIES, HierarchyEditor } from './HierarchyEditor';
+export { CALENDAR_SORT_BY, SortByEditor } from './SortByEditor';

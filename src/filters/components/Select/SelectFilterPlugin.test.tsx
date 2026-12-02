@@ -2862,3 +2862,45 @@ test('renders select dropdown popup inside the "More filters" popover', async ()
     }),
   );
 });
+
+test('a column sorted by another column keeps that order (md08)', async () => {
+  const months = ['January', 'February', 'March', 'April'];
+  const chartProps = {
+    ...selectMultipleProps,
+    formData: {
+      ...selectMultipleProps.formData,
+      groupby: ['month_name'],
+      defaultValue: [],
+    },
+    filterState: { value: [] },
+    queriesData: [
+      {
+        rowcount: 4,
+        colnames: ['month_name'],
+        coltypes: [1],
+        data: [
+          { month_name: 'April' },
+          { month_name: 'February' },
+          { month_name: 'January' },
+          { month_name: 'March' },
+        ],
+        label_orders: { month_name: months },
+      },
+    ],
+  };
+  // @ts-expect-error
+  const props = transformProps(chartProps);
+  expect(props.labelOrder).toEqual(months);
+  render(
+    // @ts-expect-error
+    <SelectFilterPlugin
+      {...props}
+      setDataMask={jest.fn()}
+      showOverflow={false}
+    />,
+    { useRedux: true },
+  );
+  userEvent.click(screen.getByRole('combobox'));
+  const options = await screen.findAllByRole('option');
+  expect(options.map(option => option.textContent)).toEqual(months);
+});

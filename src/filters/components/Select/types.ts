@@ -21,6 +21,7 @@ import {
   Behavior,
   ChartProps,
   DataRecord,
+  DataRecordValue,
   FilterState,
   QueryFormData,
   ChartDataResponseResult,
@@ -63,6 +64,8 @@ export interface PluginFilterSelectChartProps extends ChartProps {
 export type PluginFilterSelectProps = PluginFilterStylesProps & {
   coltypeMap: Record<string, GenericDataType>;
   data: DataRecord[];
+  /** The column's values in "sort by column" order, when it has one (md08). */
+  labelOrder?: DataRecordValue[];
   behaviors: Behavior[];
   appSection: AppSection;
   formData: PluginFilterSelectQueryFormData;
