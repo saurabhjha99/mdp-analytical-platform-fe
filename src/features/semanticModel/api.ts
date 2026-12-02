@@ -67,6 +67,18 @@ export const suggestRelationships = (
     ...(factDatasetId ? { fact_dataset_id: factDatasetId } : {}),
   });
 
+/** Roles a model can hide fields from (Admin excluded). */
+export async function loadRoles(): Promise<string[]> {
+  try {
+    const { json } = await SupersetClient.get({
+      endpoint: '/api/v1/semantic_model/roles',
+    });
+    return (json as { result: string[] }).result;
+  } catch (response) {
+    throw new Error(await describeError(response));
+  }
+}
+
 export interface SavedModel {
   id: number;
   table_name: string;
