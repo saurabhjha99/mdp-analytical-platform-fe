@@ -26,3 +26,4 @@ export {
 } from './ModelDiagram';
 export { RelationshipEditor } from './RelationshipEditor';
 export { CalendarSettings, dateColumns, VARIANTS } from './CalendarSettings';
+export { DATE_HIERARCHIES, HierarchyEditor } from './HierarchyEditor';

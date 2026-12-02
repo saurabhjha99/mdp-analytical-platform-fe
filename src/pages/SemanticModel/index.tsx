@@ -38,6 +38,7 @@ import { useToasts } from 'src/components/MessageToasts/withToasts';
 import { loadDatasetOptions } from 'src/features/prepareData';
 import {
   CalendarSettings,
+  HierarchyEditor,
   checkModel,
   checkProblem,
   ColumnRef,
@@ -537,6 +538,11 @@ export default function SemanticModelPage() {
                     update({ calendar });
                     setChecks({});
                   }}
+                />
+                <HierarchyEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  onChange={hierarchies => update({ hierarchies })}
                 />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
