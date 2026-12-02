@@ -66,6 +66,8 @@ export interface SemanticModel {
   relationships: Relationship[];
   calendar?: Calendar | null;
   hierarchies?: Hierarchy[];
+  /** md08: field → the field that orders its values. */
+  sort_by?: Record<string, string>;
 }
 
 /** A dataset as the diagram shows it. */
