@@ -24,7 +24,6 @@ import {
   Flex,
   Input,
   Modal,
-  Radio,
   Table,
   Typography,
 } from '@superset-ui/core/components';
@@ -37,20 +36,12 @@ import {
   PreviewRow,
   referencedColumns,
 } from './api';
-import {
-  BinsForm,
-  ConditionalForm,
-  DatePartForm,
-  GroupsForm,
-  starterDefinition,
-  TextForm,
-} from './DefinitionForms';
-import { FormulaForm } from './FormulaForm';
+import { starterDefinition } from './DefinitionForms';
+import { DefinitionEditor } from './DefinitionEditor';
 import {
   BuiltColumn,
   ColumnDefinition,
   CompiledColumn,
-  DefinitionType,
   SourceColumn,
 } from './types';
 
@@ -71,43 +62,6 @@ export interface ColumnBuilderModalProps {
     extra?: string | null;
   };
 }
-
-const TYPES: { value: DefinitionType; label: string; help: string }[] = [
-  {
-    value: 'conditional',
-    label: t('Conditional'),
-    help: t('If a condition is true, show one value; otherwise another.'),
-  },
-  {
-    value: 'groups',
-    label: t('Groups'),
-    help: t('Put values into named groups, e.g. countries into regions.'),
-  },
-  {
-    value: 'bins',
-    label: t('Bins'),
-    help: t('Turn numbers into bands, e.g. sales into 0–1k, 1k–5k, 5k+.'),
-  },
-  {
-    value: 'date_part',
-    label: t('Date part'),
-    help: t(
-      'Take the year, quarter, month, weekday or fiscal period of a date.',
-    ),
-  },
-  {
-    value: 'formula',
-    label: t('Formula'),
-    help: t(
-      'Write a formula with columns and functions, e.g. ROUND([sales] * 1.18, 2).',
-    ),
-  },
-  {
-    value: 'text',
-    label: t('Text'),
-    help: t('Change text: case, trim, first characters, replace, join, split.'),
-  },
-];
 
 const SQL_TYPES: Record<CompiledColumn['type'], string> = {
   STRING: 'VARCHAR',
@@ -138,7 +92,6 @@ export function ColumnBuilderModal({
   const [busy, setBusy] = useState(false);
   const [showSql, setShowSql] = useState(false);
 
-  const help = TYPES.find(type => type.value === definition.type)?.help;
   const taken = useMemo(
     () =>
       new Set(
@@ -211,7 +164,6 @@ export function ColumnBuilderModal({
     }
   };
 
-  const formProps = { columns, onChange: changeDefinition };
   const previewColumns = rows?.length
     ? Object.keys(rows[0]).map(key => ({
         key,
@@ -265,46 +217,11 @@ export function ColumnBuilderModal({
           </Flex>
         </Flex>
 
-        <Flex vertical gap="small">
-          <Radio.Group
-            aria-label={t('Column type')}
-            optionType="button"
-            buttonStyle="solid"
-            options={TYPES.map(({ value, label: typeLabel }) => ({
-              value,
-              label: typeLabel,
-            }))}
-            value={definition.type}
-            onChange={event =>
-              changeDefinition(
-                starterDefinition(
-                  event.target.value as DefinitionType,
-                  columns,
-                ),
-              )
-            }
-          />
-          <Typography.Text type="secondary">{help}</Typography.Text>
-        </Flex>
-
-        {definition.type === 'conditional' && (
-          <ConditionalForm {...formProps} value={definition} />
-        )}
-        {definition.type === 'groups' && (
-          <GroupsForm {...formProps} value={definition} />
-        )}
-        {definition.type === 'bins' && (
-          <BinsForm {...formProps} value={definition} />
-        )}
-        {definition.type === 'date_part' && (
-          <DatePartForm {...formProps} value={definition} />
-        )}
-        {definition.type === 'text' && (
-          <TextForm {...formProps} value={definition} />
-        )}
-        {definition.type === 'formula' && (
-          <FormulaForm {...formProps} value={definition} />
-        )}
+        <DefinitionEditor
+          definition={definition}
+          columns={columns}
+          onChange={changeDefinition}
+        />
 
         <Flex gap="small" align="center">
           <Button buttonStyle="secondary" onClick={preview} loading={busy}>

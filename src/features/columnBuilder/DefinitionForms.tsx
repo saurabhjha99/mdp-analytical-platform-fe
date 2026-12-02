@@ -70,7 +70,7 @@ const columnOptions = (columns: SourceColumn[]) =>
     label: column.verbose_name || column.column_name,
   }));
 
-function ColumnSelect({
+export function ColumnSelect({
   columns,
   value,
   onChange,
@@ -243,12 +243,67 @@ function OutputInput({
   );
 }
 
+/** "[label] [column] [operator] [value] Remove": one condition. */
+export function ConditionRow({
+  label,
+  condition,
+  columns,
+  onChange,
+  onRemove,
+}: {
+  label: string;
+  condition: Condition;
+  columns: SourceColumn[];
+  onChange: (condition: Condition) => void;
+  onRemove?: () => void;
+}) {
+  const column = columns.find(c => c.column_name === condition.column);
+  return (
+    <Flex gap="small" align="center" wrap="wrap">
+      <RowLabel>{label}</RowLabel>
+      <Cell grow={2}>
+        <ColumnSelect
+          ariaLabel={t('Condition column')}
+          columns={columns}
+          value={condition.column}
+          onChange={next => onChange({ ...condition, column: next })}
+        />
+      </Cell>
+      <Cell>
+        <Select
+          ariaLabel={t('Operator')}
+          options={OPERATORS}
+          value={condition.operator}
+          onChange={operator =>
+            onChange({
+              ...condition,
+              operator: operator as ConditionOperator,
+              value: ['in', 'not_in'].includes(String(operator)) ? [] : '',
+            })
+          }
+        />
+      </Cell>
+      <Cell grow={2}>
+        <ConditionValue
+          condition={condition}
+          column={column}
+          onChange={next => onChange({ ...condition, value: next })}
+        />
+      </Cell>
+      {onRemove && (
+        <Button buttonStyle="link" onClick={onRemove}>
+          {t('Remove')}
+        </Button>
+      )}
+    </Flex>
+  );
+}
+
 export function ConditionalForm({
   value,
   onChange,
   columns,
 }: FormProps<ConditionalColumn>) {
-  const byName = new Map(columns.map(c => [c.column_name, c]));
   const updateRule = (index: number, rule: Rule) =>
     onChange({
       ...value,
@@ -273,65 +328,30 @@ export function ConditionalForm({
                 ),
               });
             return (
-              <Flex key={condIndex} gap="small" align="center" wrap="wrap">
-                <RowLabel>
-                  {condIndex > 0
+              <ConditionRow
+                key={condIndex}
+                label={
+                  condIndex > 0
                     ? t('and')
                     : ruleIndex === 0
                       ? t('If')
-                      : t('Else if')}
-                </RowLabel>
-                <Cell grow={2}>
-                  <ColumnSelect
-                    ariaLabel={t('Condition column')}
-                    columns={columns}
-                    value={condition.column}
-                    onChange={column =>
-                      updateCondition({ ...condition, column })
-                    }
-                  />
-                </Cell>
-                <Cell>
-                  <Select
-                    ariaLabel={t('Operator')}
-                    options={OPERATORS}
-                    value={condition.operator}
-                    onChange={operator =>
-                      updateCondition({
-                        ...condition,
-                        operator: operator as ConditionOperator,
-                        value: ['in', 'not_in'].includes(String(operator))
-                          ? []
-                          : '',
-                      })
-                    }
-                  />
-                </Cell>
-                <Cell grow={2}>
-                  <ConditionValue
-                    condition={condition}
-                    column={byName.get(condition.column)}
-                    onChange={next =>
-                      updateCondition({ ...condition, value: next })
-                    }
-                  />
-                </Cell>
-                {rule.conditions.length > 1 && (
-                  <Button
-                    buttonStyle="link"
-                    onClick={() =>
-                      updateRule(ruleIndex, {
-                        ...rule,
-                        conditions: rule.conditions.filter(
-                          (_, i) => i !== condIndex,
-                        ),
-                      })
-                    }
-                  >
-                    {t('Remove')}
-                  </Button>
-                )}
-              </Flex>
+                      : t('Else if')
+                }
+                condition={condition}
+                columns={columns}
+                onChange={updateCondition}
+                onRemove={
+                  rule.conditions.length > 1
+                    ? () =>
+                        updateRule(ruleIndex, {
+                          ...rule,
+                          conditions: rule.conditions.filter(
+                            (_, i) => i !== condIndex,
+                          ),
+                        })
+                    : undefined
+                }
+              />
             );
           })}
           <Flex gap="small">
