@@ -1232,6 +1232,22 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   }
                 />
               )}
+              <ActionButton
+                label={t('Profile columns')}
+                tooltip={t(
+                  'Profile columns: quality, distribution, statistics',
+                )}
+                placement="bottom"
+                icon={<Icons.BarChartOutlined iconSize="l" />}
+                dataTest="dataset-row-profile"
+                onClick={() =>
+                  history.push(
+                    isPrepared(original.extra)
+                      ? `/dataset/prepare/?dataset=${original.id}&profile=1`
+                      : `/dataset/prepare/?source=${original.id}&profile=1`,
+                  )
+                }
+              />
               {canExport && (
                 <ActionButton
                   label={t('Export')}

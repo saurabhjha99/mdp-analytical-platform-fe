@@ -18,7 +18,13 @@
  */
 import { SupersetClient, getClientErrorObject } from '@superset-ui/core';
 import rison from 'rison';
-import { PREPARE_EXTRA_KEY, PreviewResult, Recipe } from './types';
+import {
+  ColumnProfile,
+  PREPARE_EXTRA_KEY,
+  PreviewResult,
+  Recipe,
+  TableProfile,
+} from './types';
 
 async function describeError(response: unknown): Promise<string> {
   const error = await getClientErrorObject(response as Response);
@@ -52,6 +58,30 @@ export async function previewRecipe(
     throw new Error(await describeError(response));
   }
 }
+
+async function profile<T>(payload: Record<string, unknown>): Promise<T> {
+  try {
+    const { json } = await SupersetClient.post({
+      endpoint: '/api/v1/prepare/profile',
+      jsonPayload: payload,
+    });
+    return (json as { result: T }).result;
+  } catch (response) {
+    throw new Error(await describeError(response));
+  }
+}
+
+/** Quality and statistics of every column after the first ``upto`` steps. */
+export const profileRecipe = (recipe: Recipe, upto: number, sample: boolean) =>
+  profile<TableProfile>({ recipe, upto, sample });
+
+/** One column's statistics and value distribution. */
+export const profileColumn = (
+  recipe: Recipe,
+  upto: number,
+  sample: boolean,
+  column: string,
+) => profile<ColumnProfile>({ recipe, upto, sample, column });
 
 export interface SavedDataset {
   id: number;
