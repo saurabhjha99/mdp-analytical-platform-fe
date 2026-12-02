@@ -259,7 +259,11 @@ const conditionText = (condition: Condition) => {
 };
 
 /** One line describing what a step does, shown in the applied-steps list. */
-export function summarize(step: Step): string {
+export function summarize(
+  step: Step,
+  names: Record<number, string> = {},
+): string {
+  const named = (id: number) => names[id] ?? t('dataset %s', id);
   switch (step.type) {
     case 'choose_columns':
       return list(step.columns);
@@ -301,9 +305,9 @@ export function summarize(step: Step): string {
     case 'pivot':
       return `${step.column} → ${list(step.values.map(String))}`;
     case 'merge':
-      return t('dataset %s, %s join', step.dataset_id, step.how ?? 'left');
+      return t('%s, %s join', named(step.dataset_id), step.how ?? 'left');
     case 'append':
-      return t('%s dataset(s)', step.dataset_ids.length);
+      return list(step.dataset_ids.map(named));
     default:
       return '';
   }

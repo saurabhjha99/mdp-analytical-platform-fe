@@ -32,9 +32,11 @@ import {
   Typography,
 } from '@superset-ui/core/components';
 import { TableSize } from '@superset-ui/core/components/Table';
+import { Icons } from '@superset-ui/core/components/Icons';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
 import {
   AppliedSteps,
+  EnterDataModal,
   loadDataset,
   loadDatasetOptions,
   PreviewResult,
@@ -112,6 +114,28 @@ export default function PrepareData() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showSql, setShowSql] = useState(false);
+  const [enteringData, setEnteringData] = useState(false);
+  const [datasetNames, setDatasetNames] = useState<Record<number, string>>({});
+
+  // Names for the datasets merge and append steps read, for their summaries.
+  useEffect(() => {
+    const ids = steps.flatMap(step =>
+      step.type === 'merge'
+        ? [step.dataset_id]
+        : step.type === 'append'
+          ? step.dataset_ids
+          : [],
+    );
+    ids
+      .filter(id => id && !(id in datasetNames))
+      .forEach(id =>
+        loadDataset(id)
+          .then(dataset =>
+            setDatasetNames(names => ({ ...names, [id]: dataset.table_name })),
+          )
+          .catch(() => undefined),
+      );
+  }, [steps, datasetNames]);
 
   const chooseSource = useCallback(async (id: number) => {
     const source = await loadDataset(id);
@@ -315,6 +339,15 @@ export default function PrepareData() {
                 }}
               />
             </Flex>
+            {!datasetId && (
+              <Button
+                buttonStyle="secondary"
+                icon={<Icons.TableOutlined iconSize="m" />}
+                onClick={() => setEnteringData(true)}
+              >
+                {t('Enter data')}
+              </Button>
+            )}
             <Flex vertical gap="small" flex="1 1 220px">
               <Typography.Text strong>{t('Save as')}</Typography.Text>
               <Input
@@ -415,6 +448,7 @@ export default function PrepareData() {
               <AppliedSteps
                 sourceLabel={sourceLabel}
                 steps={steps}
+                datasetNames={datasetNames}
                 selected={selected}
                 failing={error ? failingStep(error) : null}
                 onSelect={setSelected}
@@ -428,6 +462,19 @@ export default function PrepareData() {
           </Flex>
         )}
       </Flex>
+      <EnterDataModal
+        show={enteringData}
+        onHide={() => setEnteringData(false)}
+        onCreated={(id, tableName) => {
+          setEnteringData(false);
+          setSteps([]);
+          setSelected(0);
+          setName(`${tableName}_prepared`);
+          chooseSource(id).catch(err => setError(err.message));
+          history.replace(`/dataset/prepare/?source=${id}`);
+          addSuccessToast(t('Created %s', tableName));
+        }}
+      />
       <StepModal
         key={
           editing

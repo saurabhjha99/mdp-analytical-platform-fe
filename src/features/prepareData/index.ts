@@ -22,3 +22,4 @@ export * from './steps';
 export { StepForm } from './StepForm';
 export { StepModal } from './StepModal';
 export { AppliedSteps } from './AppliedSteps';
+export { EnterDataModal } from './EnterDataModal';

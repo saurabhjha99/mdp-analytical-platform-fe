@@ -54,6 +54,8 @@ const SelectButton = styled.button`
 export interface AppliedStepsProps {
   sourceLabel: string;
   steps: Step[];
+  /** Names of datasets that merge and append steps read. */
+  datasetNames?: Record<number, string>;
   /** Steps shown in the preview: 0 is the source, n is after step n. */
   selected: number;
   /** The step whose preview failed, if any (1-based). */
@@ -69,6 +71,7 @@ export interface AppliedStepsProps {
 export function AppliedSteps({
   sourceLabel,
   steps,
+  datasetNames = {},
   selected,
   failing,
   onSelect,
@@ -152,7 +155,7 @@ export function AppliedSteps({
             </Flex>
             <Flex justify="space-between" align="center" gap="small">
               <Typography.Text type="secondary" ellipsis>
-                {summarize(step)}
+                {summarize(step, datasetNames)}
               </Typography.Text>
               <Flex
                 gap={2}
