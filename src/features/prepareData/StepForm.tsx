@@ -29,6 +29,8 @@ import {
   Radio,
   Select,
   Typography,
+  Slider,
+  Switch,
 } from '@superset-ui/core/components';
 import {
   ConditionRow,
@@ -36,7 +38,7 @@ import {
 } from 'src/features/columnBuilder/DefinitionForms';
 import { DefinitionEditor } from 'src/features/columnBuilder/DefinitionEditor';
 import type { Condition, Scalar } from 'src/features/columnBuilder/types';
-import { loadDatasetOptions, previewRecipe } from './api';
+import { loadDataset, loadDatasetOptions, previewRecipe } from './api';
 import { toSourceColumns } from './steps';
 import {
   Aggregation,
@@ -745,7 +747,83 @@ function useDatasetColumns(datasetId: number) {
   return loaded?.id === datasetId ? loaded.columns : [];
 }
 
+/** Fuzzy merge (dp17): match keys by similarity, like Power BI. */
+function FuzzyOptions({
+  step,
+  onChange,
+}: Pick<FormProps<'merge'>, 'step' | 'onChange'>) {
+  const fuzzy = step.similarity_threshold != null;
+  const allowed =
+    step.on.length === 1 &&
+    (step.how ?? 'left') !== 'right' &&
+    step.how !== 'full';
+  return (
+    <Flex vertical gap={4} data-test="fuzzy-merge">
+      <Flex gap="small" align="center">
+        <Switch
+          size="small"
+          checked={fuzzy}
+          disabled={!allowed && !fuzzy}
+          aria-label={t('Use fuzzy matching')}
+          onChange={on =>
+            onChange({
+              ...step,
+              similarity_threshold: on ? 0.6 : null,
+              ignore_case: on ? true : step.ignore_case,
+            })
+          }
+        />
+        <Typography.Text>{t('Use fuzzy matching')}</Typography.Text>
+      </Flex>
+      {!allowed && !fuzzy && (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {t(
+            'Fuzzy matching works with one matching column and a left or inner join.',
+          )}
+        </Typography.Text>
+      )}
+      {fuzzy && (
+        <Flex vertical gap={2}>
+          <Flex justify="space-between">
+            <Typography.Text>{t('Similarity threshold')}</Typography.Text>
+            <Typography.Text strong>
+              {Math.round((step.similarity_threshold ?? 0.6) * 100)}%
+            </Typography.Text>
+          </Flex>
+          <Slider
+            aria-label={t('Similarity threshold')}
+            min={0.3}
+            max={1}
+            step={0.05}
+            value={step.similarity_threshold ?? 0.6}
+            onChange={(value: number) =>
+              onChange({ ...step, similarity_threshold: value })
+            }
+          />
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {t(
+              'Each row joins the most similar value at or above the threshold: 100% matches exact text only, around 60% allows a typo or two. Keys are matched when the recipe is previewed or saved.',
+            )}
+          </Typography.Text>
+        </Flex>
+      )}
+    </Flex>
+  );
+}
+
 function MergeForm({ step, onChange, columns }: FormProps<'merge'>) {
+  // The picked dataset's name (a saved step only keeps its id).
+  const [mergeName, setMergeName] = useState<string>();
+  useEffect(() => {
+    if (!step.dataset_id || mergeName) return;
+    let live = true;
+    loadDataset(step.dataset_id)
+      .then(dataset => live && setMergeName(dataset.table_name))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [step.dataset_id, mergeName]);
   const other = useDatasetColumns(step.dataset_id);
   const keyNames = new Set(step.on.map(key => key.right));
   return (
@@ -755,17 +833,27 @@ function MergeForm({ step, onChange, columns }: FormProps<'merge'>) {
           <AsyncSelect
             ariaLabel={t('Dataset to merge')}
             options={loadDatasetOptions}
-            value={step.dataset_id || undefined}
-            onChange={value =>
+            labelInValue
+            value={
+              step.dataset_id
+                ? {
+                    value: step.dataset_id,
+                    label: mergeName ?? String(step.dataset_id),
+                  }
+                : undefined
+            }
+            onChange={value => {
+              const picked = value as { value?: number; label?: ReactNode };
+              setMergeName(
+                typeof picked?.label === 'string' ? picked.label : undefined,
+              );
               onChange({
                 ...step,
-                dataset_id: Number(
-                  (value as { value?: number })?.value ?? value,
-                ),
+                dataset_id: Number(picked?.value ?? value),
                 on: step.on.map(key => ({ ...key, right: '' })),
                 columns: null,
-              })
-            }
+              });
+            }}
           />
         </Field>
         <Field label={t('Join kind')}>
@@ -860,6 +948,7 @@ function MergeForm({ step, onChange, columns }: FormProps<'merge'>) {
           {t('Ignore all spaces')}
         </Checkbox>
       </Flex>
+      <FuzzyOptions step={step} onChange={onChange} />
       <Flex gap="middle" wrap="wrap">
         <ColumnsPicker
           label={t('Columns to bring in')}
