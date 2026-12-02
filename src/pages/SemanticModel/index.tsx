@@ -37,6 +37,7 @@ import { Icons } from '@superset-ui/core/components/Icons';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
 import { loadDatasetOptions } from 'src/features/prepareData';
 import {
+  CalendarSettings,
   checkModel,
   checkProblem,
   ColumnRef,
@@ -299,6 +300,7 @@ export default function SemanticModelPage() {
       relationships: model.relationships.filter(
         r => r.from_dataset_id !== id && r.to_dataset_id !== id,
       ),
+      calendar: model.calendar?.dataset_id === id ? null : model.calendar,
     });
     setChecks({});
   };
@@ -475,6 +477,12 @@ export default function SemanticModelPage() {
                 tables={model.tables}
                 infos={infos}
                 factId={model.fact_dataset_id}
+                dateTableId={
+                  model.calendar &&
+                  model.calendar.dataset_id !== model.fact_dataset_id
+                    ? model.calendar.dataset_id
+                    : null
+                }
                 relationships={model.relationships}
                 checks={checks}
                 selected={selected}
@@ -521,6 +529,15 @@ export default function SemanticModelPage() {
                     {t('The model has one row per fact row.')}
                   </Typography.Text>
                 </Flex>
+                <CalendarSettings
+                  model={model}
+                  infos={infos}
+                  check={checks.calendar}
+                  onChange={calendar => {
+                    update({ calendar });
+                    setChecks({});
+                  }}
+                />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
                     {t('Relationships (%s)', model.relationships.length)}

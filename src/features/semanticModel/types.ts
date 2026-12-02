@@ -37,10 +37,27 @@ export interface Relationship {
   assume_integrity: boolean;
 }
 
+export type TimeVariant =
+  | 'mtd'
+  | 'qtd'
+  | 'ytd'
+  | 'fytd'
+  | 'fytd_ly'
+  | 'fytd_yoy';
+
+/** The model's date table and fiscal calendar (md04, md16). */
+export interface Calendar {
+  dataset_id: number;
+  column: string;
+  fiscal_year_start_month: number;
+  time_intelligence: TimeVariant[];
+}
+
 export interface SemanticModel {
   tables: ModelTable[];
   fact_dataset_id: number;
   relationships: Relationship[];
+  calendar?: Calendar | null;
 }
 
 /** A dataset as the diagram shows it. */
@@ -69,6 +86,8 @@ export interface RelationshipCheck {
   duplicate_keys?: number;
   unique?: boolean;
   unmatched_rows?: number;
+  /** Date table check only. */
+  missing_dates?: number;
   error?: string;
 }
 
