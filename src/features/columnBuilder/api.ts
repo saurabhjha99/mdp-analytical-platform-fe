@@ -144,6 +144,11 @@ export function referencedColumns(definition: ColumnDefinition): string[] {
         names.add(definition.otherwise.column);
       }
       break;
+    case 'formula':
+      [...definition.formula.matchAll(/\[([^\]]+)\]/g)].forEach(([, name]) =>
+        names.add(name.trim()),
+      );
+      break;
     case 'text':
       names.add(definition.column);
       (definition.values ?? []).forEach(value => {

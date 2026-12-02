@@ -131,12 +131,19 @@ export interface TextColumn {
   values?: (ColumnRef | string)[] | null;
 }
 
+/** Power BI's Custom Column: a formula over [columns]. */
+export interface FormulaColumn {
+  type: 'formula';
+  formula: string;
+}
+
 export type ColumnDefinition =
   | ConditionalColumn
   | BinsColumn
   | GroupsColumn
   | DatePartColumn
-  | TextColumn;
+  | TextColumn
+  | FormulaColumn;
 
 export type DefinitionType = ColumnDefinition['type'];
 

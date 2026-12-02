@@ -45,6 +45,7 @@ import {
   starterDefinition,
   TextForm,
 } from './DefinitionForms';
+import { FormulaForm } from './FormulaForm';
 import {
   BuiltColumn,
   ColumnDefinition,
@@ -92,6 +93,13 @@ const TYPES: { value: DefinitionType; label: string; help: string }[] = [
     label: t('Date part'),
     help: t(
       'Take the year, quarter, month, weekday or fiscal period of a date.',
+    ),
+  },
+  {
+    value: 'formula',
+    label: t('Formula'),
+    help: t(
+      'Write a formula with columns and functions, e.g. ROUND([sales] * 1.18, 2).',
     ),
   },
   {
@@ -293,6 +301,9 @@ export function ColumnBuilderModal({
         )}
         {definition.type === 'text' && (
           <TextForm {...formProps} value={definition} />
+        )}
+        {definition.type === 'formula' && (
+          <FormulaForm {...formProps} value={definition} />
         )}
 
         <Flex gap="small" align="center">

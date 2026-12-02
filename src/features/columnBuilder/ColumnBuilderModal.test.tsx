@@ -192,3 +192,40 @@ test('reopens a builder column with its definition and name', () => {
   expect(screen.getByLabelText('Column name')).toHaveValue('order_year');
   expect(screen.getByRole('button', { name: 'Update column' })).toBeEnabled();
 });
+
+test('reads column references out of a formula', () => {
+  expect(
+    referencedColumns({
+      type: 'formula',
+      formula: "IF([sales] > 10, [deal_size], '[not a column]')",
+    }).sort(),
+  ).toEqual(['deal_size', 'not a column', 'sales'].sort());
+});
+
+test('sends a formula definition when building a formula column', async () => {
+  fetchMock.post(COMPILE, {
+    result: {
+      expression: 'ROUND("sales" * 1.18, 2)',
+      type: 'FLOAT',
+      dialect: 'sqlite',
+    },
+  });
+  const { onSave } = renderModal();
+  await userEvent.type(screen.getByLabelText('Column name'), 'sales_incl_tax');
+  await userEvent.click(screen.getByText('Formula'));
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Formula' }),
+    'ROUND([[sales] * 1.18, 2)',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Add column' }));
+
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  const request = JSON.parse(
+    String(fetchMock.callHistory.lastCall(COMPILE)?.options.body),
+  );
+  expect(request.definition).toEqual({
+    type: 'formula',
+    formula: 'ROUND([sales] * 1.18, 2)',
+  });
+  expect(onSave.mock.calls[0][0]).toMatchObject({ type: 'FLOAT' });
+});

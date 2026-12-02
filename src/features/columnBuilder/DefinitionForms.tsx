@@ -919,6 +919,8 @@ export function starterDefinition(
         part: 'year',
         fiscal_year_start_month: 1,
       };
+    case 'formula':
+      return { type, formula: '' };
     default:
       return { type: 'text', operation: 'upper', column: first };
   }
