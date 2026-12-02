@@ -42,4 +42,6 @@ export type Dataset = {
   drillable_columns?: Column[];
   metrics?: Metric[];
   verbose_map?: Record<string, string>;
+  /** Drill paths of a semantic model's dataset, top level first (md06). */
+  hierarchies?: { id: string; name: string; levels: string[] }[];
 };

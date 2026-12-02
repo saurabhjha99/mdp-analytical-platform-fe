@@ -53,11 +53,19 @@ export interface Calendar {
   time_intelligence: TimeVariant[];
 }
 
+/** A drill path through the model's fields, top level first (md06). */
+export interface Hierarchy {
+  id: string;
+  name: string;
+  levels: string[];
+}
+
 export interface SemanticModel {
   tables: ModelTable[];
   fact_dataset_id: number;
   relationships: Relationship[];
   calendar?: Calendar | null;
+  hierarchies?: Hierarchy[];
 }
 
 /** A dataset as the diagram shows it. */
