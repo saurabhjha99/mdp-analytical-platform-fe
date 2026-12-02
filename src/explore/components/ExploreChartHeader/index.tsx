@@ -34,6 +34,8 @@ import {
   SupersetClient,
   isMatrixifyEnabled,
   MatrixifyFormData,
+  isFeatureEnabled,
+  FeatureFlag,
 } from '@superset-ui/core';
 import { logging } from '@apache-superset/core/utils';
 import { css, SupersetTheme } from '@apache-superset/core/theme';
@@ -45,6 +47,8 @@ import { PageHeaderWithActions } from '@superset-ui/core/components/PageHeaderWi
 import { setSaveChartModalVisibility } from 'src/explore/actions/saveModalActions';
 import { applyColors, resetColors } from 'src/utils/colorScheme';
 import ReportModal from 'src/features/reports/ReportModal';
+import { ShareModal } from 'src/features/share';
+import { makeUrl } from 'src/utils/navigationUtils';
 import { deleteActiveReport } from 'src/features/reports/ReportModal/actions';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
 import {
@@ -380,29 +384,57 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     ],
   );
 
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const canShareChart =
+    Boolean(slice?.slice_id) &&
+    !isVersionPreviewActive &&
+    isFeatureEnabled(FeatureFlag.EnableViewers);
+  const canManageChartAccess = Boolean(
+    slice &&
+    canWriteChart &&
+    canOverwriteSlice({
+      slice,
+      user: isUserWithPermissionsAndRoles(user) ? user : undefined,
+      canOverwrite,
+    }),
+  );
+
   const rightPanelAdditionalItems = useMemo(
     () => (
-      <Tooltip
-        title={
-          saveDisabled ? t('Add required control values to save chart') : null
-        }
-      >
-        {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
-        <div>
+      <>
+        {canShareChart && (
           <Button
             buttonStyle="secondary"
-            onClick={showModal}
-            disabled={saveDisabled || isVersionPreviewActive}
-            data-test="query-save-button"
-            css={saveButtonStyles}
-            icon={<Icons.SaveOutlined />}
+            onClick={() => setIsShareModalOpen(true)}
+            data-test="share-chart-button"
+            icon={<Icons.ShareAltOutlined />}
+            style={{ marginRight: 8 }}
           >
-            {t('Save')}
+            {t('Share')}
           </Button>
-        </div>
-      </Tooltip>
+        )}
+        <Tooltip
+          title={
+            saveDisabled ? t('Add required control values to save chart') : null
+          }
+        >
+          {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
+          <div>
+            <Button
+              buttonStyle="secondary"
+              onClick={showModal}
+              disabled={saveDisabled || isVersionPreviewActive}
+              data-test="query-save-button"
+              css={saveButtonStyles}
+              icon={<Icons.SaveOutlined />}
+            >
+              {t('Save')}
+            </Button>
+          </div>
+        </Tooltip>
+      </>
     ),
-    [isVersionPreviewActive, saveDisabled, showModal],
+    [canShareChart, isVersionPreviewActive, saveDisabled, showModal],
   );
 
   const menuDropdownProps = useMemo(
@@ -434,6 +466,20 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
           onHide={closePropertiesModal}
           onSave={updateSlice}
           slice={slice}
+        />
+      )}
+
+      {isShareModalOpen && slice?.slice_id && (
+        <ShareModal
+          show
+          resource="chart"
+          id={slice.slice_id}
+          title={sliceName ?? ''}
+          link={`${window.location.origin}${makeUrl(
+            `/explore/?slice_id=${slice.slice_id}`,
+          )}`}
+          canManage={canManageChartAccess}
+          onHide={() => setIsShareModalOpen(false)}
         />
       )}
 
