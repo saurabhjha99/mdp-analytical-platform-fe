@@ -49,6 +49,7 @@ export const RoutePaths = {
   EXPLORE_PERMALINK: '/explore/p',
   DATASET_ADD: '/dataset/add/',
   DATASET_PREPARE: '/dataset/prepare/',
+  DATASET_MODEL: '/dataset/model/',
   DATASET: '/dataset/:datasetId',
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
   TASKS: '/tasks/list/',

@@ -205,6 +205,16 @@ const isPrepared = (extra?: string | DatasetExtra | null) => {
   }
 };
 
+/** Whether a dataset is a semantic model (its model is in extra). */
+const isModel = (extra?: string | DatasetExtra | null) => {
+  try {
+    const value = typeof extra === 'string' ? JSON.parse(extra) : extra;
+    return Boolean(value && 'mdp_model' in value);
+  } catch {
+    return false;
+  }
+};
+
 const isSemanticView = (d: Pick<Dataset, 'kind'>): boolean =>
   d.kind === 'semantic_view';
 
@@ -1220,6 +1230,18 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   onClick={handleEdit}
                 />
               )}
+              {canEdit && allowEdit && isModel(original.extra) && (
+                <ActionButton
+                  label={t('Edit model')}
+                  tooltip={t('Edit the semantic model')}
+                  placement="bottom"
+                  icon={<Icons.ApartmentOutlined iconSize="l" />}
+                  dataTest="dataset-row-model"
+                  onClick={() =>
+                    history.push(`/dataset/model/?dataset=${original.id}`)
+                  }
+                />
+              )}
               {canEdit && allowEdit && isPrepared(original.extra) && (
                 <ActionButton
                   label={t('Edit steps')}
@@ -1554,6 +1576,14 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
         ),
       });
     } else {
+      buttonArr.push({
+        icon: <Icons.ApartmentOutlined iconSize="m" />,
+        name: t('Semantic model'),
+        onClick: () => {
+          history.push('/dataset/model/');
+        },
+        buttonStyle: 'secondary',
+      });
       buttonArr.push({
         icon: <Icons.PartitionOutlined iconSize="m" />,
         name: t('Prepare data'),
