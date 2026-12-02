@@ -116,3 +116,16 @@ test('steps can be turned off, moved, edited and deleted', () => {
   // Clicking the step controls doesn't also select the step.
   expect(onSelect).not.toHaveBeenCalled();
 });
+
+test('a fuzzy merge says so in its summary', () => {
+  const step: Step = {
+    type: 'merge',
+    dataset_id: 9,
+    how: 'left',
+    on: [{ left: 'city', right: 'city' }],
+    similarity_threshold: 0.65,
+  };
+  expect(summarize(step, { 9: 'city_targets' })).toBe(
+    'city_targets, fuzzy left join (65%)',
+  );
+});
