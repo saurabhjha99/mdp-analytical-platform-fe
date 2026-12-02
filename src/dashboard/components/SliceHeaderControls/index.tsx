@@ -68,6 +68,11 @@ import { MenuKeys, RootState } from 'src/dashboard/types';
 import DrillDetailModal from 'src/components/Chart/DrillDetail/DrillDetailModal';
 import { openInNewTab } from 'src/utils/navigationUtils';
 import { usePermissions } from 'src/hooks/usePermissions';
+import {
+  canSubscribe,
+  KPI_VIZ_TYPES,
+  KpiAlertModal,
+} from 'src/features/subscriptions';
 import { useDatasetDrillInfo } from 'src/hooks/apiResources/datasets';
 import { ResourceStatus } from 'src/hooks/apiResources/apiResources';
 import { useCrossFiltersScopingModal } from '../nativeFilters/FilterBar/CrossFilters/ScopingModal/useCrossFiltersScopingModal';
@@ -180,6 +185,10 @@ const SliceHeaderControls = (
   props: SliceHeaderControlsPropsWithRouter | SliceHeaderControlsProps,
 ) => {
   const [drillModalIsOpen, setDrillModalIsOpen] = useState(false);
+  const [alertModalIsOpen, setAlertModalIsOpen] = useState(false);
+  const userCanSetAlert = useSelector((state: RootState) =>
+    canSubscribe(state.user?.roles),
+  );
   // setting openKeys undefined falls back to uncontrolled behaviour
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [openScopingModal, scopingModal] = useCrossFiltersScopingModal(
@@ -437,6 +446,9 @@ const SliceHeaderControls = (
         setDrillModalIsOpen(!drillModalIsOpen);
         break;
       }
+      case MenuKeys.SetAlert:
+        setAlertModalIsOpen(true);
+        break;
       case MenuKeys.ViewQuery: {
         if (queryMenuRef.current && !queryMenuRef.current.showModal) {
           queryMenuRef.current.open(domEvent);
@@ -558,6 +570,18 @@ const SliceHeaderControls = (
     } catch (error) {
       logging.error('dashboard.slice.header.menu extension failed', error);
     }
+  }
+
+  if (userCanSetAlert && KPI_VIZ_TYPES.includes(slice.viz_type)) {
+    newMenuItems.push(
+      {
+        key: MenuKeys.SetAlert,
+        label: t('Set alert'),
+        icon: <Icons.BellOutlined iconSize="m" />,
+        'data-test': 'set-alert-menu-item',
+      } as MenuItem,
+      { type: 'divider' },
+    );
   }
 
   if (slice.description) {
@@ -850,6 +874,15 @@ const SliceHeaderControls = (
         showModal={drillModalIsOpen}
         dataset={datasetWithVerboseMap}
       />
+      {alertModalIsOpen && (
+        <KpiAlertModal
+          show
+          chartId={slice.slice_id}
+          chartName={slice.slice_name}
+          dashboardId={dashboardId}
+          onHide={() => setAlertModalIsOpen(false)}
+        />
+      )}
       {canEditCrossFilters && scopingModal}
       {isFullSize && <Global styles={fullscreenStyles(theme)} />}
     </>
