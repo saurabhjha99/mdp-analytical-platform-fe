@@ -35,8 +35,13 @@ export default {
   // [/\\] matches both path separators so the suite also collects on
   // native Windows, where jest hands the regex backslash-separated paths.
   // Playwright helper unit tests use .test; browser suites use .spec.
-  testRegex:
-    '[/\\\\]superset-frontend[/\\\\](spec|src|plugins|packages|tools|playwright)[/\\\\].*(_spec|\\.test)\\.[jt]sx?$',
+  // Anchored on <rootDir> rather than a folder name, so tests run whatever the
+  // repository directory is called (this frontend lives in its own repo).
+  roots: ['<rootDir>'],
+  testMatch: [
+    '<rootDir>/{spec,src,plugins,packages,tools,playwright}/**/*.test.{js,jsx,ts,tsx}',
+    '<rootDir>/{spec,src,plugins,packages,tools,playwright}/**/*_spec.{js,jsx,ts,tsx}',
+  ],
   moduleNameMapper: {
     '\\.(css|less|geojson)$': '<rootDir>/spec/__mocks__/mockExportObject.js',
     '\\.(gif|ttf|eot|png|jpg)$': '<rootDir>/spec/__mocks__/mockExportString.js',
@@ -72,6 +77,7 @@ export default {
     '<rootDir>/plugins/.*/lib',
     // Ignore build artifacts that contain duplicate package.json or mock files
     '<rootDir>/storybook-static',
+    '<rootDir>/dist',
     // Ignore duplicate __mocks__ at package root level (e.g., packages/superset-ui-core/__mocks__)
     // but not test __mocks__ directories (e.g., packages/superset-ui-core/test/__mocks/)
     '<rootDir>/packages/[^/]+/__mocks__',
