@@ -136,4 +136,43 @@ export interface PreviewResult {
   sql: string;
 }
 
+/** Quality and statistics of one column (superset/mdp/prepare/profile.py). */
+export interface ColumnStats {
+  name: string;
+  type: TargetType;
+  count: number;
+  valid: number;
+  empty: number; // blank text
+  nulls: number;
+  distinct: number;
+  min: Scalar;
+  max: Scalar;
+  mean: number | null;
+}
+
+export interface ProfileScope {
+  /** True: the first ``sample_rows`` rows only. */
+  sample: boolean;
+  sample_rows: number;
+}
+
+export interface TableProfile extends ProfileScope {
+  row_count: number;
+  columns: ColumnStats[];
+  profiled_columns: number;
+  total_columns: number;
+}
+
+export interface HistogramBin {
+  start: number;
+  end: number;
+  count: number;
+}
+
+export interface ColumnProfile extends ColumnStats, ProfileScope {
+  unique: number;
+  top_values: { value: Scalar; count: number }[];
+  histogram: HistogramBin[] | null;
+}
+
 export const PREPARE_EXTRA_KEY = 'mdp_prepare';
