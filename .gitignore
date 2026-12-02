@@ -14,3 +14,7 @@ migration-storybook.log
 # Standalone build output
 dist/
 node_modules/
+
+# Build and test artifacts
+*.tsbuildinfo
+test-report.html
