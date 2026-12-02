@@ -78,7 +78,8 @@ Work follows the phases of the Power BI parity plan (tracker: https://claude.ai/
 | `main` | Released, working platform | — |
 | `phase/0` … `phase/4` | Integration branch for one phase (0 enable, 1 no-code data & model, 2 report authoring, 3 distribution & Office, 4 AI) | `main`, when the phase is done |
 | `phase/m` | Migration workstreams (converter, DAX translation, reconciliation) | `main` |
-| `p<phase>/<tracker-id>-<name>` | One feature, e.g. `p1/dp10-column-builder` | its `phase/<n>` branch |
+| `p<phase>/<tracker-id>-<name>` | One feature, e.g. `p1/dp10-column-builder` | its `phase/<n>` branch and `dev` |
+| `dev` | Every finished feature together, for testing the whole platform before a phase reaches `main` | — (features merge in as they finish) |
 | `feat/fastapi-migration` | Flask → FastAPI rewrite, done after the features | `main`, last |
 
 Every feature branch name starts with its phase and tracker ID, so a branch, its pull
