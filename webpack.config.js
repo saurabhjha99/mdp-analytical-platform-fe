@@ -130,6 +130,12 @@ if (!isDevMode) {
 }
 
 const plugins = [
+  // Some browser-ready packages (e.g. pptxgenjs) import Node built-ins with the
+  // "node:" scheme behind runtime checks; strip it so the browser fallbacks
+  // below (false) apply instead of failing the build.
+  new webpack.NormalModuleReplacementPlugin(/^node:/, resource => {
+    resource.request = resource.request.replace(/^node:/, '');
+  }),
   new webpack.ProvidePlugin({
     process: 'process/browser.js',
     ...(isDevMode ? { Buffer: ['buffer', 'Buffer'] } : {}), // Fix plugin-chart-paired-t-test broken Story
@@ -470,6 +476,8 @@ const config = {
     extensions: ['.ts', '.tsx', '.js', '.jsx', '.yml'],
     fallback: {
       fs: false,
+      https: false,
+      os: false,
       vm: false,
       path: false,
       stream: resolveEsmModule('stream-browserify'),
