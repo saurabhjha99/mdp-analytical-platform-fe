@@ -69,6 +69,7 @@ import {
   DeletableReport,
 } from 'src/features/reports/ReportModal/actions';
 import { PageHeaderWithActions } from '@superset-ui/core/components/PageHeaderWithActions';
+import CommentsButton from 'src/features/comments/CommentsButton';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
 import { selectIsDashboardVersionPreviewActive } from 'src/features/versionHistory/reducer';
 import DashboardEmbedModal from '../EmbeddedModal';
@@ -721,6 +722,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
     ],
   );
 
+  const canComment = findPermission('can_read', 'Comment', user?.roles);
+
   const rightPanelAdditionalItems = useMemo(
     () => (
       <div className="button-container">
@@ -807,6 +810,9 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         ) : (
           <div css={actionButtonsStyle}>
             {NavExtension && <NavExtension />}
+            {canComment && !isEmbedded && !isMobile && dashboardInfo.id && (
+              <CommentsButton dashboardId={dashboardInfo.id} />
+            )}
             {userCanSubscribe && (
               <Button
                 buttonStyle="secondary"
@@ -851,6 +857,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
     ),
     [
       NavExtension,
+      canComment,
+      dashboardInfo.id,
       boundActionCreators.onRedo,
       boundActionCreators.onUndo,
       editMode,

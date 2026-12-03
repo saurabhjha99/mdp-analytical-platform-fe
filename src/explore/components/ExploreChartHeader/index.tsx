@@ -73,6 +73,9 @@ import { selectIsChartVersionPreviewActive } from 'src/features/versionHistory/r
 import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsMenu';
 import { useExploreMetadataBar } from './useExploreMetadataBar';
 import AnalyzeInExcelHost from 'src/features/excel/AnalyzeInExcelHost';
+import CommentsButton from 'src/features/comments/CommentsButton';
+import { findPermission } from 'src/utils/findPermission';
+import getBootstrapData from 'src/utils/getBootstrapData';
 
 interface ExploreActions {
   updateChartTitle: (title: string) => void;
@@ -416,9 +419,18 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     }),
   );
 
+  const canComment =
+    !!slice?.slice_id &&
+    findPermission('can_read', 'Comment', getBootstrapData().user?.roles);
+
   const rightPanelAdditionalItems = useMemo(
     () => (
       <>
+        {canComment && slice?.slice_id && (
+          <span style={{ marginRight: 8 }}>
+            <CommentsButton chartId={slice.slice_id} />
+          </span>
+        )}
         {canSetAlert && (
           <Button
             buttonStyle="secondary"
@@ -474,12 +486,14 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
       </>
     ),
     [
+      canComment,
       canSetAlert,
       canShareChart,
       canSubscribeChart,
       isVersionPreviewActive,
       saveDisabled,
       showModal,
+      slice?.slice_id,
     ],
   );
 

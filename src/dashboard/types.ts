@@ -432,4 +432,5 @@ export enum MenuKeys {
   EmbedCode = 'embed_code',
   VersionHistory = 'version_history',
   SetAlert = 'set_alert',
+  Comment = 'comment',
 }

@@ -79,6 +79,10 @@ import { useCrossFiltersScopingModal } from '../nativeFilters/FilterBar/CrossFil
 import { ViewResultsModalTrigger } from './ViewResultsModalTrigger';
 import { Global } from '@emotion/react';
 import { fullscreenStyles } from './Styles';
+import { openComments } from 'src/features/comments/api';
+import { findPermission } from 'src/utils/findPermission';
+import getBootstrapData from 'src/utils/getBootstrapData';
+import { isEmbedded } from 'src/dashboard/util/isEmbedded';
 
 const RefreshTooltip = styled.div`
   ${({ theme }) => css`
@@ -449,6 +453,10 @@ const SliceHeaderControls = (
       case MenuKeys.SetAlert:
         setAlertModalIsOpen(true);
         break;
+      case MenuKeys.Comment: {
+        openComments({ chartId: props.slice.slice_id });
+        break;
+      }
       case MenuKeys.ViewQuery: {
         if (queryMenuRef.current && !queryMenuRef.current.showModal) {
           queryMenuRef.current.open(domEvent);
@@ -642,6 +650,16 @@ const SliceHeaderControls = (
           ref={queryMenuRef}
         />
       ),
+    });
+  }
+
+  if (
+    findPermission('can_read', 'Comment', getBootstrapData().user?.roles) &&
+    !isEmbedded()
+  ) {
+    newMenuItems.push({
+      key: MenuKeys.Comment,
+      label: <div data-test="comment-menu-item">{t('Comment')}</div>,
     });
   }
 
