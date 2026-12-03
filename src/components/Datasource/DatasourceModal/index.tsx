@@ -82,9 +82,31 @@ const StyledDatasourceModal = styled(Modal)`
   }
 `;
 
+/** Keys of `extra` that the dataset editor manages through form fields. */
+const EDITOR_MANAGED_EXTRA_KEYS = ['certification', 'warning_markdown'];
+
+function parseExtraObject(raw: unknown): Record<string, unknown> {
+  if (typeof raw !== 'string' || !raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Rebuild an item's `extra` JSON from the editor's certification and warning
+ * fields. Other keys already in `extra` (for example the Column Builder's
+ * definition) are kept; the managed keys are replaced, or removed when cleared.
+ */
 export function buildExtraJsonObject(
   item: DatasetObject['metrics'][0] | DatasetObject['columns'][0],
 ) {
+  const preserved = parseExtraObject((item as { extra?: unknown })?.extra);
+  EDITOR_MANAGED_EXTRA_KEYS.forEach(key => delete preserved[key]);
   const certification =
     item?.certified_by || item?.certification_details
       ? {
@@ -93,6 +115,7 @@ export function buildExtraJsonObject(
         }
       : undefined;
   return JSON.stringify({
+    ...preserved,
     certification,
     warning_markdown: item?.warning_markdown || undefined,
   });

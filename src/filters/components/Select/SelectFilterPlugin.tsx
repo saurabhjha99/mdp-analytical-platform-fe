@@ -27,6 +27,7 @@ import {
 } from 'react';
 import { t, tn } from '@apache-superset/core/translation';
 import {
+  DataRecordValue,
   AppSection,
   DataMask,
   ensureIsArray,
@@ -461,12 +462,27 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
     return uniqueOptions;
   }, [deferredSearchInput, uniqueOptions, creatable]);
 
+  // md08: rank of each value when the column is sorted by another column.
+  const labelRank = useMemo(
+    () =>
+      props.labelOrder
+        ? new Map(props.labelOrder.map((value, index) => [value, index]))
+        : null,
+    [props.labelOrder],
+  );
+
   const sortComparator = useCallback(
     (a: LabeledValue, b: LabeledValue) => {
       // When sortMetric is specified, the backend already sorted the data correctly
       // Don't override the backend's metric-based sorting with frontend alphabetical sorting
       if (formData.sortMetric) {
         return 0; // Preserve the original order from the backend
+      }
+      if (labelRank) {
+        const rank = (option: LabeledValue) =>
+          labelRank.get(option.value as DataRecordValue) ?? labelRank.size;
+        const order = rank(a) - rank(b);
+        return formData.sortAscending === false ? -order : order;
       }
 
       // Only apply sorting when no sortMetric is specified. `label` is always
@@ -482,7 +498,7 @@ export default function PluginFilterSelect(props: PluginFilterSelectProps) {
       }
       return comparator(b, a);
     },
-    [formData.sortAscending, formData.sortMetric, datatype],
+    [formData.sortAscending, formData.sortMetric, datatype, labelRank],
   );
 
   // Use effect for initialisation for filter plugin

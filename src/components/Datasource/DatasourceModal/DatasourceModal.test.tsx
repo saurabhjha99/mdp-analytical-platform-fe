@@ -702,3 +702,40 @@ test('preserves certification and drops null warning_markdown', () => {
     } as any),
   ).toBe('{"certification":{"certified_by":"data-team","details":"verified"}}');
 });
+
+type ExtraItem = Parameters<typeof buildExtraJsonObject>[0];
+
+test('keeps other keys already stored in extra', () => {
+  const builderDefinition = {
+    type: 'date_part',
+    column: 'order_date',
+    part: 'year',
+  };
+  const item = {
+    extra: JSON.stringify({ mdp_column_builder: builderDefinition }),
+    warning_markdown: 'check me',
+  } as unknown as ExtraItem;
+  expect(JSON.parse(buildExtraJsonObject(item))).toEqual({
+    mdp_column_builder: builderDefinition,
+    warning_markdown: 'check me',
+  });
+});
+
+test('removes a cleared certification and warning but keeps other keys', () => {
+  const item = {
+    extra: JSON.stringify({
+      certification: { certified_by: 'old', details: 'stale' },
+      warning_markdown: 'old warning',
+      custom: 1,
+    }),
+    certified_by: '',
+    certification_details: '',
+    warning_markdown: '',
+  } as unknown as ExtraItem;
+  expect(JSON.parse(buildExtraJsonObject(item))).toEqual({ custom: 1 });
+});
+
+test('ignores extra that is not a JSON object', () => {
+  const item = { extra: 'not json' } as unknown as ExtraItem;
+  expect(buildExtraJsonObject(item)).toBe('{}');
+});

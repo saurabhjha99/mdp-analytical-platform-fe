@@ -1,0 +1,111 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+/** Semantic model (superset/mdp/model/definition.py). */
+export interface ModelTable {
+  dataset_id: number;
+  x: number;
+  y: number;
+}
+
+export type Cardinality = 'many_to_one' | 'one_to_one';
+
+/** ``from`` is the many side, ``to`` the one side. */
+export interface Relationship {
+  id: string;
+  from_dataset_id: number;
+  from_column: string;
+  to_dataset_id: number;
+  to_column: string;
+  cardinality: Cardinality;
+  active: boolean;
+  assume_integrity: boolean;
+}
+
+export type TimeVariant =
+  | 'mtd'
+  | 'qtd'
+  | 'ytd'
+  | 'fytd'
+  | 'fytd_ly'
+  | 'fytd_yoy';
+
+/** The model's date table and fiscal calendar (md04, md16). */
+export interface Calendar {
+  dataset_id: number;
+  column: string;
+  fiscal_year_start_month: number;
+  time_intelligence: TimeVariant[];
+}
+
+/** A drill path through the model's fields, top level first (md06). */
+export interface Hierarchy {
+  id: string;
+  name: string;
+  levels: string[];
+}
+
+export interface SemanticModel {
+  tables: ModelTable[];
+  fact_dataset_id: number;
+  relationships: Relationship[];
+  calendar?: Calendar | null;
+  hierarchies?: Hierarchy[];
+  /** md08: field → the field that orders its values. */
+  sort_by?: Record<string, string>;
+  /** md14: role name → fields hidden from that role. */
+  object_security?: Record<string, string[]>;
+}
+
+/** A dataset as the diagram shows it. */
+export interface TableInfo {
+  id: number;
+  table_name: string;
+  columns: { name: string; type: string | null; calculated: boolean }[];
+}
+
+export interface ModelColumn {
+  name: string;
+  type: string;
+  label: string;
+  dataset_id: number;
+}
+
+export interface ModelPreview {
+  columns: ModelColumn[];
+  data: Record<string, string | number | boolean | null>[];
+  sql: string;
+}
+
+export interface RelationshipCheck {
+  id: string;
+  one_side_rows?: number;
+  duplicate_keys?: number;
+  unique?: boolean;
+  unmatched_rows?: number;
+  /** Date table check only. */
+  missing_dates?: number;
+  error?: string;
+}
+
+export type Suggestion = Pick<
+  Relationship,
+  'from_dataset_id' | 'from_column' | 'to_dataset_id' | 'to_column'
+>;
+
+export const MODEL_EXTRA_KEY = 'mdp_model';

@@ -88,6 +88,15 @@ const DatasetList = lazyWithRetry(
   () => import(/* webpackChunkName: "DatasetList" */ 'src/pages/DatasetList'),
 );
 
+const PrepareData = lazyWithRetry(
+  () => import(/* webpackChunkName: "PrepareData" */ 'src/pages/PrepareData'),
+);
+
+const SemanticModelPage = lazyWithRetry(
+  () =>
+    import(/* webpackChunkName: "SemanticModel" */ 'src/pages/SemanticModel'),
+);
+
 const DatasetCreation = lazyWithRetry(
   () =>
     import(
@@ -159,6 +168,10 @@ const CanvasList = lazyWithRetry(
 
 const CanvasPage = lazyWithRetry(
   () => import(/* webpackChunkName: "Canvas" */ 'src/pages/Canvas'),
+);
+
+const PersonalData = lazyWithRetry(
+  () => import(/* webpackChunkName: "PersonalData" */ 'src/pages/PersonalData'),
 );
 
 const RolesList = lazyWithRetry(
@@ -286,8 +299,11 @@ export const routes: Routes = [
   { path: RoutePaths.EXPLORE, Component: Chart },
   { path: RoutePaths.EXPLORE_PERMALINK, Component: Chart },
   { path: RoutePaths.DATASET_ADD, Component: DatasetCreation },
+  { path: RoutePaths.DATASET_PREPARE, Component: PrepareData },
+  { path: RoutePaths.DATASET_MODEL, Component: SemanticModelPage },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
+  { path: RoutePaths.PERSONAL_DATA, Component: PersonalData },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },
   { path: RoutePaths.USER_INFO, Component: UserInfo, mobileSupported: true },
