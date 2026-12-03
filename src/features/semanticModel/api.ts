@@ -19,7 +19,9 @@
 import { SupersetClient, getClientErrorObject } from '@superset-ui/core';
 import rison from 'rison';
 import {
+  CalculatedTable,
   MODEL_EXTRA_KEY,
+  ModelMeasure,
   ModelPreview,
   RelationshipCheck,
   SemanticModel,
@@ -83,6 +85,52 @@ export interface SavedModel {
   id: number;
   table_name: string;
   skipped_metrics: string[];
+  calculated_tables?: { id: string; name: string; dataset_id: number | null }[];
+  calculated_table_problems?: string[];
+  detached_tables?: string[];
+}
+
+export interface TablePreview {
+  columns: string[];
+  data: Record<string, string | number | boolean | null>[];
+  sql: string;
+}
+
+/** A calculated table's rows, from the saved model (md05). */
+export const previewCalculatedTable = (
+  datasetId: number,
+  table: CalculatedTable,
+  rowLimit = 100,
+) =>
+  post<TablePreview>('calculated_table/preview', {
+    dataset_id: datasetId,
+    table,
+    row_limit: rowLimit,
+  });
+
+/** The saved model dataset's measures. */
+export async function loadModelMeasures(id: number): Promise<ModelMeasure[]> {
+  try {
+    const query = rison.encode({
+      columns: ['metrics.metric_name', 'metrics.verbose_name'],
+    });
+    const { json } = await SupersetClient.get({
+      endpoint: `/api/v1/dataset/${id}?q=${query}`,
+    });
+    const { metrics } = (
+      json as {
+        result: {
+          metrics: { metric_name: string; verbose_name: string | null }[];
+        };
+      }
+    ).result;
+    return metrics.map(m => ({
+      name: m.metric_name,
+      label: m.verbose_name || m.metric_name,
+    }));
+  } catch (response) {
+    throw new Error(await describeError(response));
+  }
 }
 
 export const saveModel = (
