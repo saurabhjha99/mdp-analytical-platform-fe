@@ -114,6 +114,10 @@ const AppView = lazyWithRetry(
   () => import(/* webpackChunkName: "AppView" */ 'src/pages/AppView'),
 );
 
+const AdminConsole = lazyWithRetry(
+  () => import(/* webpackChunkName: "AdminConsole" */ 'src/pages/AdminConsole'),
+);
+
 const DatasetCreation = lazyWithRetry(
   () =>
     import(
@@ -318,6 +322,8 @@ export const routes: Routes = [
   { path: RoutePaths.WORKSPACE, Component: WorkspacePage },
   { path: RoutePaths.APP_LIST, Component: AppList },
   { path: RoutePaths.APP, Component: AppView },
+  { path: RoutePaths.ADMIN_CONSOLE_SECTION, Component: AdminConsole },
+  { path: RoutePaths.ADMIN_CONSOLE, Component: AdminConsole },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.TASKS, Component: TaskList },

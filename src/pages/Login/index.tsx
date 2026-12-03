@@ -47,6 +47,7 @@ import {
   StyledCard,
   StyledLabel,
 } from './styles';
+import { brandName } from 'src/utils/brand';
 
 type OAuthProvider = {
   name: string;
@@ -180,7 +181,7 @@ export default function Login() {
               {theme.loginFormBrandLogoUrl && (
                 <StyledBrandLogo
                   src={ensureStaticPrefix(theme.loginFormBrandLogoUrl)}
-                  alt={theme.brandLogoAlt || 'Apache Superset'}
+                  alt={theme.brandLogoAlt || brandName()}
                   style={{ marginTop: theme.sizeUnit * 4 }}
                 />
               )}

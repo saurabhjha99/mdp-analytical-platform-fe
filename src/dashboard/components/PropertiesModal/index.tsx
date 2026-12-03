@@ -751,7 +751,7 @@ const PropertiesModal = ({
           ? extraFields.saveTooltip
           : dashboardInfo?.isManagedExternally
             ? t(
-                "This dashboard is managed externally, and can't be edited in Superset",
+                "This dashboard is managed externally, and can't be edited here",
               )
             : errorTooltip
       }

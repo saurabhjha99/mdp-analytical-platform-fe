@@ -329,7 +329,7 @@ function PropertiesModal({
           ? extraFields.saveTooltip
           : slice.is_managed_externally
             ? t(
-                "This chart is managed externally, and can't be edited in Superset",
+                "This chart is managed externally, and can't be edited here",
               )
             : errorTooltip
       }

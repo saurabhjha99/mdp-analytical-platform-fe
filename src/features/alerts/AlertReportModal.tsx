@@ -3258,11 +3258,11 @@ const AlertReportModal: FunctionComponent<AlertReportModalProps> = ({
                         updateAlertState('include_cta', e.target.checked)
                       }
                     >
-                      {t('Include a link back to Superset')}
+                      {t('Include a link back to the platform')}
                     </Checkbox>
                     <InfoTooltip
                       tooltip={t(
-                        'When unchecked, the "Explore in Superset" link is omitted from the delivered notifications.',
+                        'When unchecked, the link back to the platform is omitted from the delivered notifications.',
                       )}
                     />
                   </div>

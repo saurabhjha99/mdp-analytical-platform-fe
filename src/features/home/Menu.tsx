@@ -47,6 +47,7 @@ import {
 import { datasetsLabel } from 'src/features/semanticLayers/label';
 import RightMenu from './RightMenu';
 import { asIcon, NAVBAR_MENU_POPUP_OFFSET } from './commonMenuData';
+import { brandName } from 'src/utils/brand';
 
 interface MenuProps {
   data: MenuData;
@@ -685,7 +686,7 @@ export function Menu({
         <StyledImage
           preview={false}
           src={ensureStaticPrefix(theme.brandLogoUrl)}
-          alt={theme.brandLogoAlt || 'Apache Superset'}
+          alt={theme.brandLogoAlt || brandName()}
           height={theme.brandLogoHeight}
         />
       );

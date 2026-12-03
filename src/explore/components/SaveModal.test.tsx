@@ -445,7 +445,7 @@ test('disables overwrite option for externally managed slice', () => {
   expect(getByRole('radio', { name: 'Save (Overwrite)' })).toBeDisabled();
   expect(
     getByText(
-      "This chart is managed externally and can't be overwritten in Superset.",
+      "This chart is managed externally and can't be overwritten here.",
     ),
   ).toBeInTheDocument();
 });

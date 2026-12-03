@@ -50,7 +50,7 @@ export const ErrorAlert: FunctionComponent<IProps> = ({
         <>
           <br />
           {t(
-            'Database driver for importing maybe not installed. Visit the Superset documentation page for installation instructions: ',
+            'Database driver for importing maybe not installed. See the documentation for installation instructions: ',
           )}
           <a
             href={DOCUMENTATION_LINK}

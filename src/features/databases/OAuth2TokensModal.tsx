@@ -193,7 +193,7 @@ export default function OAuth2TokensModal({
             type="info"
             showIcon
             message={t(
-              'Deleting credentials removes both access and refresh tokens from Superset. Affected users must authorize this connection again. Tokens are not revoked at the OAuth2 provider.',
+              'Deleting credentials removes both access and refresh tokens from the platform. Affected users must authorize this connection again. Tokens are not revoked at the OAuth2 provider.',
             )}
           />
           <Input.Search

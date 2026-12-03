@@ -110,6 +110,7 @@ import {
   updateUrlWithUnmatchedFilters,
   RISON_UNMATCHED_DATAMASK_ID,
 } from '../util/risonFilters';
+import { brandName } from 'src/utils/brand';
 
 type NativeFilterConfigEntry = Partial<Filter> & { id: string };
 
@@ -519,7 +520,7 @@ export const DashboardPage: FC<PageProps> = ({ idOrSlug }: PageProps) => {
   // fallback: a direct page load already has the server-rendered name in it.
   useEffect(
     () => () => {
-      document.title = theme?.brandAppName || theme?.brandLogoAlt || 'Superset';
+      document.title = theme?.brandAppName || theme?.brandLogoAlt || brandName();
     },
     [theme?.brandAppName, theme?.brandLogoAlt],
   );

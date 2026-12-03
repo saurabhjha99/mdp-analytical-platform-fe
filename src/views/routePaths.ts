@@ -54,6 +54,8 @@ export const RoutePaths = {
   WORKSPACE: '/workspace/:uuid/',
   APP_LIST: '/app/list/',
   APP: '/app/:uuid/',
+  ADMIN_CONSOLE: '/admin/',
+  ADMIN_CONSOLE_SECTION: '/admin/:section/',
   DATASET: '/dataset/:datasetId',
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
   TASKS: '/tasks/list/',

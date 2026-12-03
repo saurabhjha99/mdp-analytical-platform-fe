@@ -83,6 +83,7 @@ import { openComments } from 'src/features/comments/api';
 import { findPermission } from 'src/utils/findPermission';
 import getBootstrapData from 'src/utils/getBootstrapData';
 import { isEmbedded } from 'src/dashboard/util/isEmbedded';
+import { brandName } from 'src/utils/brand';
 
 const RefreshTooltip = styled.div`
   ${({ theme }) => css`
@@ -707,7 +708,7 @@ const SliceHeaderControls = (
     dashboardComponentId: componentId,
     copyMenuItemTitle: t('Copy permalink to clipboard'),
     emailMenuItemTitle: t('Share chart by email'),
-    emailSubject: t('Superset chart'),
+    emailSubject: t('%s chart', brandName()),
     emailBody: t('Check out this chart: '),
     addSuccessToast,
     addDangerToast,

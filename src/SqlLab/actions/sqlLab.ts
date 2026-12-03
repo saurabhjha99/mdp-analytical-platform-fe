@@ -668,7 +668,7 @@ function migrateTable(
       dispatch(
         addWarningToast(
           t(
-            'Unable to migrate table schema state to backend. Superset will retry ' +
+            'Unable to migrate table schema state to backend. It will be retried ' +
               'later. Please contact your administrator if this problem persists.',
           ),
         ),
@@ -690,7 +690,7 @@ function migrateQuery(
       dispatch(
         addWarningToast(
           t(
-            'Unable to migrate query state to backend. Superset will retry later. ' +
+            'Unable to migrate query state to backend. It will be retried later. ' +
               'Please contact your administrator if this problem persists.',
           ),
         ),
@@ -776,7 +776,7 @@ export function syncQueryEditor(
       return dispatch(
         addWarningToast(
           t(
-            'Unable to migrate query editor state to backend. Superset will retry ' +
+            'Unable to migrate query editor state to backend. It will be retried ' +
               'later. Please contact your administrator if this problem persists.',
           ),
         ),

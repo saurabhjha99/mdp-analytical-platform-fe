@@ -81,7 +81,7 @@ test('falls back to administrator guidance when no owners are known', () => {
   };
   render(<DatasourceSecurityAccessErrorMessage {...props} />);
   expect(
-    screen.getByText(/contact your Superset administrator/),
+    screen.getByText(/contact your administrator/),
   ).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Request access' })).toBeNull();
 });

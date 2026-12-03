@@ -42,6 +42,7 @@ import { HeaderDropdownProps } from 'src/dashboard/components/Header/types';
 import { usePermissions } from 'src/hooks/usePermissions';
 import { openVersionHistoryPanel } from 'src/features/versionHistory/reducer';
 import getUserName from 'src/utils/getUserName';
+import { brandName } from 'src/utils/brand';
 
 export const useHeaderActionsMenu = ({
   customCss,
@@ -156,7 +157,7 @@ export const useHeaderActionsMenu = ({
   );
 
   const emailSubject = useMemo(
-    () => `${t('Superset dashboard')} ${dashboardTitle}`,
+    () => `${t('%s dashboard', brandName())} ${dashboardTitle}`,
     [dashboardTitle],
   );
 
