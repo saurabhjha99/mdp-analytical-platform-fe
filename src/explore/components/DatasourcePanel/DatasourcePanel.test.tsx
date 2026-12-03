@@ -495,3 +495,53 @@ test('Default Metrics and Columns folders dont render when all metrics and colum
   expect(screen.getAllByTestId('DatasourcePanelDragOption').length).toEqual(5);
   expect(screen.getAllByTestId('datasource-panel-divider').length).toEqual(1);
 });
+
+test('a perspective narrows the fields shown (md17)', async () => {
+  localStorage.clear();
+  const withPerspectives: IDatasource = {
+    ...datasource,
+    extra: JSON.stringify({
+      mdp_perspectives: [
+        {
+          id: 'p1',
+          name: 'Bootcamp',
+          columns: ['bootcamp_attend'],
+          metrics: ['metric_end'],
+        },
+      ],
+    }),
+  };
+  render(
+    <ExploreContainer>
+      <DatasourcePanel
+        {...props}
+        datasource={withPerspectives}
+        controls={{
+          datasource: {
+            ...props.controls.datasource,
+            datasource: withPerspectives,
+          },
+        }}
+      />
+      <DndMetricSelect {...metricProps} />
+    </ExploreContainer>,
+    { useRedux: true, useDnd: true },
+  );
+  expect(screen.getByText('calc_first_time_dev')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('combobox', { name: 'Perspective' }));
+  await userEvent.click(await screen.findByText('Bootcamp'));
+  await waitFor(() =>
+    expect(screen.queryByText('calc_first_time_dev')).not.toBeInTheDocument(),
+  );
+  expect(screen.getByText('bootcamp_attend')).toBeInTheDocument();
+  expect(screen.getByText('metric_end')).toBeInTheDocument();
+  expect(screen.queryByText('metric_end_certified')).not.toBeInTheDocument();
+  expect(localStorage.getItem('mdp:perspective:1')).toBe('p1');
+});
+
+test('no perspective picker without perspectives', () => {
+  render(<DatasourcePanel {...props} />, { useRedux: true, useDnd: true });
+  expect(
+    screen.queryByRole('combobox', { name: 'Perspective' }),
+  ).not.toBeInTheDocument();
+});
