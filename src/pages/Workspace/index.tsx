@@ -59,6 +59,7 @@ import AddMemberModal, {
   roleOptions,
 } from 'src/features/workspaces/AddMemberModal';
 import WorkspaceFormModal from 'src/features/workspaces/WorkspaceFormModal';
+import WorkspaceAppsTab from 'src/features/workspaceApps/WorkspaceAppsTab';
 
 const Body = styled.div`
   ${({ theme }) => css`
@@ -464,6 +465,11 @@ export default function WorkspacePage() {
               key: 'access',
               label: t('Access (%s)', workspace.member_list.length),
               children: accessTab,
+            },
+            {
+              key: 'apps',
+              label: t('Apps'),
+              children: <WorkspaceAppsTab workspaceUuid={workspace.uuid} />,
             },
           ]}
         />

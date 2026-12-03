@@ -50,6 +50,8 @@ export const RoutePaths = {
   DATASET_ADD: '/dataset/add/',
   WORKSPACE_LIST: '/workspace/list/',
   WORKSPACE: '/workspace/:uuid/',
+  APP_LIST: '/app/list/',
+  APP: '/app/:uuid/',
   DATASET: '/dataset/:datasetId',
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
   TASKS: '/tasks/list/',
