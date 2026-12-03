@@ -14,3 +14,4 @@ migration-storybook.log
 # Standalone build output
 dist/
 node_modules/
+tsconfig.tsbuildinfo

@@ -165,6 +165,13 @@ const CanvasPage = lazyWithRetry(
   () => import(/* webpackChunkName: "Canvas" */ 'src/pages/Canvas'),
 );
 
+const WritebackTables = lazyWithRetry(
+  () =>
+    import(
+      /* webpackChunkName: "WritebackTables" */ 'src/pages/WritebackTables'
+    ),
+);
+
 const RolesList = lazyWithRetry(
   () => import(/* webpackChunkName: "RolesList" */ 'src/pages/RolesList'),
 );
@@ -294,6 +301,7 @@ export const routes: Routes = [
   { path: RoutePaths.ADMIN_CONSOLE, Component: AdminConsole },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
+  { path: RoutePaths.WRITEBACK, Component: WritebackTables },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },
   { path: RoutePaths.USER_INFO, Component: UserInfo, mobileSupported: true },

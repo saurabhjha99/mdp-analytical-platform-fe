@@ -86,6 +86,7 @@ import { HandlebarsChartPlugin } from '@superset-ui/plugin-chart-handlebars';
 import { ChartCustomizationPlugins, FilterPlugins } from 'src/constants';
 import AgGridTableChartPlugin from '@superset-ui/plugin-chart-ag-grid-table';
 import TimeTableChartPlugin from '../TimeTable';
+import InputFormChartPlugin from '../InputForm';
 import DecompositionTreeChartPlugin from '../DecompositionTree';
 import KeyInfluencersChartPlugin from '../KeyInfluencers';
 import NarrativeChartPlugin from '../Narrative';
@@ -145,6 +146,7 @@ export default class MainPreset extends Preset {
         new TableChartPlugin().configure({ key: VizType.Table }),
         new EchartsTimePivotChartPlugin().configure({ key: VizType.TimePivot }),
         new TimeTableChartPlugin().configure({ key: VizType.TimeTable }),
+        new InputFormChartPlugin().configure({ key: VizType.InputForm }),
         new DecompositionTreeChartPlugin().configure({
           key: VizType.DecompositionTree,
         }),
