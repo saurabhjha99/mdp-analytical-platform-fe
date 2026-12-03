@@ -58,6 +58,7 @@ export const RoutePaths = {
   ADMIN_CONSOLE_SECTION: '/admin/:section/',
   DATASET: '/dataset/:datasetId',
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
+  PERSONAL_DATA: '/personaldata/list/',
   TASKS: '/tasks/list/',
   SQLLAB: '/sqllab/',
   USER_INFO: '/user_info/',
