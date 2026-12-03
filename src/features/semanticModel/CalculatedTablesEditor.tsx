@@ -33,14 +33,12 @@ import {
 import { TableSize } from '@superset-ui/core/components/Table';
 import { Icons } from '@superset-ui/core/components/Icons';
 import { loadModelMeasures, previewCalculatedTable, TablePreview } from './api';
+import { ConditionRows } from './ConditionsEditor';
 import {
   CalculatedTable,
   CalculatedTableKind,
-  Condition,
-  ConditionOp,
   ModelColumn,
   ModelMeasure,
-  Scalar,
   SemanticModel,
 } from './types';
 
@@ -61,51 +59,11 @@ export const KINDS: { value: CalculatedTableKind; label: string }[] = [
   { value: 'filter', label: t('Rows that meet conditions') },
 ];
 
-const OPS: ConditionOp[] = [
-  '==',
-  '!=',
-  '>',
-  '>=',
-  '<',
-  '<=',
-  'IN',
-  'NOT IN',
-  'LIKE',
-  'IS NULL',
-  'IS NOT NULL',
-];
-
 let counter = 0;
 const newId = () => {
   counter += 1;
   return `ct${Date.now().toString(36)}${counter}`;
 };
-
-/** A typed value from what was typed: numbers stay numbers. */
-export function parseValue(text: string): Scalar {
-  const trimmed = text.trim();
-  if (trimmed !== '' && !Number.isNaN(Number(trimmed))) return Number(trimmed);
-  return text;
-}
-
-/** The value a condition needs, from the text box. */
-export function conditionValue(
-  op: ConditionOp,
-  text: string,
-): Condition['value'] {
-  if (op === 'IS NULL' || op === 'IS NOT NULL') return null;
-  if (op === 'IN' || op === 'NOT IN') {
-    return text
-      .split(',')
-      .map(v => v.trim())
-      .filter(Boolean)
-      .map(parseValue);
-  }
-  return parseValue(text);
-}
-
-const valueText = (value: Condition['value']) =>
-  Array.isArray(value) ? value.join(', ') : value == null ? '' : String(value);
 
 /** What's missing before a table can be saved, if anything. */
 export function tableProblem(table: CalculatedTable): string | null {
@@ -307,89 +265,11 @@ export function CalculatedTablesEditor({
                   </div>
                 </Flex>
               )}
-              {table.filters.map((condition, position) => (
-                <Flex key={position} gap={4} align="center">
-                  <div style={{ flex: 2, minWidth: 0 }}>
-                    <Select
-                      ariaLabel={t('Condition %s field', position + 1)}
-                      value={condition.field}
-                      options={fieldOptions}
-                      showSearch
-                      onChange={value =>
-                        replace(index, {
-                          ...table,
-                          filters: table.filters.map((c, i) =>
-                            i === position ? { ...c, field: String(value) } : c,
-                          ),
-                        })
-                      }
-                    />
-                  </div>
-                  <div style={{ width: 110 }}>
-                    <Select
-                      ariaLabel={t('Condition %s operator', position + 1)}
-                      value={condition.op}
-                      options={OPS.map(op => ({ value: op, label: op }))}
-                      onChange={value => {
-                        const op = value as ConditionOp;
-                        replace(index, {
-                          ...table,
-                          filters: table.filters.map((c, i) =>
-                            i === position
-                              ? {
-                                  ...c,
-                                  op,
-                                  value: conditionValue(op, valueText(c.value)),
-                                }
-                              : c,
-                          ),
-                        });
-                      }}
-                    />
-                  </div>
-                  {condition.op !== 'IS NULL' &&
-                    condition.op !== 'IS NOT NULL' && (
-                      <Input
-                        aria-label={t('Condition %s value', position + 1)}
-                        style={{ flex: 2 }}
-                        placeholder={
-                          condition.op === 'IN' || condition.op === 'NOT IN'
-                            ? t('a, b, c')
-                            : t('Value')
-                        }
-                        value={valueText(condition.value)}
-                        onChange={event =>
-                          replace(index, {
-                            ...table,
-                            filters: table.filters.map((c, i) =>
-                              i === position
-                                ? {
-                                    ...c,
-                                    value: conditionValue(
-                                      c.op,
-                                      event.target.value,
-                                    ),
-                                  }
-                                : c,
-                            ),
-                          })
-                        }
-                      />
-                    )}
-                  <Button
-                    buttonStyle="link"
-                    buttonSize="xsmall"
-                    aria-label={t('Remove condition %s', position + 1)}
-                    icon={<Icons.CloseOutlined iconSize="s" />}
-                    onClick={() =>
-                      replace(index, {
-                        ...table,
-                        filters: table.filters.filter((_, i) => i !== position),
-                      })
-                    }
-                  />
-                </Flex>
-              ))}
+              <ConditionRows
+                conditions={table.filters}
+                fieldOptions={fieldOptions}
+                onChange={filters => replace(index, { ...table, filters })}
+              />
               <Flex gap="small" align="center" wrap="wrap">
                 <Button
                   buttonStyle="link"

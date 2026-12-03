@@ -40,6 +40,8 @@ import {
   CalendarSettings,
   HierarchyEditor,
   CalculatedTablesEditor,
+  CalculationGroupsEditor,
+  groupProblem,
   tableProblem,
   ObjectSecurityEditor,
   PerspectivesEditor,
@@ -338,6 +340,13 @@ export default function SemanticModelPage() {
 
   const save = async () => {
     if (!model || nameProblem) return;
+    const groupIssue = (model.calculation_groups ?? [])
+      .map(groupProblem)
+      .find(Boolean);
+    if (groupIssue) {
+      setSaveError(groupIssue);
+      return;
+    }
     const unfinished = (model.calculated_tables ?? []).find(tableProblem);
     if (unfinished) {
       setSaveError(
@@ -615,6 +624,12 @@ export default function SemanticModelPage() {
                   model={model}
                   fields={preview?.columns ?? []}
                   onChange={perspectives => update({ perspectives })}
+                />
+                <CalculationGroupsEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  datasetId={datasetId}
+                  onChange={groups => update({ calculation_groups: groups })}
                 />
                 <CalculatedTablesEditor
                   model={model}
