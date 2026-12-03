@@ -50,7 +50,11 @@ import type {
   MarkArea2DDataItemOption,
 } from 'echarts/types/src/component/marker/MarkAreaModel';
 import type { MarkLine1DDataItemOption } from 'echarts/types/src/component/marker/MarkLineModel';
-import { extractForecastSeriesContext } from '../utils/forecast';
+import {
+  extractForecastSeriesContext,
+  isBandLower,
+  isBandUpper,
+} from '../utils/forecast';
 import {
   BarValueLabelPosition,
   EchartsTimeseriesSeriesType,
@@ -476,8 +480,9 @@ export function transformSeries(
 
   const forecastSeries = extractForecastSeriesContext(name || '');
   const isConfidenceBand =
-    forecastSeries.type === ForecastSeriesEnum.ForecastLower ||
-    forecastSeries.type === ForecastSeriesEnum.ForecastUpper;
+    isBandLower(forecastSeries.type) || isBandUpper(forecastSeries.type);
+  // Anomaly detection (ai03): the anomalous values, as markers on the line.
+  const isAnomaly = forecastSeries.type === ForecastSeriesEnum.Anomaly;
   // When cross-filtering by X-axis, selectedValues contains X-axis values
   // rather than series names, so skip series-level dimming.
   const isFiltered =
@@ -490,8 +495,31 @@ export function transformSeries(
     : opts.lineStyle?.opacity || OpacityEnum.NonTransparent;
 
   // don't create a series if doing a stack or area chart and the result
-  // is a confidence band
-  if ((stack || area) && isConfidenceBand) return undefined;
+  // is a confidence band (or anomaly markers, which sit on the unstacked line)
+  if ((stack || area) && (isConfidenceBand || isAnomaly)) return undefined;
+  if (isAnomaly) {
+    // queryIndex isn't an ECharts option: it is carried for the chart's own
+    // handlers, as on the other series.
+    const markers: Record<string, unknown> = {
+      ...series,
+      name: forecastSeries.name,
+      queryIndex,
+      yAxisIndex,
+      type: 'scatter',
+      symbol: 'circle',
+      symbolSize: 11,
+      z: 5,
+      itemStyle: {
+        color: theme?.colorError ?? '#e04355',
+        borderColor: theme?.colorBgContainer ?? '#fff',
+        borderWidth: 2,
+        opacity,
+      },
+      emphasis: { scale: 1.4 },
+      label: { show: false },
+    };
+    return markers as SeriesOption;
+  }
 
   const isObservation = forecastSeries.type === ForecastSeriesEnum.Observation;
   const isTrend = forecastSeries.type === ForecastSeriesEnum.ForecastTrend;
@@ -642,7 +670,7 @@ export function transformSeries(
         : 'samesign',
     lineStyle,
     areaStyle:
-      area || forecastSeries.type === ForecastSeriesEnum.ForecastUpper
+      area || isBandUpper(forecastSeries.type)
         ? {
             opacity: opacity * areaOpacity,
           }
@@ -688,10 +716,8 @@ export function transformSeries(
       formatter: (params: any) => {
         // don't show confidence band value labels, as they're already visible on the tooltip
         if (
-          [
-            ForecastSeriesEnum.ForecastUpper,
-            ForecastSeriesEnum.ForecastLower,
-          ].includes(forecastSeries.type)
+          isBandUpper(forecastSeries.type) ||
+          isBandLower(forecastSeries.type)
         ) {
           return '';
         }

@@ -33,6 +33,7 @@ import {
   isTimeComparison,
   pivotOperator,
   prophetOperator,
+  anomaliesOperator,
   renameOperator,
   resampleOperator,
   rollingWindowOperator,
@@ -126,6 +127,7 @@ export default function buildQuery(formData: QueryFormData) {
           flattenOperator(formData, baseQueryObject),
           // todo: move prophet before flatten
           prophetOperator(formData, baseQueryObject),
+          anomaliesOperator(formData, baseQueryObject),
         ],
       },
     ];
