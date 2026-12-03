@@ -68,6 +68,10 @@ export enum ForecastSeriesEnum {
   ForecastTrend = '__yhat',
   ForecastUpper = '__yhat_upper',
   ForecastLower = '__yhat_lower',
+  // Anomaly detection (ai03): the expected range and the anomalous values.
+  ExpectedLower = '__expected_lower',
+  ExpectedUpper = '__expected_upper',
+  Anomaly = '__anomaly',
 }
 
 export type ForecastSeriesContext = {
@@ -92,6 +96,9 @@ export type ForecastValue = {
   forecastTrend?: number;
   forecastLower?: number;
   forecastUpper?: number;
+  expectedLower?: number;
+  expectedUpper?: number;
+  anomaly?: number;
   color?: string;
 };
 

@@ -135,6 +135,19 @@ export type PostProcessingProphet =
   | _PostProcessingProphet
   | DefaultPostProcessing;
 
+interface _PostProcessingAnomalies {
+  operation: 'anomalies';
+  options: {
+    index: string;
+    sensitivity: 'low' | 'medium' | 'high';
+    window?: number;
+  };
+}
+/** Anomaly detection (ai03): expected range and anomalous values. */
+export type PostProcessingAnomalies =
+  | _PostProcessingAnomalies
+  | DefaultPostProcessing;
+
 interface _PostProcessingDiff {
   operation: 'diff';
   options: {
@@ -291,6 +304,7 @@ export type PostProcessingRule =
   | PostProcessingContribution
   | PostProcessingPivot
   | PostProcessingProphet
+  | PostProcessingAnomalies
   | PostProcessingDiff
   | PostProcessingRolling
   | PostProcessingCum

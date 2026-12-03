@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import { t } from '@apache-superset/core/translation';
 import {
   DataRecord,
   DTTM_ALIAS,
@@ -33,8 +34,16 @@ import {
 import { sanitizeHtml } from './series';
 
 const seriesTypeRegex = new RegExp(
-  `(.+)(${ForecastSeriesEnum.ForecastLower}|${ForecastSeriesEnum.ForecastTrend}|${ForecastSeriesEnum.ForecastUpper})$`,
+  `(.+)(${ForecastSeriesEnum.ForecastLower}|${ForecastSeriesEnum.ForecastTrend}|${ForecastSeriesEnum.ForecastUpper}|${ForecastSeriesEnum.ExpectedLower}|${ForecastSeriesEnum.ExpectedUpper}|${ForecastSeriesEnum.Anomaly})$`,
 );
+
+/** A band drawn as two stacked lines: forecast bounds or expected range. */
+export const isBandLower = (type: ForecastSeriesEnum) =>
+  type === ForecastSeriesEnum.ForecastLower ||
+  type === ForecastSeriesEnum.ExpectedLower;
+export const isBandUpper = (type: ForecastSeriesEnum) =>
+  type === ForecastSeriesEnum.ForecastUpper ||
+  type === ForecastSeriesEnum.ExpectedUpper;
 export const extractForecastSeriesContext = (
   seriesName: OptionName,
 ): ForecastSeriesContext => {
@@ -96,6 +105,12 @@ export const extractForecastValuesFromTooltipParams = (
         forecastValues.forecastLower = numericValue;
       if (context.type === ForecastSeriesEnum.ForecastUpper)
         forecastValues.forecastUpper = numericValue;
+      if (context.type === ForecastSeriesEnum.ExpectedLower)
+        forecastValues.expectedLower = numericValue;
+      if (context.type === ForecastSeriesEnum.ExpectedUpper)
+        forecastValues.expectedUpper = numericValue;
+      if (context.type === ForecastSeriesEnum.Anomaly)
+        forecastValues.anomaly = numericValue;
     }
   });
   return values;
@@ -107,6 +122,9 @@ export const formatForecastTooltipSeries = ({
   forecastTrend,
   forecastLower,
   forecastUpper,
+  expectedLower,
+  expectedUpper,
+  anomaly,
   color,
   symbol,
   formatter,
@@ -148,6 +166,16 @@ export const formatForecastTooltipSeries = ({
       )})`;
     }
   }
+  // Anomaly detection: "210 ⚠ anomaly · expected 100 – 140" (the upper bound
+  // is stored above the lower, as for forecasts).
+  if (isFiniteNumber(anomaly)) {
+    value += ` ⚠ ${t('anomaly')}`;
+  }
+  if (isFiniteNumber(expectedLower) && isFiniteNumber(expectedUpper)) {
+    value += `${value ? ' · ' : ''}${t('expected')} ${formatter(
+      expectedLower,
+    )} – ${formatter(expectedLower + expectedUpper)}`;
+  }
   return [name, value];
 };
 
@@ -168,10 +196,14 @@ export function rebaseForecastDatum(
 
       // check if key is equal to lower confidence level. If so, extract it
       // from the upper bound
-      const lowerForecastKey = `${forecastContext.name}${ForecastSeriesEnum.ForecastLower}`;
+      const lowerForecastKey = `${forecastContext.name}${
+        forecastContext.type === ForecastSeriesEnum.ExpectedUpper
+          ? ForecastSeriesEnum.ExpectedLower
+          : ForecastSeriesEnum.ForecastLower
+      }`;
       let value = row[key] as number | null;
       if (
-        forecastContext.type === ForecastSeriesEnum.ForecastUpper &&
+        isBandUpper(forecastContext.type) &&
         keys.includes(lowerForecastKey) &&
         value !== null &&
         row[lowerForecastKey] !== null
@@ -190,8 +222,11 @@ export function reorderForecastSeries(row: SeriesOption[]): SeriesOption[] {
   const sortOrder = {
     [ForecastSeriesEnum.ForecastLower]: 1,
     [ForecastSeriesEnum.ForecastUpper]: 2,
+    [ForecastSeriesEnum.ExpectedLower]: 1,
+    [ForecastSeriesEnum.ExpectedUpper]: 2,
     [ForecastSeriesEnum.ForecastTrend]: 3,
     [ForecastSeriesEnum.Observation]: 4,
+    [ForecastSeriesEnum.Anomaly]: 5,
   };
 
   // Check if any item needs reordering
