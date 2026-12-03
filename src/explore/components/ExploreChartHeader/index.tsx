@@ -62,6 +62,7 @@ import { canOverwriteSlice } from 'src/explore/exploreUtils/canOverwriteSlice';
 import { selectIsChartVersionPreviewActive } from 'src/features/versionHistory/reducer';
 import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsMenu';
 import { useExploreMetadataBar } from './useExploreMetadataBar';
+import AnalyzeInExcelHost from 'src/features/excel/AnalyzeInExcelHost';
 
 interface ExploreActions {
   updateChartTitle: (title: string) => void;
@@ -417,6 +418,7 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
   return (
     <>
       <VisuallyHidden as="h1">{sliceName || t('Explore chart')}</VisuallyHidden>
+      <AnalyzeInExcelHost />
       <PageHeaderWithActions
         editableTitleProps={editableTitleProps}
         showTitlePanelItems={!!slice}

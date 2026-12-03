@@ -76,6 +76,13 @@ import { ChartState, ExplorePageInitialData } from 'src/explore/types';
 import { ReportObject } from 'src/features/reports/types';
 import ViewQueryModal from '../controls/ViewQueryModal';
 import EmbedCodeContent from '../EmbedCodeContent';
+import getBootstrapData from 'src/utils/getBootstrapData';
+import { findPermission } from 'src/utils/findPermission';
+import {
+  datasetIdOf,
+  openAnalyzeInExcel,
+  prefillFromFormData,
+} from 'src/features/excel/AnalyzeInExcelHost';
 import { useDashboardsMenuItems } from './DashboardsSubMenu';
 import { useExploreDataExport } from './useExploreDataExport';
 
@@ -132,6 +139,7 @@ const MENU_KEYS = {
   EXPORT_TO_CSV: 'export_to_csv',
   EXPORT_TO_JSON: 'export_to_json',
   EXPORT_TO_XLSX: 'export_to_xlsx',
+  ANALYZE_IN_EXCEL: 'analyze_in_excel',
   EXPORT_ALL_SCREENSHOT: 'export_all_screenshot',
   EXPORT_ALL_PNG_TRANSPARENT: 'export_all_png_transparent',
   EXPORT_ALL_PNG_SOLID: 'export_all_png_solid',
@@ -491,6 +499,12 @@ export const useExploreAdditionalActionsMenu = (
 
   const showDashboardSearch = (dashboards?.length ?? 0) > SEARCH_THRESHOLD;
   const vizType = latestQueryFormData?.viz_type;
+  const excelDatasetId = datasetIdOf(datasource);
+  const canAnalyzeInExcel = findPermission(
+    'can_read',
+    'ExcelFeed',
+    getBootstrapData().user?.roles,
+  );
   const imageOnlyExport = isImageOnlyExportViz(vizType);
   const meta = vizType ? getChartMetadataRegistry().get(vizType) : undefined;
 
@@ -901,6 +915,25 @@ export const useExploreAdditionalActionsMenu = (
           );
         },
       },
+      ...(excelDatasetId !== null && canAnalyzeInExcel
+        ? [
+            {
+              key: MENU_KEYS.ANALYZE_IN_EXCEL,
+              label: t('Analyze in Excel'),
+              icon: <Icons.TableOutlined />,
+              onClick: () => {
+                setIsDropdownVisible(false);
+                openAnalyzeInExcel({
+                  datasetId: excelDatasetId,
+                  prefill: prefillFromFormData(
+                    latestQueryFormData as Record<string, unknown>,
+                    slice?.slice_name,
+                  ),
+                });
+              },
+            },
+          ]
+        : []),
     );
 
     const currentViewChildren = [
