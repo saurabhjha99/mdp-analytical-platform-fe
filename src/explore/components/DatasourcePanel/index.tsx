@@ -16,7 +16,13 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { useContext, useDeferredValue, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from 'react';
 import { t } from '@apache-superset/core/translation';
 import { DatasourceType, Metric, QueryFormData } from '@superset-ui/core';
 import { Alert } from '@apache-superset/core/components';
@@ -26,7 +32,7 @@ import { ControlConfig } from '@superset-ui/chart-controls';
 import { AutoSizer } from 'react-virtualized-auto-sizer';
 
 import { matchSorter, rankings } from 'match-sorter';
-import { Input } from '@superset-ui/core/components';
+import { Input, Select } from '@superset-ui/core/components';
 import { SaveDatasetModal } from 'src/SqlLab/components/SaveDatasetModal';
 import { getDatasourceAsSaveableDataset } from 'src/utils/datasourceUtils';
 import { ExploreActions } from 'src/explore/actions/exploreActions';
@@ -36,6 +42,11 @@ import { DatasourceFolder, DatasourcePanelColumn, DndItemValue } from './types';
 import { DropzoneContext } from '../ExploreContainer';
 import { DatasourceItems } from './DatasourceItems';
 import { transformDatasourceWithFolders } from './transformDatasourceFolders';
+import {
+  readPerspectives,
+  rememberedPerspective,
+  rememberPerspective,
+} from './perspectives';
 
 interface DatasourceControl extends Omit<ControlConfig, 'hidden'> {
   datasource?: IDatasource;
@@ -50,6 +61,7 @@ export interface IDatasource {
     id: number;
   };
   sql?: string | null;
+  extra?: string | Record<string, unknown> | null;
   datasource_name?: string | null;
   name?: string | null;
   catalog?: string | null;
@@ -134,28 +146,51 @@ export default function DataSourcePanel({
 }: Props) {
   const [dropzones] = useContext(DropzoneContext);
   const { columns: _columns, metrics, folders: _folders } = datasource;
+  // md17: a model's perspectives narrow the field list (not access).
+  const perspectives = useMemo(
+    () => readPerspectives(datasource.extra),
+    [datasource.extra],
+  );
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const perspectiveId =
+    picked[datasource.id] ?? rememberedPerspective(datasource.id);
+  const perspective = perspectives.find(p => p.id === perspectiveId);
+  const datasourceId = datasource.id;
+  const pickPerspective = useCallback(
+    (id: string) => {
+      setPicked(current => ({ ...current, [datasourceId]: id }));
+      rememberPerspective(datasourceId, id);
+    },
+    [datasourceId],
+  );
 
   const allowedColumns = useMemo(() => {
     const validators = Object.values(dropzones);
     if (!Array.isArray(_columns)) return [];
-    return _columns.filter(column =>
-      validators.some(validator =>
-        validator({
-          value: column as DndItemValue,
-          type: DndItemType.Column,
-        }),
-      ),
+    const inPerspective = perspective ? new Set(perspective.columns) : null;
+    return _columns.filter(
+      column =>
+        (!inPerspective || inPerspective.has(column.column_name ?? '')) &&
+        validators.some(validator =>
+          validator({
+            value: column as DndItemValue,
+            type: DndItemType.Column,
+          }),
+        ),
     );
-  }, [dropzones, _columns]);
+  }, [dropzones, _columns, perspective]);
 
   const allowedMetrics = useMemo(() => {
     const validators = Object.values(dropzones);
-    return metrics.filter(metric =>
-      validators.some(validator =>
-        validator({ value: metric, type: DndItemType.Metric }),
-      ),
+    const inPerspective = perspective ? new Set(perspective.metrics) : null;
+    return metrics.filter(
+      metric =>
+        (!inPerspective || inPerspective.has(metric.metric_name ?? '')) &&
+        validators.some(validator =>
+          validator({ value: metric, type: DndItemType.Metric }),
+        ),
     );
-  }, [dropzones, metrics]);
+  }, [dropzones, metrics, perspective]);
 
   const [showSaveDatasetModal, setShowSaveDatasetModal] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -269,6 +304,20 @@ export default function DataSourcePanel({
             value={inputValue}
             placeholder={t('Search Metrics & Columns')}
           />
+          {perspectives.length > 0 && (
+            <div style={{ marginTop: theme.sizeUnit * 2 }}>
+              <Select
+                ariaLabel={t('Perspective')}
+                value={perspective ? perspective.id : ''}
+                options={[
+                  { value: '', label: t('All fields') },
+                  ...perspectives.map(p => ({ value: p.id, label: p.name })),
+                ]}
+                onChange={value => pickPerspective(String(value ?? ''))}
+                data-test="perspective-picker"
+              />
+            </div>
+          )}
         </div>
         <div className="field-selections" data-test="fieldSelections">
           {datasourceIsSaveable && showInfoboxCheck() && (
@@ -319,7 +368,16 @@ export default function DataSourcePanel({
         </div>
       </>
     ),
-    [inputValue, datasourceIsSaveable, width, folders],
+    [
+      inputValue,
+      datasourceIsSaveable,
+      width,
+      folders,
+      perspectives,
+      perspective,
+      pickPerspective,
+      theme,
+    ],
   );
 
   return (

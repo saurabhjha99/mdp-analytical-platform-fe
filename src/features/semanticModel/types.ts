@@ -60,6 +60,15 @@ export interface Hierarchy {
   levels: string[];
 }
 
+/** A named subset of the model's fields for one audience (md17). */
+export interface Perspective {
+  id: string;
+  name: string;
+  fields: string[];
+  /** "related": only measures built on these fields; "all": every measure. */
+  measures: 'related' | 'all';
+}
+
 export interface SemanticModel {
   tables: ModelTable[];
   fact_dataset_id: number;
@@ -70,6 +79,7 @@ export interface SemanticModel {
   sort_by?: Record<string, string>;
   /** md14: role name → fields hidden from that role. */
   object_security?: Record<string, string[]>;
+  perspectives?: Perspective[];
 }
 
 /** A dataset as the diagram shows it. */
