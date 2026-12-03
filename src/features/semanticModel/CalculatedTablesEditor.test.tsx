@@ -23,12 +23,8 @@ import {
   userEvent,
   waitFor,
 } from 'spec/helpers/testing-library';
-import {
-  CalculatedTablesEditor,
-  conditionValue,
-  parseValue,
-  tableProblem,
-} from './CalculatedTablesEditor';
+import { CalculatedTablesEditor, tableProblem } from './CalculatedTablesEditor';
+import { conditionValue, parseValue } from './ConditionsEditor';
 import { CalculatedTable, ModelColumn, SemanticModel } from './types';
 
 const fields: ModelColumn[] = [

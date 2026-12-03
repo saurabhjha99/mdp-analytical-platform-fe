@@ -106,6 +106,26 @@ export interface CalculatedTable {
   dataset_id?: number | null;
 }
 
+/** One item of a calculation group, applied to each of its measures (md12). */
+export interface CalculationItem {
+  id: string;
+  name: string;
+  kind: 'expression' | 'filter';
+  /** Uses [measure] where the measure goes. */
+  expression?: string | null;
+  filters: Condition[];
+  /** Number format, e.g. ".1%"; the measure's own when unset. */
+  format?: string | null;
+}
+
+/** Items applied to a set of measures (md12); all fact measures if none. */
+export interface CalculationGroup {
+  id: string;
+  name: string;
+  items: CalculationItem[];
+  measures: string[];
+}
+
 /** A measure of the saved model's dataset. */
 export interface ModelMeasure {
   name: string;
@@ -124,6 +144,7 @@ export interface SemanticModel {
   object_security?: Record<string, string[]>;
   perspectives?: Perspective[];
   calculated_tables?: CalculatedTable[];
+  calculation_groups?: CalculationGroup[];
 }
 
 /** A dataset as the diagram shows it. */
