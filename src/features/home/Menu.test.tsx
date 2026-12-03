@@ -220,7 +220,7 @@ const mockedProps = {
     brand: {
       path: '/superset/welcome/',
       icon: '/static/assets/images/superset-logo-horiz.png',
-      alt: 'Apache Superset',
+      alt: 'MDP Analytical Platform',
       width: '126',
       tooltip: '',
       text: '',
@@ -781,7 +781,7 @@ test('brand logo href should not be prefixed with app root when brandLogoHref is
   });
 
   const brandLink = await screen.findByRole('link', {
-    name: /apache superset/i,
+    name: /mdp analytical platform/i,
   });
   expect(brandLink).toHaveAttribute('href', 'https://external.example.com');
 });
@@ -803,7 +803,7 @@ test('brand logo href should not be prefixed with app root when brandLogoHref is
   });
 
   const brandLink = await screen.findByRole('link', {
-    name: /apache superset/i,
+    name: /mdp analytical platform/i,
   });
   expect(brandLink).toHaveAttribute('href', '//external.example.com');
 });
@@ -1004,7 +1004,7 @@ describe('brand link single-prefix regressions (subdirectory deployment)', () =>
     });
 
     const brandLink = await screen.findByRole('link', {
-      name: /apache superset/i,
+      name: /mdp analytical platform/i,
     });
     // The internal brand logo link goes through StyledBrandLink -> GenericLink
     // -> react-router <Link>. The production Router re-prepends the app root, so

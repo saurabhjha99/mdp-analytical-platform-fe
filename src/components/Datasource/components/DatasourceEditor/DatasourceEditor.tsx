@@ -2678,7 +2678,7 @@ function DatasourceEditor({
                     label={t('SQL')}
                     description={t(
                       'When specifying SQL, the datasource acts as a view. ' +
-                        'Superset will use this statement as a subquery while grouping and filtering ' +
+                        'The platform will use this statement as a subquery while grouping and filtering ' +
                         'on the generated parent queries.' +
                         'If changes are made to your SQL query, ' +
                         'columns in your dataset will be synced when saving the dataset.',
@@ -2858,7 +2858,7 @@ function DatasourceEditor({
                   }
                   description={t(
                     'The pointer to a physical table (or view). Keep in mind that the chart is ' +
-                      'associated to this Superset logical table, and this logical table points ' +
+                      'associated to this logical table, and this logical table points ' +
                       'the physical table referenced here.',
                   )}
                 />

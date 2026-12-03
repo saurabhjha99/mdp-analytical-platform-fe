@@ -210,7 +210,7 @@ afterEach(() => fetchMock.clearHistory().removeRoutes());
 // times RightMenu (re-)renders — e.g. from async DB-permission effects or
 // the mobile drawer's click-triggered re-render — instead of relying on
 // tests to predict and pre-queue an exact render count.
-const resetUseSelectorMock = () => {
+const resetUseSelectorMock = (roleName = 'Admin') => {
   const mockState = {
     user: {
       createdOn: '2021-04-27T18:12:38.952304',
@@ -220,7 +220,7 @@ const resetUseSelectorMock = () => {
       lastName: 'admin',
       permissions: {},
       roles: {
-        Admin: [
+        [roleName]: [
           ['can_upload', 'Database'], // So we can upload data (CSV, Excel, Columnar)
           ['can_write', 'Database'], // So we can write DBs
           ['can_write', 'Dataset'], // So we can write Datasets
@@ -650,7 +650,7 @@ test.each([
     1,
   ],
 ])('archive fallback: %s', async (_name, settings, admitted, count) => {
-  resetUseSelectorMock();
+  resetUseSelectorMock('Alpha');
   const props = createProps();
   props.settings = settings;
   props.navbarRight = {
@@ -705,7 +705,7 @@ test('a contributed Settings item that runs a command runs it when clicked', asy
   // cannot see that, because the transform was right.
   const ran = jest.fn();
   const mockedProps = createProps();
-  resetUseSelectorMock();
+  resetUseSelectorMock('Alpha');
 
   render(
     <RightMenu
@@ -740,7 +740,7 @@ test('a contributed Settings item that opens a page still renders as a link', as
   // The other half: a page must keep a real `href` so middle-click and
   // open-in-new-tab work.
   const mockedProps = createProps();
-  resetUseSelectorMock();
+  resetUseSelectorMock('Alpha');
 
   render(
     <RightMenu
@@ -774,7 +774,7 @@ test("a host Settings entry's Font Awesome class name never renders as text", as
   // built by `buildSettingsMenuItems` here, not by `Menu.tsx`'s
   // `buildMenuItem`. Guarding only one of the two is how it shipped twice.
   const mockedProps = createProps();
-  resetUseSelectorMock();
+  resetUseSelectorMock('Alpha');
 
   render(
     <RightMenu
@@ -801,4 +801,27 @@ test("a host Settings entry's Font Awesome class name never renders as text", as
   const item = await screen.findByText('CSS Templates');
   const group = item.closest('.ant-menu-item-group') ?? item.parentElement;
   expect(group?.textContent ?? '').not.toMatch(/fa-/);
+});
+
+test('Admins find system pages in the Admin console, not in Settings', async () => {
+  resetUseSelectorMock();
+  const props = createProps();
+  props.settings = [
+    {
+      name: 'Security',
+      label: 'Security',
+      childs: [
+        { name: 'List Users', label: 'List Users', url: '/users/list/' },
+      ],
+    },
+  ];
+  render(<RightMenu {...props} />, {
+    useRedux: true,
+    useQueryParams: true,
+    useRouter: true,
+    useTheme: true,
+  });
+  await userEvent.hover(await screen.findByText('Settings'));
+  expect(await screen.findByText('Admin console')).toBeInTheDocument();
+  expect(screen.queryByText('List Users')).not.toBeInTheDocument();
 });

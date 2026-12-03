@@ -30,6 +30,7 @@ import {
 import { Icons } from '@superset-ui/core/components/Icons';
 import { redirect } from 'src/utils/navigationUtils';
 import { getTargetUrl, isUrlTrusted, trustUrl, isAllowedScheme } from './utils';
+import { brandName } from 'src/utils/brand';
 
 const PageContainer = styled(Flex)`
   ${({ theme }) => css`
@@ -154,7 +155,7 @@ export default function RedirectWarning() {
             </UrlDisplay>
           </WarningBody>
           <WarningFooter justify="flex-end" gap="small">
-            <Button onClick={handleReturn}>{t('Return to Superset')}</Button>
+            <Button onClick={handleReturn}>{t('Return to %s', brandName())}</Button>
           </WarningFooter>
         </WarningCard>
       </PageContainer>
@@ -196,7 +197,7 @@ export default function RedirectWarning() {
         </WarningBody>
 
         <WarningFooter justify="flex-end" gap="small">
-          <Button onClick={handleReturn}>{t('Return to Superset')}</Button>
+          <Button onClick={handleReturn}>{t('Return to %s', brandName())}</Button>
           <Button type="primary" onClick={handleContinue}>
             {t('Continue')}
           </Button>

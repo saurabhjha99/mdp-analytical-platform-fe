@@ -532,12 +532,14 @@ test('should render the Sign in heading and no brand logo with the default theme
   expect(
     screen.getByRole('heading', { level: 4, name: 'Sign in' }),
   ).toBeInTheDocument();
-  expect(screen.queryByAltText('Apache Superset')).not.toBeInTheDocument();
+  expect(
+    screen.queryByAltText('MDP Analytical Platform'),
+  ).not.toBeInTheDocument();
 });
 
-test('should render the brand logo with the Apache Superset alt text fallback', () => {
+test('should render the brand logo with the product name alt text fallback', () => {
   renderWithTokens({ loginFormBrandLogoUrl: '/static/logo.png' });
-  const logo = screen.getByRole('img', { name: 'Apache Superset' });
+  const logo = screen.getByRole('img', { name: 'MDP Analytical Platform' });
   expect(logo).toHaveAttribute('src', '/static/logo.png');
 });
 
@@ -555,10 +557,9 @@ test('should use brandLogoAlt as the brand logo alt text', () => {
 test('should apply the static assets prefix to the brand logo URL', () => {
   mockStaticAssetsPrefix.mockReturnValue('/analytics');
   renderWithTokens({ loginFormBrandLogoUrl: '/static/logo.png' });
-  expect(screen.getByRole('img', { name: 'Apache Superset' })).toHaveAttribute(
-    'src',
-    '/analytics/static/logo.png',
-  );
+  expect(
+    screen.getByRole('img', { name: 'MDP Analytical Platform' }),
+  ).toHaveAttribute('src', '/analytics/static/logo.png');
 });
 
 test('should not style a background layer without a background image token', () => {

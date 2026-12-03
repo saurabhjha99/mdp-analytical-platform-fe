@@ -88,6 +88,10 @@ const DatasetList = lazyWithRetry(
   () => import(/* webpackChunkName: "DatasetList" */ 'src/pages/DatasetList'),
 );
 
+const AdminConsole = lazyWithRetry(
+  () => import(/* webpackChunkName: "AdminConsole" */ 'src/pages/AdminConsole'),
+);
+
 const DatasetCreation = lazyWithRetry(
   () =>
     import(
@@ -286,6 +290,8 @@ export const routes: Routes = [
   { path: RoutePaths.EXPLORE, Component: Chart },
   { path: RoutePaths.EXPLORE_PERMALINK, Component: Chart },
   { path: RoutePaths.DATASET_ADD, Component: DatasetCreation },
+  { path: RoutePaths.ADMIN_CONSOLE_SECTION, Component: AdminConsole },
+  { path: RoutePaths.ADMIN_CONSOLE, Component: AdminConsole },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.TASKS, Component: TaskList },
