@@ -98,6 +98,7 @@ import { Icons } from '@superset-ui/core/components/Icons';
 import WarningIconWithTooltip from '@superset-ui/core/components/WarningIconWithTooltip';
 import { findPermission } from 'src/utils/findPermission';
 import AnalyzeInExcelModal from 'src/features/excel/AnalyzeInExcelModal';
+import SensitivityLabel from 'src/features/sensitivityLabels/SensitivityLabel';
 import { isUserEditorOrAdmin } from 'src/dashboard/util/permissionUtils';
 import {
   PAGE_SIZE,
@@ -786,6 +787,7 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
     user?.roles,
   );
   const [excelDatasetId, setExcelDatasetId] = useState<number | null>(null);
+  const [labelDatasetId, setLabelDatasetId] = useState<number | null>(null);
 
   useEffect(() => {
     if (
@@ -1231,6 +1233,16 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   icon={<Icons.UploadOutlined iconSize="l" />}
                   dataTest="dataset-row-export"
                   onClick={handleExport}
+                />
+              )}
+              {canEdit && allowEdit && (
+                <ActionButton
+                  label={t('Sensitivity label')}
+                  tooltip={t('Sensitivity label')}
+                  placement="bottom"
+                  icon={<Icons.LockOutlined iconSize="l" />}
+                  dataTest="dataset-row-label"
+                  onClick={() => setLabelDatasetId(original.id)}
                 />
               )}
               {canAnalyzeInExcel && (
@@ -1920,6 +1932,14 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
           onDatasourceSave={refreshData}
           onHide={closeDatasetEditModal}
           show
+        />
+      )}
+      {labelDatasetId !== null && (
+        <SensitivityLabel
+          kind="dataset"
+          id={labelDatasetId}
+          editOnly
+          onClose={() => setLabelDatasetId(null)}
         />
       )}
       {excelDatasetId !== null && (
