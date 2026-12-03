@@ -168,3 +168,52 @@ test('a KPI alert needs a threshold and is bound to its dashboard', async () => 
     crontab: '0 * * * *',
   });
 });
+
+test('a summary can be asked for at the top of each email (ai06)', async () => {
+  fetchMock.post(MINE, { result: subscription }, { name: 'subscribe' });
+  render(
+    <SubscribeModal
+      show
+      kind="chart"
+      target={{ chartId: 61 }}
+      title="Turnover"
+      onHide={jest.fn()}
+    />,
+    { useRedux: true },
+  );
+  const box = await screen.findByRole('checkbox', {
+    name: 'Add a short summary at the top of each email',
+  });
+  expect(box).not.toBeChecked();
+  await userEvent.click(box);
+  await userEvent.click(screen.getByTestId('subscribe-save'));
+  await waitFor(() =>
+    expect(fetchMock.callHistory.calls('subscribe')).toHaveLength(1),
+  );
+  expect(body('subscribe')).toMatchObject({ chart_id: 61, ai_summary: true });
+});
+
+test('an existing subscription shows and changes its summary (ai06)', async () => {
+  listReturns([{ ...subscription, ai_summary: true }]);
+  fetchMock.put(ONE, { result: subscription }, { name: 'update' });
+  render(
+    <SubscribeModal
+      show
+      kind="dashboard"
+      target={{ dashboardId: 3 }}
+      title="Trading Desk"
+      onHide={jest.fn()}
+    />,
+    { useRedux: true },
+  );
+  const box = await screen.findByRole('checkbox', {
+    name: 'Add a short summary at the top of each email',
+  });
+  await waitFor(() => expect(box).toBeChecked());
+  await userEvent.click(box);
+  await userEvent.click(screen.getByTestId('subscribe-save'));
+  await waitFor(() =>
+    expect(fetchMock.callHistory.calls('update')).toHaveLength(1),
+  );
+  expect(body('update')).toMatchObject({ ai_summary: false });
+});
