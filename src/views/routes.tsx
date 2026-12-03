@@ -106,6 +106,14 @@ const WorkspacePage = lazyWithRetry(
   () => import(/* webpackChunkName: "Workspace" */ 'src/pages/Workspace'),
 );
 
+const AppList = lazyWithRetry(
+  () => import(/* webpackChunkName: "AppList" */ 'src/pages/AppList'),
+);
+
+const AppView = lazyWithRetry(
+  () => import(/* webpackChunkName: "AppView" */ 'src/pages/AppView'),
+);
+
 const DatasetCreation = lazyWithRetry(
   () =>
     import(
@@ -308,6 +316,8 @@ export const routes: Routes = [
   { path: RoutePaths.DATASET_MODEL, Component: SemanticModelPage },
   { path: RoutePaths.WORKSPACE_LIST, Component: WorkspaceList },
   { path: RoutePaths.WORKSPACE, Component: WorkspacePage },
+  { path: RoutePaths.APP_LIST, Component: AppList },
+  { path: RoutePaths.APP, Component: AppView },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.TASKS, Component: TaskList },
