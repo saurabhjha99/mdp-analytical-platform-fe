@@ -27,6 +27,7 @@ import {
 } from '@superset-ui/core';
 import {
   Button,
+  Checkbox,
   Divider,
   Flex,
   Loading,
@@ -180,6 +181,7 @@ export function SubscribeModal({
   const [error, setError] = useState<string | null>(null);
   const [schedule, setSchedule] = useState<Schedule>(DEFAULT_SCHEDULE);
   const [format, setFormat] = useState<ReportFormat>(FORMATS[kind][0]);
+  const [aiSummary, setAiSummary] = useState(false);
   const [busy, setBusy] = useState(false);
   const timezone = browserTimezone();
   const email = getBootstrapData().user?.email;
@@ -197,6 +199,7 @@ export function SubscribeModal({
           if (current) {
             setSchedule(fromCron(current.crontab) ?? DEFAULT_SCHEDULE);
             setFormat(current.report_format);
+            setAiSummary(Boolean(current.ai_summary));
           }
         })
         .catch(err => setError(err.message)),
@@ -214,10 +217,15 @@ export function SubscribeModal({
     try {
       const crontab = toCron(schedule);
       if (mine) {
-        await updateMine(mine.id, { crontab, timezone, report_format: format });
+        await updateMine(mine.id, {
+          crontab,
+          timezone,
+          report_format: format,
+          ai_summary: aiSummary,
+        });
         addSuccessToast(t('Subscription updated'));
       } else {
-        await subscribe(target, crontab, timezone, format);
+        await subscribe(target, crontab, timezone, format, aiSummary);
         addSuccessToast(t('Subscribed: %s', describeCron(crontab)));
       }
       await load();
@@ -351,6 +359,19 @@ export function SubscribeModal({
               />
             </div>
           </Flex>
+          <Checkbox
+            checked={aiSummary}
+            onChange={e => setAiSummary(e.target.checked)}
+            data-test="subscription-ai-summary"
+          >
+            {t('Add a short summary at the top of each email')}
+          </Checkbox>
+          <Typography.Text type="secondary" style={{ marginTop: -8 }}>
+            {t(
+              'Written from the %s’s data when it is sent: by the language model if your administrator has turned AI on, otherwise from statistics.',
+              noun,
+            )}
+          </Typography.Text>
           {alerts.length > 0 && (
             <>
               <Divider style={{ margin: 0 }} />
