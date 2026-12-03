@@ -97,6 +97,15 @@ const SemanticModelPage = lazyWithRetry(
     import(/* webpackChunkName: "SemanticModel" */ 'src/pages/SemanticModel'),
 );
 
+const WorkspaceList = lazyWithRetry(
+  () =>
+    import(/* webpackChunkName: "WorkspaceList" */ 'src/pages/WorkspaceList'),
+);
+
+const WorkspacePage = lazyWithRetry(
+  () => import(/* webpackChunkName: "Workspace" */ 'src/pages/Workspace'),
+);
+
 const DatasetCreation = lazyWithRetry(
   () =>
     import(
@@ -297,6 +306,8 @@ export const routes: Routes = [
   { path: RoutePaths.DATASET_ADD, Component: DatasetCreation },
   { path: RoutePaths.DATASET_PREPARE, Component: PrepareData },
   { path: RoutePaths.DATASET_MODEL, Component: SemanticModelPage },
+  { path: RoutePaths.WORKSPACE_LIST, Component: WorkspaceList },
+  { path: RoutePaths.WORKSPACE, Component: WorkspacePage },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.TASKS, Component: TaskList },
