@@ -86,6 +86,8 @@ import { HandlebarsChartPlugin } from '@superset-ui/plugin-chart-handlebars';
 import { ChartCustomizationPlugins, FilterPlugins } from 'src/constants';
 import AgGridTableChartPlugin from '@superset-ui/plugin-chart-ag-grid-table';
 import TimeTableChartPlugin from '../TimeTable';
+import DecompositionTreeChartPlugin from '../DecompositionTree';
+import KeyInfluencersChartPlugin from '../KeyInfluencers';
 import NarrativeChartPlugin from '../Narrative';
 
 export default class MainPreset extends Preset {
@@ -143,6 +145,12 @@ export default class MainPreset extends Preset {
         new TableChartPlugin().configure({ key: VizType.Table }),
         new EchartsTimePivotChartPlugin().configure({ key: VizType.TimePivot }),
         new TimeTableChartPlugin().configure({ key: VizType.TimeTable }),
+        new DecompositionTreeChartPlugin().configure({
+          key: VizType.DecompositionTree,
+        }),
+        new KeyInfluencersChartPlugin().configure({
+          key: VizType.KeyInfluencers,
+        }),
         new NarrativeChartPlugin().configure({ key: VizType.Narrative }),
         new WordCloudChartPlugin().configure({ key: VizType.WordCloud }),
         new WorldMapChartPlugin().configure({ key: VizType.WorldMap }),
