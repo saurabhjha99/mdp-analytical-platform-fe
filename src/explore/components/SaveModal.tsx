@@ -748,7 +748,7 @@ const SaveModal = ({
             <Typography.Text type="secondary">
               {slice.is_managed_externally
                 ? t(
-                    "This chart is managed externally and can't be overwritten in Superset.",
+                    "This chart is managed externally and can't be overwritten here.",
                   )
                 : !can_add
                   ? t('You do not have permission to edit this chart')

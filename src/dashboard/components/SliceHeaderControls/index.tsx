@@ -79,6 +79,7 @@ import { useCrossFiltersScopingModal } from '../nativeFilters/FilterBar/CrossFil
 import { ViewResultsModalTrigger } from './ViewResultsModalTrigger';
 import { Global } from '@emotion/react';
 import { fullscreenStyles } from './Styles';
+import { brandName } from 'src/utils/brand';
 
 const RefreshTooltip = styled.div`
   ${({ theme }) => css`
@@ -689,7 +690,7 @@ const SliceHeaderControls = (
     dashboardComponentId: componentId,
     copyMenuItemTitle: t('Copy permalink to clipboard'),
     emailMenuItemTitle: t('Share chart by email'),
-    emailSubject: t('Superset chart'),
+    emailSubject: t('%s chart', brandName()),
     emailBody: t('Check out this chart: '),
     addSuccessToast,
     addDangerToast,

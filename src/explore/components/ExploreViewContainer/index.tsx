@@ -111,6 +111,7 @@ import SaveModal from '../SaveModal';
 import DataSourcePanel from '../DatasourcePanel';
 import ConnectedExploreChartHeader from '../ExploreChartHeader';
 import ExploreContainer from '../ExploreContainer';
+import { brandName } from 'src/utils/brand';
 
 // Lazy-loaded so deployments with the VersionHistory flag off never pay
 // the bundle cost of the feature's component graph.
@@ -470,7 +471,7 @@ function ExploreViewContainer(props: ExploreViewContainerProps) {
   // fallback: a direct page load already has the server-rendered name in it.
   useEffect(
     () => () => {
-      document.title = theme?.brandAppName || theme?.brandLogoAlt || 'Superset';
+      document.title = theme?.brandAppName || theme?.brandLogoAlt || brandName();
     },
     [theme?.brandAppName, theme?.brandLogoAlt],
   );

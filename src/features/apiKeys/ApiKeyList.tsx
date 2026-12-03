@@ -212,7 +212,7 @@ export function ApiKeyList() {
               margin-bottom: ${theme.sizeUnit * 2}px;
             `}
           >
-            {t('API keys allow scoped programmatic access to Superset.')}
+            {t('API keys allow scoped programmatic access to the platform.')}
           </p>
           <p
             css={css`

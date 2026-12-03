@@ -78,6 +78,7 @@ import ViewQueryModal from '../controls/ViewQueryModal';
 import EmbedCodeContent from '../EmbedCodeContent';
 import { useDashboardsMenuItems } from './DashboardsSubMenu';
 import { useExploreDataExport } from './useExploreDataExport';
+import { brandName } from 'src/utils/brand';
 
 export const SEARCH_THRESHOLD = 10;
 
@@ -504,7 +505,7 @@ export const useExploreAdditionalActionsMenu = (
 
   const shareByEmail = useCallback(async () => {
     try {
-      const subject = t('Superset Chart');
+      const subject = t('%s chart', brandName());
       if (!latestQueryFormData?.datasource) {
         throw new Error('No datasource available');
       }

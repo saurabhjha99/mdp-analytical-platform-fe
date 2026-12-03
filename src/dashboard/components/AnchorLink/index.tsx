@@ -23,6 +23,7 @@ import URLShortLinkButton, {
   URLShortLinkButtonProps,
 } from 'src/dashboard/components/URLShortLinkButton';
 import getLocationHash from 'src/dashboard/util/getLocationHash';
+import { brandName } from 'src/utils/brand';
 
 export type AnchorLinkProps = {
   id: string;
@@ -69,7 +70,7 @@ export default function AnchorLink({
         <URLShortLinkButton
           anchorLinkId={id}
           dashboardId={dashboardId}
-          emailSubject={t('Superset chart')}
+          emailSubject={t('%s chart', brandName())}
           emailContent={t('Check out this chart in dashboard:')}
           placement={placement}
         />
