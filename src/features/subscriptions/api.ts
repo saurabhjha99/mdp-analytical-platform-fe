@@ -38,6 +38,8 @@ export interface MySubscription {
   last_state: string | null;
   last_eval_dttm: string | null;
   last_value: number | null;
+  /** A short summary at the top of each email (ai06). */
+  ai_summary?: boolean;
 }
 
 async function describeError(response: unknown): Promise<string> {
@@ -83,6 +85,7 @@ export const subscribe = (
   crontab: string,
   timezone: string,
   reportFormat: ReportFormat,
+  aiSummary = false,
 ) =>
   call<MySubscription>(() =>
     SupersetClient.post({
@@ -94,6 +97,7 @@ export const subscribe = (
         crontab,
         timezone,
         report_format: reportFormat,
+        ...(aiSummary ? { ai_summary: true } : {}),
       },
     }),
   );
@@ -103,7 +107,13 @@ export const updateMine = (
   changes: Partial<
     Pick<
       MySubscription,
-      'crontab' | 'timezone' | 'active' | 'report_format' | 'op' | 'threshold'
+      | 'crontab'
+      | 'timezone'
+      | 'active'
+      | 'report_format'
+      | 'ai_summary'
+      | 'op'
+      | 'threshold'
     >
   >,
 ) =>
