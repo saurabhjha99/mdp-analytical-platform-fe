@@ -31,3 +31,7 @@ export { CALENDAR_SORT_BY, SortByEditor } from './SortByEditor';
 export { ObjectSecurityEditor } from './ObjectSecurityEditor';
 export { PerspectivesEditor } from './PerspectivesEditor';
 export { CalculatedTablesEditor, tableProblem } from './CalculatedTablesEditor';
+export {
+  CalculationGroupsEditor,
+  groupProblem,
+} from './CalculationGroupsEditor';
