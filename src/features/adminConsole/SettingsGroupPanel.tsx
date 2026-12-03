@@ -35,6 +35,7 @@ import {
   readFile,
   removeImage,
   saveSettings,
+  sendTestAi,
   sendTestEmail,
   SettingItem,
   SettingsGroup,
@@ -146,6 +147,7 @@ export default function SettingsGroupPanel({ group, onSaved }: Props) {
   const [form, setForm] = useState<Record<string, unknown>>(initial);
   const [saving, setSaving] = useState(false);
   const [testTo, setTestTo] = useState('');
+  const [testingAi, setTestingAi] = useState(false);
 
   useEffect(() => setForm(initial), [initial]);
 
@@ -305,6 +307,32 @@ export default function SettingsGroupPanel({ group, onSaved }: Props) {
             >
               {t('Send')}
             </Button>
+          </Flex>
+        </Row>
+      )}
+      {group.id === 'ai' && (
+        <Row>
+          <Typography.Text strong>{t('Test the model')}</Typography.Text>
+          <Flex gap="small" align="center">
+            <Button
+              buttonStyle="secondary"
+              loading={testingAi}
+              onClick={() => {
+                setTestingAi(true);
+                sendTestAi()
+                  .then(r => addSuccessToast(r.message))
+                  .catch(e => addDangerToast((e as Error).message))
+                  .finally(() => setTestingAi(false));
+              }}
+              disabled={dirty}
+              tooltip={dirty ? t('Save first') : undefined}
+              data-test="settings-test-ai"
+            >
+              {t('Send a test request')}
+            </Button>
+            <span className="setting-help">
+              {t('Sends one short sentence, no data.')}
+            </span>
           </Flex>
         </Row>
       )}
