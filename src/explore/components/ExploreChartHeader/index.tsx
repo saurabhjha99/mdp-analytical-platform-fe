@@ -24,6 +24,7 @@ import {
   Tooltip,
   Button,
   DeleteModal,
+  Flex,
   UnsavedChangesModal,
 } from '@superset-ui/core/components';
 import { AlteredSliceTag } from 'src/components';
@@ -63,6 +64,9 @@ import { selectIsChartVersionPreviewActive } from 'src/features/versionHistory/r
 import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsMenu';
 import { useExploreMetadataBar } from './useExploreMetadataBar';
 import AnalyzeInExcelHost from 'src/features/excel/AnalyzeInExcelHost';
+import CommentsButton from 'src/features/comments/CommentsButton';
+import { findPermission } from 'src/utils/findPermission';
+import getBootstrapData from 'src/utils/getBootstrapData';
 
 interface ExploreActions {
   updateChartTitle: (title: string) => void;
@@ -381,29 +385,44 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     ],
   );
 
+  const canComment =
+    !!slice?.slice_id &&
+    findPermission('can_read', 'Comment', getBootstrapData().user?.roles);
+
   const rightPanelAdditionalItems = useMemo(
     () => (
-      <Tooltip
-        title={
-          saveDisabled ? t('Add required control values to save chart') : null
-        }
-      >
-        {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
-        <div>
-          <Button
-            buttonStyle="secondary"
-            onClick={showModal}
-            disabled={saveDisabled || isVersionPreviewActive}
-            data-test="query-save-button"
-            css={saveButtonStyles}
-            icon={<Icons.SaveOutlined />}
-          >
-            {t('Save')}
-          </Button>
-        </div>
-      </Tooltip>
+      <Flex gap="small" align="center">
+        {canComment && slice?.slice_id && (
+          <CommentsButton chartId={slice.slice_id} />
+        )}
+        <Tooltip
+          title={
+            saveDisabled ? t('Add required control values to save chart') : null
+          }
+        >
+          {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
+          <div>
+            <Button
+              buttonStyle="secondary"
+              onClick={showModal}
+              disabled={saveDisabled || isVersionPreviewActive}
+              data-test="query-save-button"
+              css={saveButtonStyles}
+              icon={<Icons.SaveOutlined />}
+            >
+              {t('Save')}
+            </Button>
+          </div>
+        </Tooltip>
+      </Flex>
     ),
-    [isVersionPreviewActive, saveDisabled, showModal],
+    [
+      canComment,
+      isVersionPreviewActive,
+      saveDisabled,
+      showModal,
+      slice?.slice_id,
+    ],
   );
 
   const menuDropdownProps = useMemo(
