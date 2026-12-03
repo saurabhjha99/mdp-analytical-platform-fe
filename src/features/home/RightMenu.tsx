@@ -82,6 +82,7 @@ import {
   RightMenuProps,
 } from './types';
 import { asIcon, NAVBAR_MENU_POPUP_OFFSET } from './commonMenuData';
+import GlobalSearch from 'src/features/globalSearch/GlobalSearch';
 
 const extensionsRegistry = getExtensionsRegistry();
 
@@ -853,6 +854,7 @@ const RightMenu = ({
           </Drawer>
         </>
       )}
+      {!isMobile && <GlobalSearch />}
       {/* Desktop: horizontal menu */}
       {!isMobile && (
         <Menu
