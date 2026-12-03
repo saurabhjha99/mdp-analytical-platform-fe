@@ -97,6 +97,7 @@ import withToasts from 'src/components/MessageToasts/withToasts';
 import { Icons } from '@superset-ui/core/components/Icons';
 import WarningIconWithTooltip from '@superset-ui/core/components/WarningIconWithTooltip';
 import { findPermission } from 'src/utils/findPermission';
+import AnalyzeInExcelModal from 'src/features/excel/AnalyzeInExcelModal';
 import { isUserEditorOrAdmin } from 'src/dashboard/util/permissionUtils';
 import {
   PAGE_SIZE,
@@ -799,6 +800,12 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
   const canCreate = hasPerm('can_write');
   const canDuplicate = hasPerm('can_duplicate');
   const canExport = hasPerm('can_export');
+  const canAnalyzeInExcel = findPermission(
+    'can_read',
+    'ExcelFeed',
+    user?.roles,
+  );
+  const [excelDatasetId, setExcelDatasetId] = useState<number | null>(null);
 
   useEffect(() => {
     if (
@@ -1208,7 +1215,13 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
               openDatasetDuplicateModal(original as VirtualDataset);
             }
           };
-          if (!canEdit && !canDelete && !canExport && !canDuplicate) {
+          if (
+            !canEdit &&
+            !canDelete &&
+            !canExport &&
+            !canDuplicate &&
+            !canAnalyzeInExcel
+          ) {
             return null;
           }
           return (
@@ -1280,6 +1293,16 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
                   onClick={handleExport}
                 />
               )}
+              {canAnalyzeInExcel && (
+                <ActionButton
+                  label={t('Analyze in Excel')}
+                  tooltip={t('Analyze in Excel')}
+                  placement="bottom"
+                  icon={<Icons.TableOutlined iconSize="l" />}
+                  dataTest="dataset-row-excel"
+                  onClick={() => setExcelDatasetId(original.id)}
+                />
+              )}
               {canDuplicate && original.kind === 'virtual' && (
                 <ActionButton
                   label={t('Duplicate')}
@@ -1308,7 +1331,11 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
         id: 'actions',
         layout: 'actions',
         hidden:
-          !canEdit && !canDelete && !canDuplicate && !canModifySemanticView,
+          !canEdit &&
+          !canDelete &&
+          !canDuplicate &&
+          !canModifySemanticView &&
+          !canAnalyzeInExcel,
         disableSortBy: true,
       },
       {
@@ -1324,6 +1351,7 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
       deletePermissionError,
       canExport,
       canDuplicate,
+      canAnalyzeInExcel,
       openDatasetEditModal,
       openDatasetDeleteModal,
       openDatasetDuplicateModal,
@@ -1974,6 +2002,13 @@ const DatasetList: FunctionComponent<DatasetListProps> = ({
           onDatasourceSave={refreshData}
           onHide={closeDatasetEditModal}
           show
+        />
+      )}
+      {excelDatasetId !== null && (
+        <AnalyzeInExcelModal
+          show
+          datasetId={excelDatasetId}
+          onHide={() => setExcelDatasetId(null)}
         />
       )}
       <DuplicateDatasetModal
