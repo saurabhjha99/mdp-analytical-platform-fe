@@ -69,6 +69,49 @@ export interface Perspective {
   measures: 'related' | 'all';
 }
 
+export type ConditionOp =
+  | '=='
+  | '!='
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | 'IN'
+  | 'NOT IN'
+  | 'LIKE'
+  | 'IS NULL'
+  | 'IS NOT NULL';
+
+export type Scalar = string | number | boolean;
+
+/** A row condition on a model field (md05). */
+export interface Condition {
+  field: string;
+  op: ConditionOp;
+  value?: Scalar | Scalar[] | null;
+}
+
+export type CalculatedTableKind = 'summarize' | 'distinct' | 'top_n' | 'filter';
+
+/** A table computed from the model, saved as its own dataset (md05). */
+export interface CalculatedTable {
+  id: string;
+  name: string;
+  kind: CalculatedTableKind;
+  fields: string[];
+  measures: string[];
+  filters: Condition[];
+  order_by?: string | null;
+  limit?: number | null;
+  dataset_id?: number | null;
+}
+
+/** A measure of the saved model's dataset. */
+export interface ModelMeasure {
+  name: string;
+  label: string;
+}
+
 export interface SemanticModel {
   tables: ModelTable[];
   fact_dataset_id: number;
@@ -80,6 +123,7 @@ export interface SemanticModel {
   /** md14: role name → fields hidden from that role. */
   object_security?: Record<string, string[]>;
   perspectives?: Perspective[];
+  calculated_tables?: CalculatedTable[];
 }
 
 /** A dataset as the diagram shows it. */
