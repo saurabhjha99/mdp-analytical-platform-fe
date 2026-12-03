@@ -61,6 +61,7 @@ export enum VizType {
   TableAgGrid = 'ag-grid-table',
   TimePivot = 'time_pivot',
   TimeTable = 'time_table',
+  Narrative = 'mdp_narrative',
   Timeseries = 'echarts_timeseries',
   Tree = 'tree_chart',
   Treemap = 'treemap_v2',
