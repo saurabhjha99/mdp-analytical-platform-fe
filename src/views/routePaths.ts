@@ -48,6 +48,8 @@ export const RoutePaths = {
   EXPLORE: '/explore/',
   EXPLORE_PERMALINK: '/explore/p',
   DATASET_ADD: '/dataset/add/',
+  SCORECARD_LIST: '/scorecard/list/',
+  SCORECARD: '/scorecard/:uuid/',
   WORKSPACE_LIST: '/workspace/list/',
   WORKSPACE: '/workspace/:uuid/',
   APP_LIST: '/app/list/',
