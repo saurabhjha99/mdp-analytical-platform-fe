@@ -40,6 +40,7 @@ import {
   CalendarSettings,
   HierarchyEditor,
   ObjectSecurityEditor,
+  PerspectivesEditor,
   SortByEditor,
   checkModel,
   checkProblem,
@@ -338,7 +339,12 @@ export default function SemanticModelPage() {
     setSaving(true);
     setSaveError(null);
     try {
-      const saved = await saveModel(model, name, datasetId ?? undefined);
+      // A perspective without fields isn't finished: leave it out.
+      const toSave = {
+        ...model,
+        perspectives: (model.perspectives ?? []).filter(p => p.fields.length),
+      };
+      const saved = await saveModel(toSave, name, datasetId ?? undefined);
       setDatasetId(saved.id);
       history.replace(`/dataset/model/?dataset=${saved.id}`);
       addSuccessToast(t('Saved %s', saved.table_name));
@@ -555,6 +561,11 @@ export default function SemanticModelPage() {
                   model={model}
                   fields={preview?.columns ?? []}
                   onChange={rules => update({ object_security: rules })}
+                />
+                <PerspectivesEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  onChange={perspectives => update({ perspectives })}
                 />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
