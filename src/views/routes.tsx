@@ -170,6 +170,10 @@ const CanvasPage = lazyWithRetry(
   () => import(/* webpackChunkName: "Canvas" */ 'src/pages/Canvas'),
 );
 
+const PersonalData = lazyWithRetry(
+  () => import(/* webpackChunkName: "PersonalData" */ 'src/pages/PersonalData'),
+);
+
 const RolesList = lazyWithRetry(
   () => import(/* webpackChunkName: "RolesList" */ 'src/pages/RolesList'),
 );
@@ -299,6 +303,7 @@ export const routes: Routes = [
   { path: RoutePaths.DATASET_MODEL, Component: SemanticModelPage },
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
+  { path: RoutePaths.PERSONAL_DATA, Component: PersonalData },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },
   { path: RoutePaths.USER_INFO, Component: UserInfo, mobileSupported: true },
