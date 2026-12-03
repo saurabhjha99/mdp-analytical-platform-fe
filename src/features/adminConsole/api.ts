@@ -121,6 +121,10 @@ export const removeImage = (key: string) =>
 export const sendTestEmail = (to: string) =>
   call<{ message: string }>('post', `${BASE}test_email`, { to });
 
+/** A short request to the language model with the saved AI settings. */
+export const sendTestAi = () =>
+  call<{ message: string }>('post', `${BASE}test_ai`, {});
+
 /** A setting's value as the form edits it (JSON as text). */
 export function toForm(item: SettingItem): unknown {
   if (item.kind === 'json') return JSON.stringify(item.value ?? null, null, 2);
