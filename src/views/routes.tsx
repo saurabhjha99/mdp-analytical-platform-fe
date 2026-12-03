@@ -195,6 +195,13 @@ const PersonalData = lazyWithRetry(
   () => import(/* webpackChunkName: "PersonalData" */ 'src/pages/PersonalData'),
 );
 
+const WritebackTables = lazyWithRetry(
+  () =>
+    import(
+      /* webpackChunkName: "WritebackTables" */ 'src/pages/WritebackTables'
+    ),
+);
+
 const RolesList = lazyWithRetry(
   () => import(/* webpackChunkName: "RolesList" */ 'src/pages/RolesList'),
 );
@@ -331,6 +338,7 @@ export const routes: Routes = [
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.PERSONAL_DATA, Component: PersonalData },
+  { path: RoutePaths.WRITEBACK, Component: WritebackTables },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },
   { path: RoutePaths.USER_INFO, Component: UserInfo, mobileSupported: true },
