@@ -39,6 +39,8 @@ import { loadDatasetOptions } from 'src/features/prepareData';
 import {
   CalendarSettings,
   HierarchyEditor,
+  CalculatedTablesEditor,
+  tableProblem,
   ObjectSecurityEditor,
   PerspectivesEditor,
   SortByEditor,
@@ -336,6 +338,17 @@ export default function SemanticModelPage() {
 
   const save = async () => {
     if (!model || nameProblem) return;
+    const unfinished = (model.calculated_tables ?? []).find(tableProblem);
+    if (unfinished) {
+      setSaveError(
+        t(
+          'Finish or remove the calculated table %s: %s',
+          unfinished.name,
+          tableProblem(unfinished),
+        ),
+      );
+      return;
+    }
     setSaving(true);
     setSaveError(null);
     try {
@@ -348,6 +361,42 @@ export default function SemanticModelPage() {
       setDatasetId(saved.id);
       history.replace(`/dataset/model/?dataset=${saved.id}`);
       addSuccessToast(t('Saved %s', saved.table_name));
+      // Calculated tables keep the datasets they were saved as (md05).
+      const ids = Object.fromEntries(
+        (saved.calculated_tables ?? []).map(table => [
+          table.id,
+          table.dataset_id,
+        ]),
+      );
+      setModel(current =>
+        current
+          ? {
+              ...current,
+              calculated_tables: (current.calculated_tables ?? []).map(
+                table => ({
+                  ...table,
+                  dataset_id: ids[table.id] ?? table.dataset_id ?? null,
+                }),
+              ),
+            }
+          : current,
+      );
+      if (saved.calculated_table_problems?.length) {
+        addDangerToast(
+          t(
+            'Some calculated tables were not saved: %s',
+            saved.calculated_table_problems.join('; '),
+          ),
+        );
+      }
+      if (saved.detached_tables?.length) {
+        addSuccessToast(
+          t(
+            'No longer in the model (their datasets are kept): %s',
+            saved.detached_tables.join(', '),
+          ),
+        );
+      }
       if (saved.skipped_metrics.length) {
         addDangerToast(
           t(
@@ -566,6 +615,12 @@ export default function SemanticModelPage() {
                   model={model}
                   fields={preview?.columns ?? []}
                   onChange={perspectives => update({ perspectives })}
+                />
+                <CalculatedTablesEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  datasetId={datasetId}
+                  onChange={tables => update({ calculated_tables: tables })}
                 />
                 <Flex vertical gap="small" data-test="relationship-list">
                   <Typography.Text strong>
