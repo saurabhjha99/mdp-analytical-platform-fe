@@ -45,6 +45,7 @@ import { useToasts } from 'src/components/MessageToasts/withToasts';
 
 import { MenuItemTooltip } from 'src/components/Chart/DisabledMenuItemTooltip';
 import { DownloadScreenshotFormat } from './types';
+import { openPowerPointExport } from 'src/features/powerpoint/PowerPointExport';
 
 // Polling always outlives the server's hard task budget (11 minutes): the
 // export email is best-effort, so the client cannot rely on it as a fallback.
@@ -461,6 +462,13 @@ export const useDownloadMenuItems = (
         },
       ];
 
+  const powerPointMenuItem: MenuItem = {
+    key: 'export-pptx',
+    label: imageExportLabel(t('Export to PowerPoint')),
+    disabled: imageDisabled || browserExportBlocked,
+    onClick: () => openPowerPointExport({ dashboardId, title: dashboardTitle }),
+  };
+
   const xlsxExportLabel = (mode: 'data' | 'images', text: string) =>
     exportingXlsx === mode ? t('Preparing export…') : text;
 
@@ -514,6 +522,8 @@ export const useDownloadMenuItems = (
 
   const children: MenuItem[] = [
     ...screenshotMenuItems,
+    // Captures the live page, so not while editing.
+    ...(browserExportBlocked ? [] : [powerPointMenuItem]),
     { type: 'divider', key: 'export-divider' },
     ...exportMenuItems,
   ];
