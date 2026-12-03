@@ -50,6 +50,8 @@ export const RoutePaths = {
   DATASET_ADD: '/dataset/add/',
   DATASET_PREPARE: '/dataset/prepare/',
   DATASET_MODEL: '/dataset/model/',
+  SCORECARD_LIST: '/scorecard/list/',
+  SCORECARD: '/scorecard/:uuid/',
   WORKSPACE_LIST: '/workspace/list/',
   WORKSPACE: '/workspace/:uuid/',
   APP_LIST: '/app/list/',
