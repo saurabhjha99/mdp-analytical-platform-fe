@@ -70,6 +70,7 @@ import {
 } from 'src/features/reports/ReportModal/actions';
 import { PageHeaderWithActions } from '@superset-ui/core/components/PageHeaderWithActions';
 import CommentsButton from 'src/features/comments/CommentsButton';
+import SensitivityLabel from 'src/features/sensitivityLabels/SensitivityLabel';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
 import { selectIsDashboardVersionPreviewActive } from 'src/features/versionHistory/reducer';
 import DashboardEmbedModal from '../EmbeddedModal';
@@ -703,6 +704,13 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
           savePublished={boundActionCreators.savePublished}
           userCanEdit={userCanEdit}
           userCanSave={userCanSaveAs}
+        />
+      ),
+      !editMode && !isEmbedded && !!dashboardInfo.id && (
+        <SensitivityLabel
+          key="sensitivity-label"
+          kind="dashboard"
+          id={dashboardInfo.id}
         />
       ),
       !editMode && !isEmbedded && !isMobile && metadataBar,

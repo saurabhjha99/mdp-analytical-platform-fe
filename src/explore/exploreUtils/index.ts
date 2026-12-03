@@ -393,8 +393,16 @@ export const exportChart = async ({
       downloadBlob(blob, filename);
     } catch (error) {
       if (error instanceof Response) {
+        // Prefer the server's reason (e.g. a sensitivity label forbidding the
+        // export) over the bare status line.
+        const body = await error
+          .clone()
+          .json()
+          .catch(() => null);
+        const reason =
+          body && typeof body.message === 'string' ? body.message : null;
         const responseError = new Error(
-          `HTTP ${error.status} ${error.statusText}`,
+          reason ?? `HTTP ${error.status} ${error.statusText}`,
         ) as Error & {
           status: number;
           statusText: string;

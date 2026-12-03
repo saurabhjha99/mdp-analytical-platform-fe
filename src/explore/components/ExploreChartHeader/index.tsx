@@ -74,6 +74,7 @@ import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsM
 import { useExploreMetadataBar } from './useExploreMetadataBar';
 import AnalyzeInExcelHost from 'src/features/excel/AnalyzeInExcelHost';
 import CommentsButton from 'src/features/comments/CommentsButton';
+import SensitivityLabel from 'src/features/sensitivityLabels/SensitivityLabel';
 import { findPermission } from 'src/utils/findPermission';
 import getBootstrapData from 'src/utils/getBootstrapData';
 
@@ -381,10 +382,14 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
         {formData && isMatrixifyEnabled(formData as MatrixifyFormData) && (
           <Tag name="Matrixified" color="purple" />
         )}
+        {slice?.slice_id ? (
+          <SensitivityLabel kind="chart" id={slice.slice_id} />
+        ) : null}
         {metadataBar}
       </div>
     ),
     [
+      slice?.slice_id,
       currentFormData,
       formData,
       formDiffs,
