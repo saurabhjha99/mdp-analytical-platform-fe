@@ -34,6 +34,8 @@ import {
   SupersetClient,
   isMatrixifyEnabled,
   MatrixifyFormData,
+  isFeatureEnabled,
+  FeatureFlag,
 } from '@superset-ui/core';
 import { logging } from '@apache-superset/core/utils';
 import { css, SupersetTheme } from '@apache-superset/core/theme';
@@ -45,6 +47,14 @@ import { PageHeaderWithActions } from '@superset-ui/core/components/PageHeaderWi
 import { setSaveChartModalVisibility } from 'src/explore/actions/saveModalActions';
 import { applyColors, resetColors } from 'src/utils/colorScheme';
 import ReportModal from 'src/features/reports/ReportModal';
+import { ShareModal } from 'src/features/share';
+import {
+  canSubscribe,
+  KPI_VIZ_TYPES,
+  KpiAlertModal,
+  SubscribeModal,
+} from 'src/features/subscriptions';
+import { makeUrl } from 'src/utils/navigationUtils';
 import { deleteActiveReport } from 'src/features/reports/ReportModal/actions';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
 import {
@@ -380,29 +390,96 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     ],
   );
 
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false);
+  const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
+  const canSubscribeChart =
+    Boolean(slice?.slice_id) &&
+    !isVersionPreviewActive &&
+    isUserWithPermissionsAndRoles(user) &&
+    canSubscribe(user.roles);
+  const canSetAlert =
+    canSubscribeChart &&
+    KPI_VIZ_TYPES.includes(slice?.form_data?.viz_type ?? '');
+  const canShareChart =
+    Boolean(slice?.slice_id) &&
+    !isVersionPreviewActive &&
+    isFeatureEnabled(FeatureFlag.EnableViewers);
+  const canManageChartAccess = Boolean(
+    slice &&
+    canWriteChart &&
+    canOverwriteSlice({
+      slice,
+      user: isUserWithPermissionsAndRoles(user) ? user : undefined,
+      canOverwrite,
+    }),
+  );
+
   const rightPanelAdditionalItems = useMemo(
     () => (
-      <Tooltip
-        title={
-          saveDisabled ? t('Add required control values to save chart') : null
-        }
-      >
-        {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
-        <div>
+      <>
+        {canSetAlert && (
           <Button
             buttonStyle="secondary"
-            onClick={showModal}
-            disabled={saveDisabled || isVersionPreviewActive}
-            data-test="query-save-button"
-            css={saveButtonStyles}
-            icon={<Icons.SaveOutlined />}
+            onClick={() => setIsAlertModalOpen(true)}
+            data-test="set-alert-button"
+            icon={<Icons.BellOutlined />}
+            style={{ marginRight: 8 }}
           >
-            {t('Save')}
+            {t('Set alert')}
           </Button>
-        </div>
-      </Tooltip>
+        )}
+        {canSubscribeChart && (
+          <Button
+            buttonStyle="secondary"
+            onClick={() => setIsSubscribeModalOpen(true)}
+            data-test="subscribe-chart-button"
+            icon={<Icons.MailOutlined />}
+            style={{ marginRight: 8 }}
+          >
+            {t('Subscribe')}
+          </Button>
+        )}
+        {canShareChart && (
+          <Button
+            buttonStyle="secondary"
+            onClick={() => setIsShareModalOpen(true)}
+            data-test="share-chart-button"
+            icon={<Icons.ShareAltOutlined />}
+            style={{ marginRight: 8 }}
+          >
+            {t('Share')}
+          </Button>
+        )}
+        <Tooltip
+          title={
+            saveDisabled ? t('Add required control values to save chart') : null
+          }
+        >
+          {/* needed to wrap button in a div - antd tooltip doesn't work with disabled button */}
+          <div>
+            <Button
+              buttonStyle="secondary"
+              onClick={showModal}
+              disabled={saveDisabled || isVersionPreviewActive}
+              data-test="query-save-button"
+              css={saveButtonStyles}
+              icon={<Icons.SaveOutlined />}
+            >
+              {t('Save')}
+            </Button>
+          </div>
+        </Tooltip>
+      </>
     ),
-    [isVersionPreviewActive, saveDisabled, showModal],
+    [
+      canSetAlert,
+      canShareChart,
+      canSubscribeChart,
+      isVersionPreviewActive,
+      saveDisabled,
+      showModal,
+    ],
   );
 
   const menuDropdownProps = useMemo(
@@ -434,6 +511,37 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
           onHide={closePropertiesModal}
           onSave={updateSlice}
           slice={slice}
+        />
+      )}
+
+      {isSubscribeModalOpen && slice?.slice_id && (
+        <SubscribeModal
+          show
+          kind="chart"
+          target={{ chartId: slice.slice_id }}
+          title={sliceName ?? ''}
+          onHide={() => setIsSubscribeModalOpen(false)}
+        />
+      )}
+      {isAlertModalOpen && slice?.slice_id && (
+        <KpiAlertModal
+          show
+          chartId={slice.slice_id}
+          chartName={sliceName ?? ''}
+          onHide={() => setIsAlertModalOpen(false)}
+        />
+      )}
+      {isShareModalOpen && slice?.slice_id && (
+        <ShareModal
+          show
+          resource="chart"
+          id={slice.slice_id}
+          title={sliceName ?? ''}
+          link={`${window.location.origin}${makeUrl(
+            `/explore/?slice_id=${slice.slice_id}`,
+          )}`}
+          canManage={canManageChartAccess}
+          onHide={() => setIsShareModalOpen(false)}
         />
       )}
 

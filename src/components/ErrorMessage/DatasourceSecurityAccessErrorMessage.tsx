@@ -104,7 +104,7 @@ export function DatasourceSecurityAccessErrorMessage({
           owners.length,
           owners.join(', '),
         )
-      : t('To request access, contact your Superset administrator.');
+      : t('To request access, contact your administrator.');
 
   // Actionable guidance stays visible (not collapsed): who to contact + link.
   const description: ReactNode = (

@@ -809,7 +809,7 @@ test('renders include link checkbox checked by default in create mode', async ()
   });
   await userEvent.click(screen.getByTestId('contents-panel'));
   const checkbox = await screen.findByRole('checkbox', {
-    name: /include a link back to superset/i,
+    name: /include a link back to the platform/i,
   });
   expect(checkbox).toBeChecked();
 });
@@ -830,7 +830,7 @@ test('keeps include link checkbox when chart is selected', async () => {
   );
   expect(
     screen.getByRole('checkbox', {
-      name: /include a link back to superset/i,
+      name: /include a link back to the platform/i,
     }),
   ).toBeInTheDocument();
 });
@@ -853,7 +853,7 @@ test('hydrates include link checkbox from a resource with include_cta false', as
   await screen.findByText(/test dashboard/i);
   expect(
     screen.getByRole('checkbox', {
-      name: /include a link back to superset/i,
+      name: /include a link back to the platform/i,
     }),
   ).not.toBeChecked();
 
@@ -880,7 +880,7 @@ test('treats a resource without include_cta as checked', async () => {
   await screen.findByText(/test dashboard/i);
   expect(
     screen.getByRole('checkbox', {
-      name: /include a link back to superset/i,
+      name: /include a link back to the platform/i,
     }),
   ).toBeChecked();
 
@@ -1744,7 +1744,7 @@ test('submit includes include_cta false after unchecking the checkbox', async ()
   // Open the contents panel and uncheck the include link checkbox
   await userEvent.click(screen.getByTestId('contents-panel'));
   const checkbox = await screen.findByRole('checkbox', {
-    name: /include a link back to superset/i,
+    name: /include a link back to the platform/i,
   });
   expect(checkbox).toBeChecked();
   await userEvent.click(checkbox);
@@ -1789,7 +1789,7 @@ test('keeps the link choice when an existing alert turns attachments off', async
   await userEvent.click(screen.getByTestId('contents-panel'));
 
   const checkbox = await screen.findByRole('checkbox', {
-    name: /include a link back to superset/i,
+    name: /include a link back to the platform/i,
   });
   await userEvent.click(checkbox);
   await userEvent.click(
@@ -4678,7 +4678,7 @@ test('global attachment policy hides both the alert toggle and attachment contro
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('checkbox', {
-        name: /include a link back to superset/i,
+        name: /include a link back to the platform/i,
       }),
     ).toBeInTheDocument();
   } finally {

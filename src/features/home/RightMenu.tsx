@@ -472,8 +472,24 @@ const RightMenu = ({
     // Build settings menu items
     const buildSettingsMenuItems = (): MenuItem[] => {
       const items: MenuItem[] = [];
+      // Admins find every system page in the Admin console, in one place.
+      const sections = isAdmin ? [] : settings;
+      if (isAdmin) {
+        items.push({
+          type: 'group',
+          label: t('Administration'),
+          key: 'administration',
+          children: [
+            {
+              key: 'admin-console',
+              icon: <Icons.SettingOutlined iconSize="m" />,
+              label: <Link to="/admin/">{t('Admin console')}</Link>,
+            },
+          ],
+        });
+      }
 
-      settings?.forEach((section, index) => {
+      sections?.forEach((section, index) => {
         const sectionItems: MenuItem[] = [];
 
         section.childs?.forEach(child => {
@@ -533,7 +549,7 @@ const RightMenu = ({
           children: sectionItems,
         });
 
-        if (index < settings.length - 1) {
+        if (index < sections.length - 1) {
           items.push({ type: 'divider', key: `divider_${index}` });
         }
       });
@@ -612,8 +628,6 @@ const RightMenu = ({
                   `}
                 >
                   {[
-                    navbarRight.show_watermark &&
-                      t('Powered by Apache Superset'),
                     navbarRight.version_string &&
                       `${t('Version')}: ${navbarRight.version_string}`,
                     navbarRight.version_sha &&
@@ -682,6 +696,7 @@ const RightMenu = ({
     dropdownItems,
     roles,
     settings,
+    isAdmin,
     RightMenuItemIconExtension,
     buildMenuItem,
     handleLogout,

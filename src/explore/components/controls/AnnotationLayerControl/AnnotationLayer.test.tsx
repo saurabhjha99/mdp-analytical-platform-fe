@@ -236,8 +236,12 @@ test('fetches Superset annotation layer options', async () => {
   await userEvent.click(
     screen.getByRole('combobox', { name: 'Annotation source type' }),
   );
-  await userEvent.click(screen.getByText('Superset annotation'));
-  expect(await screen.findByText('Annotation layer')).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('option', { name: 'Built-in annotation' }),
+  );
+  expect(
+    (await screen.findAllByText('Built-in annotation')).length,
+  ).toBeGreaterThan(0);
   await userEvent.click(
     screen.getByRole('combobox', { name: 'Annotation layer value' }),
   );
@@ -280,7 +284,7 @@ test('hides the Superset annotation source without annotation read access', asyn
     screen.getByRole('combobox', { name: 'Annotation source type' }),
   );
   expect(await screen.findByText('Table')).toBeInTheDocument();
-  expect(screen.queryByText('Superset annotation')).not.toBeInTheDocument();
+  expect(screen.queryByText('Built-in annotation')).not.toBeInTheDocument();
 });
 
 test('keeps formula annotations available without annotation read access', async () => {
@@ -301,7 +305,7 @@ test('keeps a saved native layer intact without annotation read access', async (
 
   // The saved source stays selected, and the value select is inert with an
   // explanation instead of surfacing a Forbidden error.
-  expect(await screen.findByText('Superset annotation')).toBeInTheDocument();
+  expect(await screen.findByText('Built-in annotation')).toBeInTheDocument();
   expect(
     screen.getByRole('combobox', { name: 'Annotation layer value' }),
   ).toBeDisabled();
@@ -371,7 +375,7 @@ test('lets a saved native layer switch to a permitted source', async () => {
     screen.getByRole('combobox', { name: 'Annotation source type' }),
   );
   await waitFor(() =>
-    expect(screen.queryByText('Superset annotation')).not.toBeInTheDocument(),
+    expect(screen.queryByText('Built-in annotation')).not.toBeInTheDocument(),
   );
 });
 

@@ -61,6 +61,9 @@ import {
 } from 'src/dashboard/util/constants';
 import { TagType, TagTypeEnum } from 'src/components/Tag/TagType';
 import ReportModal from 'src/features/reports/ReportModal';
+import { ShareModal } from 'src/features/share';
+import { canSubscribe, SubscribeModal } from 'src/features/subscriptions';
+import { makeUrl } from 'src/utils/navigationUtils';
 import {
   deleteActiveReport,
   DeletableReport,
@@ -243,6 +246,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
   const [showingRefreshModal, setShowingRefreshModal] = useState(false);
   const [showingEmbedModal, setShowingEmbedModal] = useState(false);
   const [showingReportModal, setShowingReportModal] = useState(false);
+  const [showingShareModal, setShowingShareModal] = useState(false);
+  const [showingSubscribeModal, setShowingSubscribeModal] = useState(false);
   const [currentReportDeleting, setCurrentReportDeleting] =
     useState<AlertObject | null>(null);
   const dashboardInfo = useSelector(
@@ -580,6 +585,10 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
     findPermission('can_set_embedded', 'Dashboard', user.roles);
   const userCanExport = !!dashboardInfo.dash_export_perm;
   const isEmbedded = !dashboardInfo?.userId;
+  const userCanSubscribe =
+    !isEmbedded &&
+    !isVersionPreviewActive &&
+    canSubscribe(user.roles as Parameters<typeof canSubscribe>[0]);
 
   const handleOnPropertiesChange = useCallback(
     (updates: DashboardPropertiesUpdate) => {
@@ -798,6 +807,32 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         ) : (
           <div css={actionButtonsStyle}>
             {NavExtension && <NavExtension />}
+            {userCanSubscribe && (
+              <Button
+                buttonStyle="secondary"
+                onClick={() => setShowingSubscribeModal(true)}
+                data-test="subscribe-dashboard-button"
+                className="action-button"
+                icon={<Icons.MailOutlined iconSize="m" />}
+                aria-label={t('Subscribe')}
+              >
+                {t('Subscribe')}
+              </Button>
+            )}
+            {userCanShare &&
+              !isEmbedded &&
+              isFeatureEnabled(FeatureFlag.EnableViewers) && (
+                <Button
+                  buttonStyle="secondary"
+                  onClick={() => setShowingShareModal(true)}
+                  data-test="share-dashboard-button"
+                  className="action-button"
+                  icon={<Icons.ShareAltOutlined iconSize="m" />}
+                  aria-label={t('Share')}
+                >
+                  {t('Share')}
+                </Button>
+              )}
             {userCanEdit && !isEmbedded && !isMobile && (
               <Button
                 buttonStyle="secondary"
@@ -832,6 +867,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
       undoLength,
       userCanEdit,
       userCanSaveAs,
+      userCanShare,
+      userCanSubscribe,
     ],
   );
 
@@ -947,6 +984,30 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         dashboardId={dashboardInfo.id}
         creationMethod="dashboards"
       />
+
+      {showingSubscribeModal && (
+        <SubscribeModal
+          show
+          kind="dashboard"
+          target={{ dashboardId: dashboardInfo.id }}
+          title={dashboardTitle ?? ''}
+          onHide={() => setShowingSubscribeModal(false)}
+        />
+      )}
+
+      {showingShareModal && (
+        <ShareModal
+          show
+          resource="dashboard"
+          id={dashboardInfo.id}
+          title={dashboardTitle ?? ''}
+          link={`${window.location.origin}${makeUrl(
+            `/superset/dashboard/${dashboardInfo.slug || dashboardInfo.id}/`,
+          )}`}
+          canManage={Boolean(userCanEdit)}
+          onHide={() => setShowingShareModal(false)}
+        />
+      )}
 
       {currentReportDeleting && (
         <DeleteModal
