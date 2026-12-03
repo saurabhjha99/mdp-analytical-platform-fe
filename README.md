@@ -31,6 +31,16 @@ The dev server serves assets from memory, writes `manifest.json` to
 `http://localhost:8088` (override with `superset=http://host:port npm run dev-server`).
 Start the backend with `MDP_FRONTEND_MANIFEST` pointing at that file (see the backend README).
 
+## Export to PowerPoint
+
+Dashboard > Download > **Export to PowerPoint** builds a `.pptx` in the
+browser (`src/features/powerpoint/`, with `pptxgenjs`): a title slide with the
+filters in effect and the sensitivity label, then one slide per chart or per
+page, for the current tab or every top-level tab. Charts are captured as they
+are on screen, like "Download as image"; labels that block images block it.
+`webpack.config.js` strips the `node:` scheme from imports so packages such as
+`pptxgenjs` build for the browser.
+
 ## Build for production
 
 ```bash

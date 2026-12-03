@@ -68,6 +68,7 @@ import {
 import { PageHeaderWithActions } from '@superset-ui/core/components/PageHeaderWithActions';
 import CommentsButton from 'src/features/comments/CommentsButton';
 import SensitivityLabel from 'src/features/sensitivityLabels/SensitivityLabel';
+import PowerPointExportHost from 'src/features/powerpoint/PowerPointExport';
 import { useUnsavedChangesPrompt } from 'src/hooks/useUnsavedChangesPrompt';
 import { selectIsDashboardVersionPreviewActive } from 'src/features/versionHistory/reducer';
 import DashboardEmbedModal from '../EmbeddedModal';
@@ -898,6 +899,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
       data-test-id={dashboardInfo.id}
       className="dashboard-header-container"
     >
+      <PowerPointExportHost />
       <VisuallyHidden as="h1">
         {editableTitleProps.title || t('Dashboard')}
       </VisuallyHidden>
