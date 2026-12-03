@@ -38,6 +38,7 @@ import type {
 import { BarValueLabelPosition, EchartsTimeseriesSeriesType } from '../../src';
 import { StackControlsValue, TIMESERIES_CONSTANTS } from '../../src/constants';
 import {
+  ForecastSeriesEnum,
   LegendOrientation,
   EchartsTimeseriesChartProps,
 } from '../../src/types';
@@ -1509,4 +1510,53 @@ test('formula annotation lines do not get a z above the chart series (#45479)', 
   // Line series default to z 2; a higher z draws the line over the
   // markers and data labels of the chart series.
   expect(result.z ?? 2).toBeLessThanOrEqual(2);
+});
+
+test('anomalies are red markers on the line, not a series of their own (ai03)', () => {
+  const colorScale = ((key: string) => `color-${key}`) as unknown as Parameters<
+    typeof transformSeries
+  >[1];
+  const anomaly = transformSeries(
+    { id: 'sales__anomaly', name: 'sales__anomaly', data: [[1, 210]] },
+    colorScale,
+    'sales',
+    { theme: supersetTheme },
+  ) as any;
+  expect(anomaly.type).toBe('scatter');
+  expect(anomaly.name).toBe('sales');
+  expect(anomaly.itemStyle.color).toBe(supersetTheme.colorError);
+  expect(anomaly.label.show).toBe(false);
+  // Stacked and area charts don't show them.
+  expect(
+    transformSeries(
+      { id: 'sales__anomaly', name: 'sales__anomaly', data: [] },
+      colorScale,
+      'sales',
+      { stack: StackControlsValue.Stack },
+    ),
+  ).toBeUndefined();
+  // The expected range is a filled band, the line itself stays a line.
+  const upper = transformSeries(
+    { id: 'sales__expected_upper', name: 'sales__expected_upper', data: [] },
+    colorScale,
+    'sales',
+    { seriesContexts: { sales: [ForecastSeriesEnum.ExpectedUpper] } },
+  ) as any;
+  expect(upper.areaStyle).toBeDefined();
+  expect(upper.stack).toBe('sales');
+  const line = transformSeries(
+    { id: 'sales', name: 'sales', data: [] },
+    colorScale,
+    'sales',
+    {
+      seriesContexts: {
+        sales: [
+          ForecastSeriesEnum.Observation,
+          ForecastSeriesEnum.ExpectedLower,
+          ForecastSeriesEnum.ExpectedUpper,
+        ],
+      },
+    },
+  ) as any;
+  expect(line.type).toBe('line');
 });

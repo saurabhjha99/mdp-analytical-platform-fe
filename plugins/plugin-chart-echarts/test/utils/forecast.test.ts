@@ -486,3 +486,74 @@ describe('collapseForecastKeys', () => {
     ).toEqual(['b', 'a']);
   });
 });
+
+test('anomaly detection series are recognised (ai03)', () => {
+  expect(extractForecastSeriesContext('sales__expected_lower')).toEqual({
+    name: 'sales',
+    type: ForecastSeriesEnum.ExpectedLower,
+  });
+  expect(extractForecastSeriesContext('sales__anomaly')).toEqual({
+    name: 'sales',
+    type: ForecastSeriesEnum.Anomaly,
+  });
+});
+
+test('the expected range is stacked above its lower bound (ai03)', () => {
+  expect(
+    rebaseForecastDatum([
+      {
+        __timestamp: 1,
+        sales: 210,
+        sales__expected_lower: 100,
+        sales__expected_upper: 140,
+        sales__anomaly: 210,
+      },
+    ]),
+  ).toEqual([
+    {
+      __timestamp: 1,
+      sales: 210,
+      sales__expected_lower: 100,
+      sales__expected_upper: 40,
+      sales__anomaly: 210,
+    },
+  ]);
+});
+
+test('tooltip shows an anomaly and its expected range (ai03)', () => {
+  const values = extractForecastValuesFromTooltipParams([
+    { seriesId: 'sales', value: [1, 210], color: '#000' },
+    { seriesId: 'sales__expected_lower', value: [1, 100], color: '#000' },
+    { seriesId: 'sales__expected_upper', value: [1, 40], color: '#000' },
+    { seriesId: 'sales__anomaly', value: [1, 210], color: '#000' },
+  ]);
+  const [, value] = formatForecastTooltipSeries({
+    ...values.sales,
+    seriesName: 'sales',
+    formatter,
+  });
+  expect(value).toBe('210 ⚠ anomaly · expected 100 – 140');
+  const [, normal] = formatForecastTooltipSeries({
+    seriesName: 'sales',
+    observation: 120,
+    expectedLower: 100,
+    expectedUpper: 40,
+    formatter,
+  });
+  expect(normal).toBe('120 · expected 100 – 140');
+});
+
+test('expected range is drawn before its line, markers after (ai03)', () => {
+  const series = [
+    { id: 'sales__anomaly' },
+    { id: 'sales' },
+    { id: 'sales__expected_upper' },
+    { id: 'sales__expected_lower' },
+  ] as SeriesOption[];
+  expect(reorderForecastSeries(series).map(s => s.id)).toEqual([
+    'sales__expected_lower',
+    'sales__expected_upper',
+    'sales',
+    'sales__anomaly',
+  ]);
+});
