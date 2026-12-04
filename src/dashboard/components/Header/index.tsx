@@ -112,6 +112,7 @@ import { useHeaderAutoRefresh } from './useHeaderAutoRefresh';
 import { AutoRefreshIndicator } from '../AutoRefreshIndicator';
 import { RefreshButton } from '../RefreshButton';
 import DashboardBookmarks from 'src/features/bookmarks/DashboardBookmarks';
+import ResetFiltersButton from 'src/features/persistentFilters/ResetFiltersButton';
 
 type DashboardPropertiesUpdate = {
   slug?: string;
@@ -851,6 +852,9 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
               )}
             {!isEmbedded && !isMobile && dashboardInfo.id && (
               <DashboardBookmarks dashboardId={dashboardInfo.id} />
+            )}
+            {!isEmbedded && !isMobile && dashboardInfo.id && (
+              <ResetFiltersButton dashboardId={dashboardInfo.id} />
             )}
             {userCanEdit && !isEmbedded && !isMobile && (
               <Button
