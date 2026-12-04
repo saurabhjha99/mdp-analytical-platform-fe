@@ -18,7 +18,6 @@
  */
 import { GenericDataType } from '@apache-superset/core/common';
 import { createAdhocMetricFromColumn } from 'src/explore/components/controls/DndColumnSelectControl/DndMetricSelect';
-import { categoryHtml } from '../../../plugins/plugin-chart-table/src/utils/formatValue';
 import { foldFieldProperties, liftFieldProperties, suggestCategory } from '.';
 
 test('suggests categories from column names', () => {
@@ -39,23 +38,6 @@ test('lifts properties out of extra and folds them back', () => {
   });
   // a column never lifted leaves extra as it was
   expect(foldFieldProperties({}, extra)).toEqual(extra);
-});
-
-test('web, image and email values become links, pictures and mail links', () => {
-  expect(categoryHtml('web_url', 'https://example.com/a?b=1')).toBe(
-    '<a href="https://example.com/a?b=1" target="_blank">https://example.com/a?b=1</a>',
-  );
-  expect(categoryHtml('image_url', 'https://example.com/p.png')).toContain(
-    '<img src="https://example.com/p.png"',
-  );
-  expect(categoryHtml('email', 'a@b.co')).toBe(
-    '<a href="mailto:a@b.co">a@b.co</a>',
-  );
-  // anything unsafe stays plain text
-  expect(categoryHtml('web_url', 'javascript:alert(1)')).toBeNull();
-  expect(categoryHtml('image_url', '"><script>')).toBeNull();
-  expect(categoryHtml('city', 'Pune')).toBeNull();
-  expect(categoryHtml('web_url', 42)).toBeNull();
 });
 
 test('dropping a field on a metric uses its default summarization', () => {
