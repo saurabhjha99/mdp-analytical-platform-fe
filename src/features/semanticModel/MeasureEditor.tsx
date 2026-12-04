@@ -17,6 +17,7 @@
  * under the License.
  */
 import { useState } from 'react';
+import { getNumberFormatter } from '@superset-ui/core';
 import { t } from '@apache-superset/core/translation';
 import { css, styled } from '@apache-superset/core/theme';
 import { Alert } from '@apache-superset/core/components';
@@ -194,6 +195,12 @@ const FUNCTIONS = [
   'DIVIDE(, )',
   'IF(, , )',
 ];
+
+/** A preview value in the measure's own format, as charts will show it. */
+export const formatValue = (format: string | null | undefined, value: number) =>
+  format
+    ? getNumberFormatter(format)(Number(value))
+    : Number(value).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
 /** A measure's name from its label: "Net take %" → net_take. */
 export const slug = (label: string): string => {
@@ -679,9 +686,7 @@ function MeasureForm({
                 <Typography.Title level={4} style={{ margin: 0 }}>
                   {result.total === null
                     ? t('(empty)')
-                    : Number(result.total).toLocaleString(undefined, {
-                        maximumFractionDigits: 4,
-                      })}
+                    : formatValue(measure.format, result.total)}
                 </Typography.Title>
                 {result.rows.map(row => (
                   <Flex key={String(row.group)} justify="space-between">
@@ -691,9 +696,7 @@ function MeasureForm({
                     <Typography.Text>
                       {row.value === null
                         ? '—'
-                        : Number(row.value).toLocaleString(undefined, {
-                            maximumFractionDigits: 4,
-                          })}
+                        : formatValue(measure.format, row.value)}
                     </Typography.Text>
                   </Flex>
                 ))}
