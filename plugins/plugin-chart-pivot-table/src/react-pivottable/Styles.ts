@@ -153,6 +153,15 @@ export const Styles = styled.div<{
       font-weight: ${theme.fontWeightStrong};
     }
 
+    /* Stepped layout (va03): group rows head their members. */
+    table.pvtTable tbody th.pvtSteppedGroup {
+      font-weight: ${theme.fontWeightStrong};
+    }
+
+    table.pvtTable thead th.pvtSteppedHeader .toggle {
+      padding-left: 0;
+    }
+
     table.pvtTable tbody tr td {
       color: ${theme.colorPrimaryText};
       padding: ${theme.sizeUnit}px;
