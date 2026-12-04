@@ -111,6 +111,7 @@ import { useHeaderActionsMenu } from './useHeaderActionsDropdownMenu';
 import { useHeaderAutoRefresh } from './useHeaderAutoRefresh';
 import { AutoRefreshIndicator } from '../AutoRefreshIndicator';
 import { RefreshButton } from '../RefreshButton';
+import DashboardBookmarks from 'src/features/bookmarks/DashboardBookmarks';
 
 type DashboardPropertiesUpdate = {
   slug?: string;
@@ -848,6 +849,9 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
                   {t('Share')}
                 </Button>
               )}
+            {!isEmbedded && !isMobile && dashboardInfo.id && (
+              <DashboardBookmarks dashboardId={dashboardInfo.id} />
+            )}
             {userCanEdit && !isEmbedded && !isMobile && (
               <Button
                 buttonStyle="secondary"
