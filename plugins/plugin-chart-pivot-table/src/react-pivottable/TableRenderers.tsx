@@ -84,6 +84,11 @@ interface TableOptions {
   colSubTotals?: boolean;
   /** Collapse every row group until the viewer expands it. Requires row subtotals. */
   collapseRows?: boolean;
+  /**
+   * Stepped layout (va03): every row dimension in one indented column, each
+   * group heading its own row with a +/- toggle, as in a Power BI matrix.
+   */
+  steppedLayout?: boolean;
   clickCallback?: ClickCallback;
   clickColumnHeaderCallback?: HeaderClickCallback;
   clickRowHeaderCallback?: HeaderClickCallback;
@@ -154,6 +159,10 @@ interface PivotSettings {
   rowAttrSpans?: number[][];
   colAttrSpans?: number[][];
   visibleRowCount?: number;
+  /** Row dimensions share one indented column (see `steppedLayout`). */
+  stepped: boolean;
+  /** Group rows carry values: false in stepped layout without subtotals. */
+  showGroupValues: boolean;
 }
 
 /**
@@ -506,8 +515,10 @@ export function TableRenderer(props: TableRendererProps) {
 
   // Default collapse only applies while row subtotals are on. Without them
   // there is no subtotal row to show and no arrow to expand a hidden group.
+  // Stepped layout always has a heading row per group to expand from.
+  const steppedRows = Boolean(tableOptions.steppedLayout) && rows.length > 1;
   const collapseRowsByDefault = Boolean(
-    tableOptions.collapseRows && tableOptions.rowSubTotals,
+    tableOptions.collapseRows && (tableOptions.rowSubTotals || steppedRows),
   );
 
   const rowExpansionDepth = toExpansionDepth(
@@ -808,11 +819,17 @@ export function TableRenderer(props: TableRendererProps) {
       ...mergedSubtotalOptions.colSubtotalDisplay,
     };
 
+    const stepped =
+      Boolean(mergedTableOptions.steppedLayout) && rowAttrs.length > 1;
     const rowSubtotalDisplay: SubtotalDisplay = {
       displayOnTop: false,
       enabled: mergedTableOptions.rowSubTotals,
       hideOnExpand: false,
       ...mergedSubtotalOptions.rowSubtotalDisplay,
+      // Stepped layout heads each group with its own row, above its members.
+      ...(stepped
+        ? { enabled: true, displayOnTop: true, hideOnExpand: false }
+        : {}),
     };
 
     const pivotData = new PivotData(props as Record<string, unknown>, {
@@ -890,6 +907,9 @@ export function TableRenderer(props: TableRendererProps) {
       grandTotalCallback,
       namesMapping,
       allowRenderHtml,
+      stepped,
+      // Without subtotals the query has no group values to show.
+      showGroupValues: !stepped || Boolean(mergedTableOptions.rowSubTotals),
     };
   }, [
     cols,
@@ -1189,7 +1209,11 @@ export function TableRenderer(props: TableRendererProps) {
           className={
             hasRowAttrs ? 'pvtAxisLabel pvtCornerLabel' : 'pvtAxisLabel'
           }
-          colSpan={hasRowAttrs ? settingsRowAttrs.length + 1 : undefined}
+          colSpan={
+            hasRowAttrs
+              ? (settings.stepped ? 1 : settingsRowAttrs.length) + 1
+              : undefined
+          }
         >
           {displayHeaderCell(
             needToggle,
@@ -1445,6 +1469,58 @@ export function TableRenderer(props: TableRendererProps) {
         false,
         true,
       );
+      const totalHeaderCell = mergeTotalLabel ? null : (
+        <th
+          className="pvtTotalLabel"
+          key="padding"
+          onClick={totalLabelClickHandler}
+        >
+          {t('Total')}
+        </th>
+      );
+      if (settings.stepped) {
+        // One column names every row dimension, with expand/collapse-all.
+        const label = settingsRowAttrs
+          .map(attr => namesMapping[attr] || attr)
+          .join(' › ');
+        return (
+          <tr key="rowHdr" className="pvtRowHeaderRow">
+            <th
+              className="pvtAxisLabel pvtSteppedHeader"
+              key="rowAttr-stepped"
+              colSpan={mergeTotalLabel ? 2 : undefined}
+              onClick={mergeTotalLabel ? totalLabelClickHandler : undefined}
+            >
+              <span className="toggle-wrapper">
+                <button
+                  type="button"
+                  className="toggle"
+                  aria-label={t('Expand all')}
+                  title={t('Expand all')}
+                  onClick={expandAttr(
+                    true,
+                    settingsRowAttrs.length - 2,
+                    settingsRowKeys,
+                  )}
+                >
+                  {arrowCollapsed}
+                </button>
+                <button
+                  type="button"
+                  className="toggle"
+                  aria-label={t('Collapse all')}
+                  title={t('Collapse all')}
+                  onClick={collapseAttr(true, 0, settingsRowKeys)}
+                >
+                  {arrowExpanded}
+                </button>
+                <span className="toggle-val">{label}</span>
+              </span>
+            </th>
+            {totalHeaderCell}
+          </tr>
+        );
+      }
       return (
         <tr key="rowHdr" className="pvtRowHeaderRow">
           {settingsRowAttrs.map((r, i) => {
@@ -1483,15 +1559,7 @@ export function TableRenderer(props: TableRendererProps) {
               </th>
             );
           })}
-          {mergeTotalLabel ? null : (
-            <th
-              className="pvtTotalLabel"
-              key="padding"
-              onClick={totalLabelClickHandler}
-            >
-              {t('Total')}
-            </th>
-          )}
+          {totalHeaderCell}
         </tr>
       );
     },
@@ -1538,99 +1606,188 @@ export function TableRenderer(props: TableRendererProps) {
       const flatRowKey = flatKey(rowKey);
 
       const colIncrSpan = settingsColAttrs.length !== 0 ? 1 : 0;
-      const attrValueCells = rowKey.map((r: string, i: number) => {
+      const isGroupRow = rowKey.length < settingsRowAttrs.length;
+      const blankGroupValues =
+        settings.stepped && isGroupRow && !settings.showGroupValues;
+
+      // Stepped layout: the row's own value, indented by its level.
+      const steppedCell = () => {
+        const depth = rowKey.length - 1;
+        const attr = settingsRowAttrs[depth];
+        const r = rowKey[depth];
+        let className = `pvtRowLabel pvtSteppedLabel${
+          isGroupRow ? ' pvtSteppedGroup' : ''
+        }`;
         let handleContextMenu: ((e: MouseEvent) => void) | undefined;
-        let valueCellClassName = 'pvtRowLabel';
-        if (!omittedHighlightHeaderGroups.includes(settingsRowAttrs[i])) {
+        if (!omittedHighlightHeaderGroups.includes(attr)) {
           if (highlightHeaderCellsOnHover) {
-            valueCellClassName += ' hoverable';
+            className += ' hoverable';
           }
           handleContextMenu = (e: MouseEvent) =>
-            onContextMenu(e, undefined, rowKey, {
-              [settingsRowAttrs[i]]: r,
-            });
+            onContextMenu(e, undefined, rowKey, { [attr]: r });
         }
         if (
           highlightedHeaderCells &&
-          Array.isArray(highlightedHeaderCells[settingsRowAttrs[i]]) &&
-          highlightedHeaderCells[settingsRowAttrs[i]].includes(r)
+          Array.isArray(highlightedHeaderCells[attr]) &&
+          highlightedHeaderCells[attr].includes(r)
         ) {
-          valueCellClassName += ' active';
+          className += ' active';
         }
-        const rowSpan = rowAttrSpans![rowIdx][i];
-        if (rowSpan > 0) {
-          const isLastRow = rowIdx + rowSpan === visibleRowCount;
-          let cellClassName = valueCellClassName;
-          if (isLastRow) {
-            cellClassName += ' pvtRowLabelLast';
-          }
-          const flatRowKeySlice = flatKey(rowKey.slice(0, i + 1));
-          const colSpan =
-            1 + (i === settingsRowAttrs.length - 1 ? colIncrSpan : 0);
-          const needRowToggle =
-            settingsRowSubtotalDisplay.enabled === true &&
-            i !== settingsRowAttrs.length - 1;
-          const onArrowClick = needRowToggle
-            ? toggleRowKey(
-                flatRowKeySlice,
-                collapseRowsInitially &&
-                  defaultCollapsedRowPrefixes.has(flatRowKeySlice),
-              )
-            : null;
-
-          const headerFormatterValue = toDateFormatterInput(r);
-          const headerCellFormattedValue =
-            dateFormatters?.[settingsRowAttrs[i]]?.(headerFormatterValue) ?? r;
-          const isActiveHeader = valueCellClassName.includes('active');
-          const { backgroundColor, color } = getCellColor(
-            [settingsRowAttrs[i]],
-            headerCellFormattedValue,
-            cellColorFormatters,
-            isActiveHeader ? activeHeaderBackgroundColor : cellBackgroundColor,
-          );
-          const rowHeaderStyle = {
-            backgroundColor,
-            ...(color ? { color } : {}),
-          };
-          return (
-            <th
-              key={`rowKeyLabel-${i}`}
-              className={cellClassName}
-              style={rowHeaderStyle}
-              rowSpan={rowSpan}
-              colSpan={colSpan}
-              onClick={clickHeaderHandler(
-                pivotData,
+        const formatted =
+          dateFormatters?.[attr]?.(toDateFormatterInput(r)) ?? r;
+        const { backgroundColor, color } = getCellColor(
+          [attr],
+          formatted,
+          cellColorFormatters,
+          className.includes('active')
+            ? activeHeaderBackgroundColor
+            : cellBackgroundColor,
+        );
+        // Members line up under their group's name, past its toggle.
+        const indent =
+          supersetTheme.sizeUnit * (1 + depth * 5 + (isGroupRow ? 0 : 5));
+        return (
+          <th
+            key="rowKeyLabel-stepped"
+            className={className}
+            style={{
+              backgroundColor,
+              ...(color ? { color } : {}),
+              paddingLeft: indent,
+            }}
+            colSpan={1 + colIncrSpan}
+            onClick={clickHeaderHandler(
+              pivotData,
+              rowKey,
+              rows,
+              depth,
+              tableOptions.clickRowHeaderCallback,
+            )}
+            onContextMenu={handleContextMenu}
+          >
+            {displayHeaderCell(
+              isGroupRow,
+              isEffectivelyCollapsed(
                 rowKey,
-                rows,
-                i,
-                tableOptions.clickRowHeaderCallback,
-              )}
-              onContextMenu={handleContextMenu}
-            >
-              {displayHeaderCell(
-                needRowToggle,
-                isEffectivelyCollapsed(
-                  rowKey.slice(0, i + 1),
-                  collapsedRows,
-                  collapseRowsInitially,
-                  defaultCollapsedRowPrefixes,
-                )
-                  ? arrowCollapsed
-                  : arrowExpanded,
-                onArrowClick,
+                collapsedRows,
+                collapseRowsInitially,
+                defaultCollapsedRowPrefixes,
+              )
+                ? arrowCollapsed
+                : arrowExpanded,
+              isGroupRow
+                ? toggleRowKey(
+                    flatRowKey,
+                    collapseRowsInitially &&
+                      defaultCollapsedRowPrefixes.has(flatRowKey),
+                  )
+                : null,
+              formatted,
+              namesMapping,
+              settingsAllowRenderHtml,
+            )}
+          </th>
+        );
+      };
+
+      const attrValueCells = settings.stepped
+        ? [steppedCell()]
+        : rowKey.map((r: string, i: number) => {
+            let handleContextMenu: ((e: MouseEvent) => void) | undefined;
+            let valueCellClassName = 'pvtRowLabel';
+            if (!omittedHighlightHeaderGroups.includes(settingsRowAttrs[i])) {
+              if (highlightHeaderCellsOnHover) {
+                valueCellClassName += ' hoverable';
+              }
+              handleContextMenu = (e: MouseEvent) =>
+                onContextMenu(e, undefined, rowKey, {
+                  [settingsRowAttrs[i]]: r,
+                });
+            }
+            if (
+              highlightedHeaderCells &&
+              Array.isArray(highlightedHeaderCells[settingsRowAttrs[i]]) &&
+              highlightedHeaderCells[settingsRowAttrs[i]].includes(r)
+            ) {
+              valueCellClassName += ' active';
+            }
+            const rowSpan = rowAttrSpans![rowIdx][i];
+            if (rowSpan > 0) {
+              const isLastRow = rowIdx + rowSpan === visibleRowCount;
+              let cellClassName = valueCellClassName;
+              if (isLastRow) {
+                cellClassName += ' pvtRowLabelLast';
+              }
+              const flatRowKeySlice = flatKey(rowKey.slice(0, i + 1));
+              const colSpan =
+                1 + (i === settingsRowAttrs.length - 1 ? colIncrSpan : 0);
+              const needRowToggle =
+                settingsRowSubtotalDisplay.enabled === true &&
+                i !== settingsRowAttrs.length - 1;
+              const onArrowClick = needRowToggle
+                ? toggleRowKey(
+                    flatRowKeySlice,
+                    collapseRowsInitially &&
+                      defaultCollapsedRowPrefixes.has(flatRowKeySlice),
+                  )
+                : null;
+
+              const headerFormatterValue = toDateFormatterInput(r);
+              const headerCellFormattedValue =
+                dateFormatters?.[settingsRowAttrs[i]]?.(headerFormatterValue) ??
+                r;
+              const isActiveHeader = valueCellClassName.includes('active');
+              const { backgroundColor, color } = getCellColor(
+                [settingsRowAttrs[i]],
                 headerCellFormattedValue,
-                namesMapping,
-                settingsAllowRenderHtml,
-              )}
-            </th>
-          );
-        }
-        return null;
-      });
+                cellColorFormatters,
+                isActiveHeader
+                  ? activeHeaderBackgroundColor
+                  : cellBackgroundColor,
+              );
+              const rowHeaderStyle = {
+                backgroundColor,
+                ...(color ? { color } : {}),
+              };
+              return (
+                <th
+                  key={`rowKeyLabel-${i}`}
+                  className={cellClassName}
+                  style={rowHeaderStyle}
+                  rowSpan={rowSpan}
+                  colSpan={colSpan}
+                  onClick={clickHeaderHandler(
+                    pivotData,
+                    rowKey,
+                    rows,
+                    i,
+                    tableOptions.clickRowHeaderCallback,
+                  )}
+                  onContextMenu={handleContextMenu}
+                >
+                  {displayHeaderCell(
+                    needRowToggle,
+                    isEffectivelyCollapsed(
+                      rowKey.slice(0, i + 1),
+                      collapsedRows,
+                      collapseRowsInitially,
+                      defaultCollapsedRowPrefixes,
+                    )
+                      ? arrowCollapsed
+                      : arrowExpanded,
+                    onArrowClick,
+                    headerCellFormattedValue,
+                    namesMapping,
+                    settingsAllowRenderHtml,
+                  )}
+                </th>
+              );
+            }
+            return null;
+          });
 
       const attrValuePaddingCell =
-        rowKey.length < settingsRowAttrs.length ? (
+        isGroupRow && !settings.stepped ? (
           <th
             className="pvtRowLabel pvtSubtotalLabel"
             key="rowKeyBuffer"
@@ -1656,6 +1813,16 @@ export function TableRenderer(props: TableRendererProps) {
       const rowClickHandlers = cellCallbacks[flatRowKey] || {};
       const valueCells = settingsVisibleColKeys.map((colKey: string[]) => {
         const flatColKey = flatKey(colKey);
+        if (blankGroupValues) {
+          return (
+            <td
+              role="gridcell"
+              className="pvtVal"
+              key={`pvtVal-${flatColKey}`}
+              aria-label={t('No subtotal')}
+            />
+          );
+        }
         const agg = pivotData.getAggregator(rowKey, colKey);
         const aggValue = agg.value();
 
@@ -1690,7 +1857,16 @@ export function TableRenderer(props: TableRendererProps) {
       });
 
       let totalCell = null;
-      if (rowTotals) {
+      if (rowTotals && blankGroupValues) {
+        totalCell = (
+          <td
+            role="gridcell"
+            key="total"
+            className="pvtTotal"
+            aria-label={t('No subtotal')}
+          />
+        );
+      } else if (rowTotals) {
         const agg = pivotData.getAggregator(rowKey, []);
         const aggValue = agg.value();
         totalCell = (
@@ -1750,7 +1926,8 @@ export function TableRenderer(props: TableRendererProps) {
           key="label"
           className="pvtTotalLabel pvtRowTotalLabel"
           colSpan={
-            settingsRowAttrs.length + Math.min(settingsColAttrs.length, 1)
+            (settings.stepped ? 1 : settingsRowAttrs.length) +
+            Math.min(settingsColAttrs.length, 1)
           }
           onClick={clickHeaderHandler(
             pivotData,
@@ -1822,7 +1999,7 @@ export function TableRenderer(props: TableRendererProps) {
   return (
     <Styles
       isDashboardEditMode={isDashboardEditMode()}
-      canFreezeRowLabels={rowAttrs.length <= 1}
+      canFreezeRowLabels={rowAttrs.length <= 1 || basePivotSettings.stepped}
     >
       <table className="pvtTable" role="grid">
         <thead>

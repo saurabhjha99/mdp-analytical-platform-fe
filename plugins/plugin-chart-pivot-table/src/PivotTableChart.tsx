@@ -239,6 +239,7 @@ export default function PivotTableChart(props: PivotTableProps) {
     rowTotals,
     rowSubTotals,
     collapseRows,
+    steppedLayout,
     valueFormat,
     currencyFormat,
     currencyCodeColumn,
@@ -634,6 +635,7 @@ export default function PivotTableChart(props: PivotTableProps) {
       rowTotals,
       rowSubTotals,
       collapseRows,
+      steppedLayout,
       highlightHeaderCellsOnHover:
         emitCrossFilters ||
         isFeatureEnabled(FeatureFlag.DrillBy) ||
@@ -656,6 +658,7 @@ export default function PivotTableChart(props: PivotTableProps) {
       rowTotals,
       rowSubTotals,
       selectedFilters,
+      steppedLayout,
       theme.colorBgBase,
       theme.colorPrimaryBg,
       theme.colorPrimaryText,
