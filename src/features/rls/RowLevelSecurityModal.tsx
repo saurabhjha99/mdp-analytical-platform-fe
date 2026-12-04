@@ -29,6 +29,7 @@ import {
   InfoTooltip,
   LabeledErrorBoundInput,
   Input,
+  Radio,
 } from '@superset-ui/core/components';
 import rison from 'rison';
 import { useSingleViewResource } from 'src/views/CRUD/hooks';
@@ -39,6 +40,16 @@ import SubjectPicker, {
 } from 'src/features/subjects/SubjectPicker';
 import { FILTER_OPTIONS } from './constants';
 import { FilterType, RLSObject, TableObject } from './types';
+import {
+  compileRule,
+  DraftRule,
+  emptyCondition,
+  isComplete,
+  recallRule,
+  Rule,
+} from './ruleApi';
+import RuleBuilder from './RuleBuilder';
+import RuleTester from './RuleTester';
 
 const noMargins = css`
   margin: 0;
@@ -147,6 +158,11 @@ const TEXT_FIELD_NAMES = new Set<string>([
 const isTextFieldName = (name: string): name is TextFieldName =>
   TEXT_FIELD_NAMES.has(name);
 
+const createConditions = (): Rule => ({
+  match: 'all',
+  conditions: [emptyCondition()],
+});
+
 const createDefaultRule = (): RLSFormState => ({
   name: '',
   filter_type: FilterType.Regular,
@@ -211,7 +227,11 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
     useState<RLSFormState>(createDefaultRule);
   const [disableSave, setDisableSave] = useState<boolean>(true);
 
+  const [mode, setMode] = useState<'conditions' | 'sql'>('conditions');
+  const [conditions, setConditions] = useState<Rule>(createConditions);
+
   const isEditMode = rule !== null;
+  const datasetIds = currentRule.tables.map(table => table.value);
 
   // * hooks *
   const {
@@ -240,7 +260,7 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
   const validate = () => {
     if (
       currentRule?.name &&
-      currentRule?.clause &&
+      (mode === 'sql' ? currentRule?.clause : isComplete(conditions)) &&
       currentRule.tables?.length
     ) {
       setDisableSave(false);
@@ -251,6 +271,8 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
 
   // initialize
   useEffect(() => {
+    setMode(isEditMode ? 'sql' : 'conditions');
+    setConditions(createConditions());
     if (!isEditMode) {
       setCurrentRule(createDefaultRule());
     } else if (rule?.id !== undefined && !loading && !fetchError) {
@@ -264,10 +286,33 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
     }
   }, [resource]);
 
+  // A rule built from conditions opens as conditions, handwritten SQL as SQL.
+  useEffect(() => {
+    if (!isEditMode || !resource?.clause) return undefined;
+    let current = true;
+    recallRule(resource.clause)
+      .then(found => {
+        if (current && found) {
+          setConditions(found);
+          setMode('conditions');
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [resource]);
+
   // validate
   useEffect(() => {
     validate();
-  }, [currentRule.name, currentRule.clause, currentRule.tables]);
+  }, [
+    currentRule.name,
+    currentRule.clause,
+    currentRule.tables,
+    mode,
+    conditions,
+  ]);
 
   // * event handlers *
   const onTextChange = (target: HTMLInputElement | HTMLTextAreaElement) => {
@@ -294,8 +339,38 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
     onHide();
   };
 
-  const onSave = () => {
+  const onModeChange = async (next: 'conditions' | 'sql') => {
+    if (next === 'sql' && isComplete(conditions) && datasetIds.length) {
+      try {
+        updateRuleState('clause', await compileRule(conditions, datasetIds));
+      } catch (error) {
+        addDangerToast((error as Error).message);
+      }
+    }
+    setMode(next);
+  };
+
+  const getDraft = async (): Promise<DraftRule> => ({
+    id: currentRule.id,
+    clause:
+      mode === 'conditions'
+        ? await compileRule(conditions, datasetIds)
+        : currentRule.clause || '',
+    filter_type: currentRule.filter_type,
+    subjects: mapSubjectPickerValuesToIds(currentRule.subjects),
+    group_key: currentRule.group_key || undefined,
+  });
+
+  const onSave = async () => {
     const data = mapFormStateToPayload(currentRule);
+    if (mode === 'conditions') {
+      try {
+        data.clause = await compileRule(conditions, datasetIds, true);
+      } catch (error) {
+        addDangerToast((error as Error).message);
+        return;
+      }
+    }
 
     if (isEditMode && currentRule.id) {
       updateResource(currentRule.id, data).then(response => {
@@ -347,7 +422,7 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
       primaryButtonName={isEditMode ? t('Save') : t('Add')}
       disablePrimaryButton={disableSave}
       onHandledPrimaryAction={onSave}
-      width="30%"
+      width="720px"
       maxWidth="1450px"
       title={
         <ModalTitleWithIcon
@@ -457,22 +532,55 @@ function RowLevelSecurityModal(props: RowLevelSecurityModalProps) {
             />
           </StyledInputContainer>
           <StyledInputContainer>
-            <LabeledErrorBoundInput
-              id="clause"
-              name="clause"
-              value={currentRule ? currentRule.clause : ''}
-              required
-              validationMethods={{
-                onChange: ({ target }: { target: HTMLInputElement }) =>
-                  onTextChange(target),
-              }}
-              css={noMargins}
-              label={t('Clause')}
-              hasTooltip
-              tooltipText={t(
-                'This is the condition that will be added to the WHERE clause. For example, to only return rows for a particular client, you might define a regular filter with the clause `client_id = 9`. To display no rows unless a user belongs to a RLS filter role, a base filter can be created with the clause `1 = 0` (always false).',
-              )}
-              data-test="clause-test"
+            <div className="control-label">
+              {t('Rows to show')} <span className="required">*</span>
+            </div>
+            <Radio.Group
+              value={mode}
+              onChange={e => onModeChange(e.target.value)}
+              options={[
+                { value: 'conditions', label: t('Choose conditions') },
+                { value: 'sql', label: t('Write SQL') },
+              ]}
+            />
+          </StyledInputContainer>
+          {mode === 'conditions' ? (
+            <StyledInputContainer>
+              <RuleBuilder
+                rule={conditions}
+                datasetId={datasetIds[0]}
+                onChange={setConditions}
+              />
+            </StyledInputContainer>
+          ) : (
+            <StyledInputContainer>
+              <LabeledErrorBoundInput
+                id="clause"
+                name="clause"
+                value={currentRule ? currentRule.clause : ''}
+                required
+                validationMethods={{
+                  onChange: ({ target }: { target: HTMLInputElement }) =>
+                    onTextChange(target),
+                }}
+                css={noMargins}
+                label={t('Clause')}
+                hasTooltip
+                tooltipText={t(
+                  'This is the condition that will be added to the WHERE clause. For example, to only return rows for a particular client, you might define a regular filter with the clause `client_id = 9`. To display no rows unless a user belongs to a RLS filter role, a base filter can be created with the clause `1 = 0` (always false).',
+                )}
+                data-test="clause-test"
+              />
+            </StyledInputContainer>
+          )}
+          <StyledInputContainer>
+            <div className="control-label">{t('Test as')}</div>
+            <RuleTester
+              datasetId={datasetIds[0]}
+              disabled={
+                mode === 'sql' ? !currentRule.clause : !isComplete(conditions)
+              }
+              getDraft={getDraft}
             />
           </StyledInputContainer>
           <StyledInputContainer>

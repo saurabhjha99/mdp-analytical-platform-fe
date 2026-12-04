@@ -75,6 +75,7 @@ import UploadDataModal from 'src/features/databases/UploadDataModel';
 import { uploadUserPerms } from 'src/views/CRUD/utils';
 import { useThemeContext } from 'src/theme/ThemeProvider';
 import { useThemeMenuItems } from 'src/hooks/useThemeMenuItems';
+import ViewAsModal from 'src/features/viewAs/ViewAsModal';
 import { useLanguageMenuItems } from './LanguagePicker';
 import {
   ExtensionConfigs,
@@ -184,6 +185,7 @@ const RightMenu = ({
   const [nonExamplesDBConnected, setNonExamplesDBConnected] =
     useState<boolean>(false);
   const isAdmin = isUserAdmin(user);
+  const [showViewAs, setShowViewAs] = useState(false);
   const showUploads = allowUploads || isAdmin;
   const {
     setThemeMode,
@@ -585,6 +587,13 @@ const RightMenu = ({
             ),
           });
         }
+        if (isAdmin) {
+          userItems.push({
+            key: 'view-as',
+            label: t('View as…'),
+            onClick: () => setShowViewAs(true),
+          });
+        }
         const showLogout =
           !isEmbedded() ||
           !isFeatureEnabled(FeatureFlag.DisableEmbeddedSupersetLogout);
@@ -701,6 +710,7 @@ const RightMenu = ({
     RightMenuItemIconExtension,
     buildMenuItem,
     handleLogout,
+    isAdmin,
   ]);
 
   // Build mobile menu items - consumption only (no create/admin actions)
@@ -795,6 +805,7 @@ const RightMenu = ({
           type="columnar"
         />
       )}
+      {showViewAs && <ViewAsModal show onHide={() => setShowViewAs(false)} />}
       {environmentTag?.text &&
         (() => {
           // Map color values to Ant Design semantic colors
