@@ -80,6 +80,8 @@ type SliceHeaderProps = SliceHeaderControlsProps & {
   queriedDttm?: string | null;
   exportPivotExcel?: (arg0: string) => void;
   chartHolderRef?: RefObject<HTMLDivElement>;
+  /** va11: drill buttons for a chart showing a hierarchy level. */
+  drillControls?: ReactNode;
 };
 
 const annotationsLoading = t('Annotation layers are still loading.');
@@ -193,6 +195,7 @@ const SliceHeader = forwardRef<HTMLDivElement, SliceHeaderProps>(
       height,
       exportPivotExcel = () => ({}),
       chartHolderRef,
+      drillControls,
       ownState,
     },
     ref,
@@ -342,6 +345,7 @@ const SliceHeader = forwardRef<HTMLDivElement, SliceHeaderProps>(
         <div className="header-controls">
           {!editMode && (
             <>
+              {drillControls}
               {SliceHeaderExtension && (
                 <SliceHeaderExtension
                   sliceId={slice.slice_id}

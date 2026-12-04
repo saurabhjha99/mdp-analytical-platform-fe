@@ -150,6 +150,8 @@ export interface ChartRendererProps {
   postTransformProps?: (props: JsonObject) => JsonObject;
   source?: ChartSource;
   emitCrossFilters?: boolean;
+  /** va11 drill mode: a click on a value drills into it instead of cross-filtering. */
+  onDrillPoint?: (filters: { col: unknown; val: unknown }[]) => boolean;
   /** False when the chart's cross-filter scope reaches no other chart */
   hasCrossFilterTargets?: boolean;
   cacheBusterProp?: string;
@@ -243,6 +245,7 @@ interface ChartRendererState {
 }
 
 function ChartRendererComponent({
+  onDrillPoint,
   addFilter = () => BLANK,
   onFilterMenuOpen = () => BLANK,
   onFilterMenuClose = () => BLANK,
@@ -523,10 +526,18 @@ function ChartRendererComponent({
   // otherwise do under the spinner as soon as its query starts.
   const dataMaskSourceRef = useRef(latestQueryFormData ?? formData);
   dataMaskSourceRef.current = latestQueryFormData ?? formData;
+  const onDrillPointRef = useRef(onDrillPoint);
+  onDrillPointRef.current = onDrillPoint;
   const hasCrossFilterTargetsRef = useRef(hasCrossFilterTargets);
   hasCrossFilterTargetsRef.current = hasCrossFilterTargets;
   const setDataMaskCallback = useCallback(
     (incomingDataMask: DataMask) => {
+      const clicked = (incomingDataMask.extraFormData?.filters ?? []).filter(
+        filter => 'val' in filter,
+      ) as { col: unknown; val: unknown }[];
+      if (clicked.length && onDrillPointRef.current?.(clicked)) {
+        return;
+      }
       let dataMask = incomingDataMask;
       // A cross-filter from a chart whose scope reaches no other chart would
       // filter nothing, so only clearing a cross-filter or own state goes through.
