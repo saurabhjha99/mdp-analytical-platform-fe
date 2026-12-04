@@ -78,7 +78,7 @@ export function suggestCategory(name: string): string | null {
 }
 
 /** Copy the field properties out of `extra` onto the column for editing. */
-export function liftFieldProperties<T extends { extra?: unknown }>(
+export function liftFieldProperties<T extends object>(
   column: T,
   extra: Record<string, unknown>,
 ): T & Partial<Record<FieldPropertyKey, string>> {
