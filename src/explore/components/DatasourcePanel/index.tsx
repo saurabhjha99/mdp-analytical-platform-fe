@@ -35,6 +35,7 @@ import { DndItemType } from '../DndItemType';
 import { DatasourceFolder, DatasourcePanelColumn, DndItemValue } from './types';
 import { DropzoneContext } from '../ExploreContainer';
 import { DatasourceItems } from './DatasourceItems';
+import HierarchyBar from './HierarchyBar';
 import { transformDatasourceWithFolders } from './transformDatasourceFolders';
 
 interface DatasourceControl extends Omit<ControlConfig, 'hidden'> {
@@ -270,6 +271,12 @@ export default function DataSourcePanel({
             placeholder={t('Search Metrics & Columns')}
           />
         </div>
+        <HierarchyBar
+          datasourceId={datasource.id}
+          datasourceType={datasource.type}
+          formData={formData}
+          setControlValue={actions.setControlValue}
+        />
         <div className="field-selections" data-test="fieldSelections">
           {datasourceIsSaveable && showInfoboxCheck() && (
             <StyledInfoboxWrapper>
@@ -319,7 +326,16 @@ export default function DataSourcePanel({
         </div>
       </>
     ),
-    [inputValue, datasourceIsSaveable, width, folders],
+    [
+      inputValue,
+      datasourceIsSaveable,
+      width,
+      folders,
+      formData,
+      datasource.id,
+      datasource.type,
+      actions.setControlValue,
+    ],
   );
 
   return (

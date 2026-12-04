@@ -31,6 +31,7 @@ import {
   closestCenter,
 } from '@dnd-kit/core';
 import NewItemDropdown from '../NewItemDropdown';
+import type { HierarchySlicer } from '../HierarchySlicerModal';
 import ItemSectionContent from './ItemSection';
 import { FilterRemoval } from '../types';
 import { FILTER_TYPE, CUSTOMIZATION_TYPE } from '../DraggableFilter';
@@ -94,6 +95,7 @@ export interface ConfigModalSidebarProps {
   getItemTitle: (id: string) => string;
   onAddFilter: (type: NativeFilterType) => void;
   onAddCustomization: (type: ChartCustomizationType) => void;
+  onAddHierarchy?: (slicer: HierarchySlicer) => void;
   onChange: (id: string) => void;
   onRearrange: (dragIndex: number, targetIndex: number, itemId: string) => void;
   onRemove: (id: string) => void;
@@ -123,6 +125,7 @@ const ConfigModalSidebar: FC<ConfigModalSidebarProps> = ({
   getItemTitle,
   onAddFilter,
   onAddCustomization,
+  onAddHierarchy,
   onChange,
   onRearrange,
   onRemove,
@@ -284,6 +287,7 @@ const ConfigModalSidebar: FC<ConfigModalSidebarProps> = ({
           <NewItemDropdown
             onAddFilter={onAddFilter}
             onAddCustomization={onAddCustomization}
+            onAddHierarchy={onAddHierarchy}
           />
         </StyledHeaderFlex>
         {hasNoItems ? (
