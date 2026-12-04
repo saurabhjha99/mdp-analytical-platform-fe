@@ -36,3 +36,4 @@ export {
   groupProblem,
 } from './CalculationGroupsEditor';
 export { MeasureEditor, newMeasure, slug } from './MeasureEditor';
+export { loadDatasetHierarchies, type DatasetHierarchy } from './hierarchyApi';

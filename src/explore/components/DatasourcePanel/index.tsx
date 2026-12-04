@@ -41,6 +41,7 @@ import { DndItemType } from '../DndItemType';
 import { DatasourceFolder, DatasourcePanelColumn, DndItemValue } from './types';
 import { DropzoneContext } from '../ExploreContainer';
 import { DatasourceItems } from './DatasourceItems';
+import HierarchyBar from './HierarchyBar';
 import { transformDatasourceWithFolders } from './transformDatasourceFolders';
 import {
   readPerspectives,
@@ -319,6 +320,12 @@ export default function DataSourcePanel({
             </div>
           )}
         </div>
+        <HierarchyBar
+          datasourceId={datasource.id}
+          datasourceType={datasource.type}
+          formData={formData}
+          setControlValue={actions.setControlValue}
+        />
         <div className="field-selections" data-test="fieldSelections">
           {datasourceIsSaveable && showInfoboxCheck() && (
             <StyledInfoboxWrapper>
@@ -377,6 +384,10 @@ export default function DataSourcePanel({
       perspective,
       pickPerspective,
       theme,
+      formData,
+      datasource.id,
+      datasource.type,
+      actions.setControlValue,
     ],
   );
 
