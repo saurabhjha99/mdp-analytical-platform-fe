@@ -122,7 +122,7 @@ test('previews a saved model table and links its dataset', async () => {
   expect(body).toMatchObject({ dataset_id: 5, table: { name: 'by_city' } });
 });
 
-test('asks to save the model before choosing measures', async () => {
+test('asks to save the model before previewing', async () => {
   render(
     <CalculatedTablesEditor
       model={{ ...base, calculated_tables: [{ ...summary, dataset_id: null }] }}
@@ -132,7 +132,7 @@ test('asks to save the model before choosing measures', async () => {
     />,
   );
   expect(
-    screen.getByText(/Save the model to choose its measures/),
+    screen.getByText(/Save the model to preview tables/),
   ).toBeInTheDocument();
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled(),
