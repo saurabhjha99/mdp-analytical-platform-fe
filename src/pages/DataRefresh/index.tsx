@@ -62,6 +62,11 @@ const Layout = styled.div`
       border-radius: ${theme.borderRadiusLG}px;
       padding: ${theme.sizeUnit * 4}px;
     }
+    /* Settings, errors and links read in full rather than cut off. */
+    .dr-panel .ant-table-tbody > tr > td.ant-table-cell {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   `}
 `;
 
@@ -352,6 +357,7 @@ export default function DataRefresh() {
               {
                 title: t('Actions'),
                 key: 'actions',
+                width: 176,
                 render: (_, policy) => {
                   const running = policy.last_run?.status === 'running';
                   return (
@@ -414,6 +420,7 @@ export default function DataRefresh() {
               {
                 title: t('Actions'),
                 key: 'actions',
+                width: 176,
                 render: (_, policy) => (
                   <Flex>
                     {actionButton(
