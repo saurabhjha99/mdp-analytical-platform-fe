@@ -36,8 +36,13 @@ import {
   ColumnHeightOutlined,
 } from '@ant-design/icons';
 import {
+  cellIcon,
+  cellLink,
   ColorFormatters,
+  decorateCell,
   getTextColorForBackground,
+  IconRule,
+  LinkRule,
   ObjectFormattingEnum,
   ResolvedColorFormatterResult,
 } from '@superset-ui/chart-controls';
@@ -96,6 +101,9 @@ interface TableOptions {
   omittedHighlightHeaderGroups?: string[];
   highlightedHeaderCells?: Record<string, unknown[]>;
   cellColorFormatters?: Record<string, ColorFormatters>;
+  /** va04: icons on values (by metric) and links on header values. */
+  iconRules?: IconRule[];
+  linkRules?: LinkRule[];
   dateFormatters?: Record<string, ((val: unknown) => string) | undefined>;
   cellBackgroundColor?: string;
   cellTextColor?: string;
@@ -319,13 +327,16 @@ function displayHeaderCell(
   value: unknown,
   namesMapping: Record<string, string>,
   allowRenderHtml?: boolean,
+  link?: { href: string; newTab: boolean },
 ): ReactNode {
   const name = namesMapping[String(value)] || value;
   const parsedLabel = parseLabel(name);
-  const labelContent =
+  const labelContent = decorateCell(
     allowRenderHtml && typeof parsedLabel === 'string'
       ? safeHtmlSpan(parsedLabel)
-      : parsedLabel;
+      : parsedLabel,
+    { link },
+  );
   return needToggle ? (
     <span className="toggle-wrapper">
       <button
@@ -340,6 +351,33 @@ function displayHeaderCell(
   ) : (
     labelContent
   );
+}
+
+/** A header value's link (va04), with the row's or column's other values. */
+function keyLink(
+  rules: LinkRule[] | undefined,
+  attr: string,
+  value: unknown,
+  attrs: string[],
+  key: string[],
+) {
+  if (!rules?.length) return undefined;
+  const context = Object.fromEntries(attrs.map((a, i) => [a, key[i]]));
+  return cellLink(rules, attr, value, context);
+}
+
+/** A value cell's icon (va04): rules name the metric, or any of its keys. */
+function keyIcon(
+  rules: IconRule[] | undefined,
+  keys: string[],
+  value: unknown,
+) {
+  if (!rules?.length) return undefined;
+  for (const key of keys) {
+    const icon = cellIcon(rules, key, value);
+    if (icon) return icon;
+  }
+  return undefined;
 }
 
 export function getCellColor(
@@ -1344,6 +1382,13 @@ export function TableRenderer(props: TableRendererProps) {
                 headerCellFormattedValue,
                 namesMapping,
                 settingsAllowRenderHtml,
+                keyLink(
+                  tableOptions.linkRules,
+                  attrName,
+                  rawHeaderCellValue,
+                  settingsColAttrs,
+                  colKey,
+                ),
               )}
               <button
                 type="button"
@@ -1685,6 +1730,13 @@ export function TableRenderer(props: TableRendererProps) {
               formatted,
               namesMapping,
               settingsAllowRenderHtml,
+              keyLink(
+                tableOptions.linkRules,
+                attr,
+                r,
+                settingsRowAttrs,
+                rowKey,
+              ),
             )}
           </th>
         );
@@ -1779,6 +1831,13 @@ export function TableRenderer(props: TableRendererProps) {
                     headerCellFormattedValue,
                     namesMapping,
                     settingsAllowRenderHtml,
+                    keyLink(
+                      tableOptions.linkRules,
+                      settingsRowAttrs[i],
+                      r,
+                      settingsRowAttrs,
+                      rowKey,
+                    ),
                   )}
                 </th>
               );
@@ -1851,7 +1910,10 @@ export function TableRenderer(props: TableRendererProps) {
             onContextMenu={e => onContextMenu(e, colKey, rowKey)}
             style={style}
           >
-            {displayCell(agg.format(aggValue, agg), settingsAllowRenderHtml)}
+            {decorateCell(
+              displayCell(agg.format(aggValue, agg), settingsAllowRenderHtml),
+              { icon: keyIcon(tableOptions.iconRules, keys, aggValue) },
+            )}
           </td>
         );
       });

@@ -4166,3 +4166,54 @@ test('does not push a column sort to the server own state when server pagination
   );
   expect(pushedSort).toBe(false);
 });
+
+test('shows icons and links by rule (va04)', () => {
+  render(
+    ProviderWrapper({
+      children: (
+        <TableChart
+          {...transformProps({
+            ...testData.advanced,
+            rawFormData: {
+              ...testData.advanced.rawFormData,
+              icon_formatting: [
+                {
+                  column: 'sum__num',
+                  operator: '>',
+                  targetValue: 2467,
+                  icon: 'arrow-up',
+                },
+                {
+                  column: 'sum__num',
+                  operator: '≤',
+                  targetValue: 2467,
+                  icon: 'arrow-down',
+                  position: 'after',
+                },
+              ],
+              link_formatting: [
+                {
+                  column: 'name',
+                  mode: 'template',
+                  template: 'https://people.example.com/{value}?n={sum__num}',
+                },
+              ],
+            },
+          })}
+          sticky={false}
+        />
+      ),
+    }),
+  );
+  expect(
+    screen.getAllByRole('img', { name: 'Arrow up' }).length,
+  ).toBeGreaterThan(0);
+  expect(
+    screen.getAllByRole('img', { name: 'Arrow down' }).length,
+  ).toBeGreaterThan(0);
+  const links = screen.getAllByRole('link');
+  expect(links[0].getAttribute('href')).toMatch(
+    /^https:\/\/people\.example\.com\/[^?]+\?n=\d+$/,
+  );
+  expect(links[0]).toHaveAttribute('target', '_blank');
+});

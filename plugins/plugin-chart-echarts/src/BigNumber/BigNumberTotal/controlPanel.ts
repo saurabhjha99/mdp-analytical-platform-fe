@@ -25,6 +25,8 @@ import {
   D3_TIME_FORMAT_OPTIONS,
   Dataset,
   getStandardizedControls,
+  iconFormattingControl,
+  linkFormattingControl,
 } from '@superset-ui/chart-controls';
 import {
   headerFontSize,
@@ -126,6 +128,8 @@ export default {
           },
         ],
         [headerAlignmentControl],
+        [iconFormattingControl],
+        [linkFormattingControl],
       ],
     },
   ],

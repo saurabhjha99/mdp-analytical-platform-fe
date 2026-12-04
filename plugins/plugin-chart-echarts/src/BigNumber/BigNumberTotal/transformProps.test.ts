@@ -22,9 +22,16 @@ import { getColorFormatters } from '@superset-ui/chart-controls';
 import { BigNumberTotalChartProps } from '../types';
 import transformProps from './transformProps';
 
-jest.mock('@superset-ui/chart-controls', () => ({
-  getColorFormatters: jest.fn(),
-}));
+jest.mock('@superset-ui/chart-controls', () => {
+  const rules = jest.requireActual(
+    '@superset-ui/chart-controls/utils/cellRules',
+  );
+  return {
+    getColorFormatters: jest.fn(),
+    cellIcon: rules.cellIcon,
+    cellLink: rules.cellLink,
+  };
+});
 
 jest.mock('@superset-ui/core', () => ({
   GenericDataType: { Temporal: 2, String: 1 },
@@ -306,5 +313,36 @@ describe('BigNumberTotal transformProps', () => {
       chartProps as unknown as BigNumberTotalChartProps,
     );
     expect(result.colorThresholdFormatters).toEqual(mockFormatters);
+  });
+});
+
+test('gives the number its icon and link by rule (va04)', () => {
+  const result = transformProps({
+    width: 400,
+    height: 300,
+    queriesData: [{ data: [{ value: 120 }], coltypes: [0] }],
+    formData: {
+      metric: 'value',
+      yAxisFormat: 'SMART_NUMBER',
+      iconFormatting: [
+        { column: 'value', operator: '<', targetValue: 100, icon: 'dot-red' },
+        { column: 'value', operator: '≥', targetValue: 100, icon: 'dot-green' },
+      ],
+      linkFormatting: [
+        {
+          column: 'value',
+          mode: 'template',
+          template: '/dashboard/11/?turnover={value}',
+        },
+      ],
+    },
+    rawFormData: {},
+    hooks: {},
+    datasource: { metrics: [] },
+  } as unknown as BigNumberTotalChartProps);
+  expect(result.headerIcon).toEqual({ icon: 'dot-green', position: 'before' });
+  expect(result.headerLink).toEqual({
+    href: '/dashboard/11/?turnover=120',
+    newTab: true,
   });
 });
