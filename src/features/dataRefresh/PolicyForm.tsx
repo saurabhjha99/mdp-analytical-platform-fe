@@ -41,11 +41,28 @@ import {
 
 const INHERIT = 'inherit';
 
-const timeZones = (): string[] => {
+// Browsers list some zones under names IANA has since replaced.
+const CURRENT_ZONE_NAMES: Record<string, string> = {
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Europe/Kiev': 'Europe/Kyiv',
+};
+
+/** The time zones to choose from, with the ones given always included. */
+export const timeZones = (
+  ...extra: (string | null | undefined)[]
+): string[] => {
   const intl = Intl as unknown as {
     supportedValuesOf?: (key: string) => string[];
   };
-  return intl.supportedValuesOf?.('timeZone') ?? ['UTC'];
+  const zones = (intl.supportedValuesOf?.('timeZone') ?? []).map(
+    zone => CURRENT_ZONE_NAMES[zone] ?? zone,
+  );
+  return [
+    ...new Set([...zones, 'UTC', ...extra.filter((z): z is string => !!z)]),
+  ].sort();
 };
 
 /** What a policy inherits: its connection's defaults, then the built-in ones. */
@@ -370,7 +387,12 @@ export default function PolicyForm({
             allowClear
             value={draft.timezone ?? undefined}
             placeholder={placeholder(inherited.timezone)}
-            options={timeZones().map(zone => ({ value: zone, label: zone }))}
+            options={timeZones(draft.timezone, inherited.timezone).map(
+              zone => ({
+                value: zone,
+                label: zone,
+              }),
+            )}
             onChange={value => set({ timezone: (value as string) ?? null })}
           />
         </FormItem>

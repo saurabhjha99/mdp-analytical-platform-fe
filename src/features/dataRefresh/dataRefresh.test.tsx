@@ -26,7 +26,7 @@ import {
 } from 'spec/helpers/testing-library';
 import DataRefresh from 'src/pages/DataRefresh';
 import { RefreshOverview, RefreshPolicy } from './api';
-import PolicyForm, { inheritedSettings } from './PolicyForm';
+import PolicyForm, { inheritedSettings, timeZones } from './PolicyForm';
 
 const BASE = 'glob:*/api/v1/data_refresh';
 
@@ -229,4 +229,20 @@ test('saves only what the policy sets, inheriting the rest', async () => {
     }),
   );
   expect(onSave.mock.calls[0][0]).not.toHaveProperty('dataset_id');
+});
+
+test('offers current time zone names, and the ones already chosen', () => {
+  const intl = Intl as unknown as { supportedValuesOf?: unknown };
+  const original = intl.supportedValuesOf;
+  intl.supportedValuesOf = () => ['Asia/Calcutta', 'Europe/London'];
+  try {
+    expect(timeZones('Mars/Base', null)).toEqual([
+      'Asia/Kolkata',
+      'Europe/London',
+      'Mars/Base',
+      'UTC',
+    ]);
+  } finally {
+    intl.supportedValuesOf = original;
+  }
 });
