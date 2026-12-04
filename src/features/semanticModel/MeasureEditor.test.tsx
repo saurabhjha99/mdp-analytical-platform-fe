@@ -24,7 +24,7 @@ import {
   userEvent,
   waitFor,
 } from 'spec/helpers/testing-library';
-import { MeasureEditor, slug } from './MeasureEditor';
+import { formatValue, MeasureEditor, slug } from './MeasureEditor';
 import { Measure, ModelColumn, SemanticModel } from './types';
 
 const FIELDS: ModelColumn[] = [
@@ -171,4 +171,10 @@ test('a running total needs the field it runs along', async () => {
   expect(apply).toBeDisabled();
   await choose('Side', 'Runs along');
   expect(apply).toBeEnabled();
+});
+
+test("previews values in the measure's format", () => {
+  expect(formatValue('.1%', 12.5363)).toBe('1253.6%');
+  expect(formatValue(',.0f', 1234.5)).toBe('1,235');
+  expect(formatValue(null, 1234.5)).toBe('1,234.5');
 });
