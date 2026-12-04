@@ -32,6 +32,8 @@ import {
 import type {
   BasicColorFormatterType,
   ColorFormatters,
+  IconRule,
+  LinkRule,
   DataColumnMeta,
   HeaderGroupConfig,
   ServerPaginationData,
@@ -117,6 +119,9 @@ export interface TableChartTransformedProps<D extends DataRecord = DataRecord> {
   emitCrossFilters?: boolean;
   onChangeFilter?: ChartProps['hooks']['onAddFilter'];
   columnColorFormatters?: ColorFormatters;
+  /** va04: icons and web links on values. */
+  iconRules?: IconRule[];
+  linkRules?: LinkRule[];
   allowRearrangeColumns?: boolean;
   allowRenderHtml?: boolean;
   onContextMenu?: (

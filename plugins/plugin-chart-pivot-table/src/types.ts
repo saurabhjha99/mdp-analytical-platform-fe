@@ -30,7 +30,11 @@ import {
   ContextMenuFilters,
   Currency,
 } from '@superset-ui/core';
-import { ColorFormatters } from '@superset-ui/chart-controls';
+import {
+  ColorFormatters,
+  IconRule,
+  LinkRule,
+} from '@superset-ui/chart-controls';
 
 export interface PivotTableStylesProps {
   height: number;
@@ -125,6 +129,9 @@ interface PivotTableCustomizeProps {
   showValuesAs?: ShowValuesAsEnum;
   aggregateFunction?: string;
   metricColorFormatters: ColorFormatters;
+  /** va04: icons on values and links on header values. */
+  iconRules?: IconRule[];
+  linkRules?: LinkRule[];
   dateFormatters: Record<string, DateFormatter | undefined>;
   legacy_order_by: QueryFormMetric[] | QueryFormMetric | null;
   order_desc: boolean;

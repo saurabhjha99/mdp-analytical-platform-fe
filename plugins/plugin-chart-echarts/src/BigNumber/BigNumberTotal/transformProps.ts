@@ -20,6 +20,8 @@ import {
   ColorFormatters,
   getColorFormatters,
   Metric,
+  cellIcon,
+  cellLink,
 } from '@superset-ui/chart-controls';
 import {
   getMetricLabel,
@@ -64,6 +66,8 @@ export default function transformProps(
     subheader,
     subheaderFontSize,
     headerAlignment,
+    iconFormatting: iconRules = [],
+    linkFormatting: linkRules = [],
   } = formData;
   const refs: Refs = {};
   const {
@@ -149,5 +153,9 @@ export default function transformProps(
     showMetricName,
     metricNameFontSize,
     headerAlignment,
+    headerIcon: cellIcon(iconRules, metricName, bigNumber),
+    headerLink: cellLink(linkRules, metricName, bigNumber, {
+      [metricName]: bigNumber,
+    }),
   };
 }

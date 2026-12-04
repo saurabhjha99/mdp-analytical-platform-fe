@@ -23,3 +23,4 @@ export * from './customControls';
 export * from './components';
 export * from './mixins';
 export * from './dndControls';
+export * from './cellRuleControls';
