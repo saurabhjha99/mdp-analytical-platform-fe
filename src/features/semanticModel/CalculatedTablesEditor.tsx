@@ -120,6 +120,15 @@ export function CalculatedTablesEditor({
   }));
   const replace = (index: number, next: CalculatedTable) =>
     onChange(tables.map((table, i) => (i === index ? next : table)));
+  // A descriptive field of the fact table, e.g. a sector rather than an id.
+  const firstField = (
+    fields.find(
+      f =>
+        !f.name.includes('__') &&
+        (f.type === 'STRING' || /char|text|string/i.test(f.type ?? '')) &&
+        !/(^id$|_id$|_code$|_key$)/i.test(f.name),
+    ) ?? fields.find(f => !f.name.startsWith('date__'))
+  )?.name;
 
   const runPreview = (table: CalculatedTable) => {
     if (!datasetId) return;
@@ -147,7 +156,8 @@ export function CalculatedTablesEditor({
                 id: newId(),
                 name: `table_${tables.length + 1}`,
                 kind: 'summarize',
-                fields: [],
+                // Start valid: a summary needs a field to group by.
+                fields: firstField ? [firstField] : [],
                 measures: [],
                 filters: [],
               },

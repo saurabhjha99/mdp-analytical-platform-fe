@@ -82,9 +82,11 @@ test('adds a summary table', async () => {
     />,
   );
   await userEvent.click(screen.getByRole('button', { name: /New table/ }));
-  expect(onChange).toHaveBeenCalledWith([
-    expect.objectContaining({ name: 'table_1', kind: 'summarize' }),
-  ]);
+  const [[added]] = onChange.mock.calls[0];
+  expect(added).toMatchObject({ name: 'table_1', kind: 'summarize' });
+  // It starts with a field, so the model stays valid while it is edited.
+  expect(added.fields).toHaveLength(1);
+  expect(tableProblem(added)).toBeNull();
 });
 
 test('previews a saved model table and links its dataset', async () => {
