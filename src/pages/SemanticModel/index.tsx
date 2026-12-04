@@ -189,6 +189,12 @@ export default function SemanticModelPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The fields and metrics of the last model that previewed, so the editors
+  // keep their choices while an edit in progress (e.g. a calculated table
+  // without fields yet) makes the preview fail.
+  const [lastPreview, setLastPreview] = useState<ModelPreview | null>(null);
+  const known = preview ?? lastPreview;
+
   // Preview the joined rows whenever the model changes.
   useEffect(() => {
     if (!model) return undefined;
@@ -198,6 +204,7 @@ export default function SemanticModelPage() {
       .then(result => {
         if (!live) return;
         setPreview(result);
+        setLastPreview(result);
         setPreviewError(null);
       })
       .catch(err => {
@@ -608,40 +615,40 @@ export default function SemanticModelPage() {
                 />
                 <MeasureEditor
                   model={model}
-                  fields={preview?.columns ?? []}
-                  metrics={preview?.metrics ?? []}
+                  fields={known?.columns ?? []}
+                  metrics={known?.metrics ?? []}
                   error={preview?.measure_error}
                   onChange={measures => update({ measures })}
                 />
                 <HierarchyEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   onChange={hierarchies => update({ hierarchies })}
                 />
                 <SortByEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   onChange={sortBy => update({ sort_by: sortBy })}
                 />
                 <ObjectSecurityEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   onChange={rules => update({ object_security: rules })}
                 />
                 <PerspectivesEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   onChange={perspectives => update({ perspectives })}
                 />
                 <CalculationGroupsEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   datasetId={datasetId}
                   onChange={groups => update({ calculation_groups: groups })}
                 />
                 <CalculatedTablesEditor
                   model={model}
-                  fields={preview?.columns ?? []}
+                  fields={known?.columns ?? []}
                   datasetId={datasetId}
                   onChange={tables => update({ calculated_tables: tables })}
                 />
