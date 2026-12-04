@@ -20,6 +20,7 @@ import { memo, useEffect, useCallback, useMemo, useState, useRef } from 'react';
 import { uniq, debounce } from 'lodash-es';
 import { t } from '@apache-superset/core/translation';
 import { ChartCustomizationType, NativeFilterType } from '@superset-ui/core';
+import type { HierarchySlicer } from './HierarchySlicerModal';
 import { styled, css, useTheme } from '@apache-superset/core/theme';
 import { Constants, Form, Icons, Flex } from '@superset-ui/core/components';
 import { ErrorBoundary } from 'src/components';
@@ -58,6 +59,7 @@ import {
   isChartCustomizationId,
   transformDividerId,
   isDivider,
+  generateFilterId,
 } from './utils';
 import { ConfigModalContent } from './ConfigModalContent';
 import ConfigModalSidebar from './ConfigModalSidebar';
@@ -210,6 +212,39 @@ function FiltersConfigModal({
       }
     },
     [filterState, customizationState],
+  );
+
+  /**
+   * md06: one select filter per hierarchy level, each depending on the level
+   * above, so a level only offers values within the one chosen above it.
+   */
+  const addHierarchySlicer = useCallback(
+    ({ dataset, levels }: HierarchySlicer) => {
+      const ids = levels.map(() =>
+        generateFilterId(NativeFilterType.NativeFilter),
+      );
+      const current = form.getFieldValue('filters') || {};
+      const added = Object.fromEntries(
+        levels.map((level, index) => [
+          ids[index],
+          {
+            type: NativeFilterType.NativeFilter,
+            filterType: 'filter_select',
+            name: level.label,
+            dataset,
+            column: level.column,
+            dependencies: index ? [ids[index - 1]] : [],
+          },
+        ]),
+      );
+      form.setFieldsValue({ filters: { ...current, ...added } });
+      filterState.setNewIds([...filterState.newIds, ...ids]);
+      filterState.setOrderedIds([...filterState.orderedIds, ...ids]);
+      ids.forEach(handleModifyItem);
+      setActiveItem(ids[0]);
+      setSaveAlertVisible(false);
+    },
+    [form, filterState, handleModifyItem, setActiveItem],
   );
 
   const resetForm = useCallback(
@@ -588,6 +623,7 @@ function FiltersConfigModal({
                 getItemTitle={modalSaveLogic.getItemTitle}
                 itemTitles={itemTitles}
                 onAddFilter={filterOperations.addFilter}
+                onAddHierarchy={addHierarchySlicer}
                 onAddCustomization={
                   customizationOperations.addChartCustomization
                 }

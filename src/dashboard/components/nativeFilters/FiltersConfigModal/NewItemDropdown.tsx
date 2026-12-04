@@ -16,21 +16,29 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { t } from '@apache-superset/core/translation';
 import { NativeFilterType, ChartCustomizationType } from '@superset-ui/core';
 import { useTheme } from '@apache-superset/core/theme';
 import { Button, Dropdown } from '@superset-ui/core/components';
 import type { MenuProps } from '@superset-ui/core/components/Menu';
 import { Icons } from '@superset-ui/core/components/Icons';
+import HierarchySlicerModal, { HierarchySlicer } from './HierarchySlicerModal';
 
 interface Props {
   onAddFilter: (type: NativeFilterType) => void;
   onAddCustomization: (type: ChartCustomizationType) => void;
+  /** md06: add a semantic model hierarchy as cascading filters. */
+  onAddHierarchy?: (slicer: HierarchySlicer) => void;
 }
 
-const NewItemDropdown: FC<Props> = ({ onAddFilter, onAddCustomization }) => {
+const NewItemDropdown: FC<Props> = ({
+  onAddFilter,
+  onAddCustomization,
+  onAddHierarchy,
+}) => {
   const theme = useTheme();
+  const [showHierarchy, setShowHierarchy] = useState(false);
 
   const menu: MenuProps = {
     onClick: ({ key }) => {
@@ -40,6 +48,8 @@ const NewItemDropdown: FC<Props> = ({ onAddFilter, onAddCustomization }) => {
         onAddCustomization(ChartCustomizationType.ChartCustomization);
       } else if (key === 'divider') {
         onAddFilter(NativeFilterType.Divider);
+      } else if (key === 'hierarchy') {
+        setShowHierarchy(true);
       }
     },
     items: [
@@ -50,6 +60,20 @@ const NewItemDropdown: FC<Props> = ({ onAddFilter, onAddCustomization }) => {
           <Icons.FilterOutlined iconColor={theme.colorPrimary} iconSize="m" />
         ),
       },
+      ...(onAddHierarchy
+        ? [
+            {
+              key: 'hierarchy',
+              label: t('Add hierarchy slicer'),
+              icon: (
+                <Icons.ApartmentOutlined
+                  iconColor={theme.colorPrimary}
+                  iconSize="m"
+                />
+              ),
+            },
+          ]
+        : []),
       {
         key: 'customization',
         label: t('Add display control'),
@@ -71,18 +95,30 @@ const NewItemDropdown: FC<Props> = ({ onAddFilter, onAddCustomization }) => {
   };
 
   return (
-    <Dropdown menu={menu} trigger={['hover']}>
-      <Button
-        buttonSize="default"
-        buttonStyle="secondary"
-        icon={
-          <Icons.PlusOutlined iconColor={theme.colorPrimary} iconSize="m" />
-        }
-        data-test="new-item-dropdown-button"
-      >
-        {t('New')}
-      </Button>
-    </Dropdown>
+    <>
+      {onAddHierarchy && showHierarchy && (
+        <HierarchySlicerModal
+          show
+          onHide={() => setShowHierarchy(false)}
+          onAdd={slicer => {
+            onAddHierarchy(slicer);
+            setShowHierarchy(false);
+          }}
+        />
+      )}
+      <Dropdown menu={menu} trigger={['hover']}>
+        <Button
+          buttonSize="default"
+          buttonStyle="secondary"
+          icon={
+            <Icons.PlusOutlined iconColor={theme.colorPrimary} iconSize="m" />
+          }
+          data-test="new-item-dropdown-button"
+        >
+          {t('New')}
+        </Button>
+      </Dropdown>
+    </>
   );
 };
 
