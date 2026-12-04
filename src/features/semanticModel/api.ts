@@ -114,18 +114,51 @@ export const previewCalculatedTable = (
   datasetId: number,
   table: CalculatedTable,
   rowLimit = 100,
+  model?: SemanticModel,
 ) =>
   post<TablePreview>('calculated_table/preview', {
     dataset_id: datasetId,
     table,
     row_limit: rowLimit,
+    // The model as edited, so its measures can be used before it is saved.
+    ...(model ? { model } : {}),
   });
+
+/**
+ * The saved model's measures, brought up to date with the model as edited:
+ * measures added since the last save are included, removed ones left out.
+ */
+export function withModelMeasures(
+  saved: ModelMeasure[],
+  model: SemanticModel,
+): ModelMeasure[] {
+  const current = model.measures ?? [];
+  const names = new Set(current.map(m => m.name));
+  const removed = (name: string) =>
+    saved.some(
+      m =>
+        m.fromMeasure &&
+        !names.has(m.name) &&
+        (name === m.name || name.startsWith(`${m.name}__`)),
+    );
+  const kept = saved.filter(m => !removed(m.name));
+  const known = new Set(kept.map(m => m.name));
+  return [
+    ...kept.map(m => {
+      const live = current.find(c => c.name === m.name);
+      return live ? { ...m, label: live.label } : m;
+    }),
+    ...current
+      .filter(m => !known.has(m.name))
+      .map(m => ({ name: m.name, label: m.label, fromMeasure: true })),
+  ];
+}
 
 /** The saved model dataset's measures. */
 export async function loadModelMeasures(id: number): Promise<ModelMeasure[]> {
   try {
     const query = rison.encode({
-      columns: ['metrics.metric_name', 'metrics.verbose_name'],
+      columns: ['metrics.metric_name', 'metrics.verbose_name', 'metrics.extra'],
     });
     const { json } = await SupersetClient.get({
       endpoint: `/api/v1/dataset/${id}?q=${query}`,
@@ -133,13 +166,18 @@ export async function loadModelMeasures(id: number): Promise<ModelMeasure[]> {
     const { metrics } = (
       json as {
         result: {
-          metrics: { metric_name: string; verbose_name: string | null }[];
+          metrics: {
+            metric_name: string;
+            verbose_name: string | null;
+            extra?: string | null;
+          }[];
         };
       }
     ).result;
     return metrics.map(m => ({
       name: m.metric_name,
       label: m.verbose_name || m.metric_name,
+      fromMeasure: (m.extra ?? '').includes('"mdp_measure"'),
     }));
   } catch (response) {
     throw new Error(await describeError(response));
