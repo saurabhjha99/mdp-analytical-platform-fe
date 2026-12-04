@@ -17,6 +17,7 @@
  * under the License.
  */
 import { FC } from 'react';
+import { Icons } from '@superset-ui/core/components';
 import DraggableNewComponent from './DraggableNewComponent';
 import { DYNAMIC_TYPE } from '../../../util/componentTypes';
 import { NEW_DYNAMIC_COMPONENT } from '../../../util/constants';
@@ -35,6 +36,9 @@ const DraggableNewDynamicComponent: FC<DraggableNewDynamicComponent> = ({
     id={NEW_DYNAMIC_COMPONENT}
     type={DYNAMIC_TYPE}
     label={metadata.name}
+    IconComponent={
+      (Icons as Record<string, unknown>)[metadata.iconName] ?? undefined
+    }
     meta={{ metadata, componentKey }}
   />
 );
