@@ -80,8 +80,8 @@ export default function ResetFiltersButton({
     <Tooltip
       title={
         changed
-          ? t('Put the filters back to the values the author set')
-          : t('The filters show their default values')
+          ? t('Reset to default: put the filters back as the author set them')
+          : t('Reset to default: the filters show their default values')
       }
     >
       <Button
@@ -92,9 +92,7 @@ export default function ResetFiltersButton({
         disabled={!changed}
         onClick={reset}
         aria-label={t('Reset to default')}
-      >
-        {t('Reset to default')}
-      </Button>
+      />
     </Tooltip>
   );
 }
