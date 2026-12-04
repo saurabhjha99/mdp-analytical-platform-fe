@@ -17,6 +17,7 @@
  * under the License.
  */
 import { useState } from 'react';
+import { getNumberFormatter } from '@superset-ui/core';
 import { t } from '@apache-superset/core/translation';
 import { css, styled } from '@apache-superset/core/theme';
 import { Alert } from '@apache-superset/core/components';
@@ -39,6 +40,7 @@ import {
   MeasurePreview,
   ModelColumn,
   ModelMetric,
+  QuickKind,
   SemanticModel,
 } from './types';
 
@@ -96,6 +98,94 @@ const FORMATS = [
   { value: '.3s', label: t('Short (1.23k)') },
 ];
 
+interface QuickOption {
+  value: QuickKind;
+  label: string;
+  /** What the measure is named after its base, e.g. "Sales YoY %". */
+  suffix: string;
+  hint: string;
+  format?: string;
+}
+
+export const QUICK: QuickOption[] = [
+  {
+    value: 'pct_change_prev_year',
+    label: t('% change from previous year'),
+    suffix: t('YoY %'),
+    hint: t('Use in charts by Date › Year (or Year and Month).'),
+    format: '.1%',
+  },
+  {
+    value: 'change_prev_year',
+    label: t('Change from previous year'),
+    suffix: t('YoY change'),
+    hint: t('Use in charts by Date › Year (or Year and Month).'),
+  },
+  {
+    value: 'pct_change_prev_month',
+    label: t('% change from previous month'),
+    suffix: t('MoM %'),
+    hint: t('Use in charts by Date › Year and Month.'),
+    format: '.1%',
+  },
+  {
+    value: 'change_prev_month',
+    label: t('Change from previous month'),
+    suffix: t('MoM change'),
+    hint: t('Use in charts by Date › Year and Month.'),
+  },
+  {
+    value: 'mtd',
+    label: t('Month to date'),
+    suffix: t('MTD'),
+    hint: t('This month so far, as of today.'),
+  },
+  {
+    value: 'qtd',
+    label: t('Quarter to date'),
+    suffix: t('QTD'),
+    hint: t('This quarter so far, as of today.'),
+  },
+  {
+    value: 'ytd',
+    label: t('Year to date'),
+    suffix: t('YTD'),
+    hint: t('This calendar year so far, as of today.'),
+  },
+  {
+    value: 'fytd',
+    label: t('Fiscal year to date'),
+    suffix: t('FYTD'),
+    hint: t('This fiscal year so far, as of today.'),
+  },
+  {
+    value: 'running_total',
+    label: t('Running total'),
+    suffix: t('running total'),
+    hint: t('Adds up along the chosen field; use it on the chart’s axis.'),
+  },
+  {
+    value: 'pct_of_total',
+    label: t('% of total'),
+    suffix: t('% of total'),
+    hint: t('Each row’s share of the chart’s total.'),
+    format: '.1%',
+  },
+  {
+    value: 'rank',
+    label: t('Rank'),
+    suffix: t('rank'),
+    hint: t('1 for the highest value in the chart.'),
+    format: ',d',
+  },
+  {
+    value: 'weighted_avg',
+    label: t('Weighted average'),
+    suffix: t('weighted average'),
+    hint: t('Average of a field, weighted by another, e.g. price by quantity.'),
+  },
+];
+
 const FUNCTIONS = [
   'SUM()',
   'AVERAGE()',
@@ -105,6 +195,12 @@ const FUNCTIONS = [
   'DIVIDE(, )',
   'IF(, , )',
 ];
+
+/** A preview value in the measure's own format, as charts will show it. */
+export const formatValue = (format: string | null | undefined, value: number) =>
+  format
+    ? getNumberFormatter(format)(Number(value))
+    : Number(value).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
 /** A measure's name from its label: "Net take %" → net_take. */
 export const slug = (label: string): string => {
@@ -127,6 +223,11 @@ export const newMeasure = (): Measure => ({
 
 const incomplete = (m: Measure): boolean => {
   if (!m.label.trim()) return true;
+  if (m.kind === 'quick') {
+    if (!m.quick) return true;
+    if (m.quick === 'weighted_avg') return !m.column || !m.weight;
+    return !m.base || (m.quick === 'running_total' && !m.along);
+  }
   if (m.kind === 'aggregate') return m.aggregation !== 'rows' && !m.column;
   if (m.kind === 'ratio') return !m.numerator || !m.denominator;
   return !m.formula?.trim();
@@ -138,6 +239,12 @@ const fieldOptions = (fields: ModelColumn[]) =>
     .map(f => ({ value: f.name, label: f.label }));
 
 const describe = (m: Measure): string => {
+  if (m.kind === 'quick') {
+    const label = QUICK.find(q => q.value === m.quick)?.label ?? '';
+    return m.quick === 'weighted_avg'
+      ? `${label}: ${m.column} × ${m.weight}`
+      : `${label} ${t('of')} ${m.base}`;
+  }
   if (m.kind === 'ratio') return `${m.numerator} ÷ ${m.denominator}`;
   if (m.kind === 'formula') return m.formula ?? '';
   const agg = AGGREGATIONS.find(a => a.value === m.aggregation)?.label;
@@ -146,6 +253,107 @@ const describe = (m: Measure): string => {
     ? `${agg}${filtered}`
     : `${agg} ${t('of')} ${m.column}${filtered}`;
 };
+
+function QuickFields({
+  measure,
+  columns,
+  references,
+  onChange,
+}: {
+  measure: Measure;
+  columns: { value: string; label: string }[];
+  references: { value: string; label: string }[];
+  onChange: (patch: Partial<Measure>) => void;
+}) {
+  const option = QUICK.find(q => q.value === measure.quick);
+  // Name it after its parts while the name is still the suggested one.
+  const suggest = (quick?: QuickKind | null, base?: string | null) => {
+    const picked = QUICK.find(q => q.value === quick);
+    const baseLabel = references.find(r => r.value === base)?.label;
+    if (!picked) return {};
+    const patch: Partial<Measure> = {};
+    if (picked.format) patch.format = picked.format;
+    if (picked.value === 'weighted_avg') return patch;
+    if (baseLabel) patch.label = `${baseLabel} ${picked.suffix}`;
+    return patch;
+  };
+  const named = QUICK.some(
+    q =>
+      measure.label === '' ||
+      references.some(r => measure.label === `${r.label} ${q.suffix}`),
+  );
+  return (
+    <Flex vertical gap="small">
+      <Row>
+        <Select
+          ariaLabel={t('Calculation')}
+          placeholder={t('Calculation')}
+          options={QUICK.map(q => ({ value: q.value, label: q.label }))}
+          value={measure.quick ?? undefined}
+          onChange={value => {
+            const quick = value as QuickKind;
+            onChange({
+              quick,
+              ...(named ? suggest(quick, measure.base) : {}),
+            });
+          }}
+          sortComparator={() => 0}
+        />
+        {measure.quick !== 'weighted_avg' && (
+          <Select
+            ariaLabel={t('Base measure')}
+            placeholder={t('Base measure')}
+            options={references}
+            value={measure.base ?? undefined}
+            showSearch
+            onChange={value => {
+              const base = String(value);
+              onChange({
+                base,
+                ...(named ? suggest(measure.quick, base) : {}),
+              });
+            }}
+          />
+        )}
+      </Row>
+      {measure.quick === 'running_total' && (
+        <Select
+          ariaLabel={t('Runs along')}
+          placeholder={t('Runs along (e.g. Date › Month)')}
+          options={columns}
+          value={measure.along ?? undefined}
+          showSearch
+          onChange={value => onChange({ along: String(value) })}
+        />
+      )}
+      {measure.quick === 'weighted_avg' && (
+        <Row>
+          <Select
+            ariaLabel={t('Value field')}
+            placeholder={t('Value, e.g. price')}
+            options={columns}
+            value={measure.column ?? undefined}
+            showSearch
+            onChange={value => onChange({ column: String(value) })}
+          />
+          <Select
+            ariaLabel={t('Weight field')}
+            placeholder={t('Weight, e.g. quantity')}
+            options={columns}
+            value={measure.weight ?? undefined}
+            showSearch
+            onChange={value => onChange({ weight: String(value) })}
+          />
+        </Row>
+      )}
+      {option && (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {option.hint}
+        </Typography.Text>
+      )}
+    </Flex>
+  );
+}
 
 interface MeasureFormProps {
   model: SemanticModel;
@@ -249,6 +457,7 @@ function MeasureForm({
             { value: 'aggregate', label: t('Aggregate a field') },
             { value: 'ratio', label: t('Ratio of two measures') },
             { value: 'formula', label: t('Formula') },
+            { value: 'quick', label: t('Quick measure') },
           ]}
         />
         {measure.kind === 'aggregate' && (
@@ -431,6 +640,14 @@ function MeasureForm({
             </Typography.Text>
           </Flex>
         )}
+        {measure.kind === 'quick' && (
+          <QuickFields
+            measure={measure}
+            columns={columns}
+            references={references}
+            onChange={change}
+          />
+        )}
         <Input
           aria-label={t('Description')}
           placeholder={t('Description (optional)')}
@@ -469,9 +686,7 @@ function MeasureForm({
                 <Typography.Title level={4} style={{ margin: 0 }}>
                   {result.total === null
                     ? t('(empty)')
-                    : Number(result.total).toLocaleString(undefined, {
-                        maximumFractionDigits: 4,
-                      })}
+                    : formatValue(measure.format, result.total)}
                 </Typography.Title>
                 {result.rows.map(row => (
                   <Flex key={String(row.group)} justify="space-between">
@@ -481,9 +696,7 @@ function MeasureForm({
                     <Typography.Text>
                       {row.value === null
                         ? '—'
-                        : Number(row.value).toLocaleString(undefined, {
-                            maximumFractionDigits: 4,
-                          })}
+                        : formatValue(measure.format, row.value)}
                     </Typography.Text>
                   </Flex>
                 ))}

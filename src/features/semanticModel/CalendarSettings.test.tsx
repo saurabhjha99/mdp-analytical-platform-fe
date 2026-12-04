@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { render, screen } from 'spec/helpers/testing-library';
+import { render, screen, userEvent } from 'spec/helpers/testing-library';
 import { CalendarSettings, dateColumns } from './CalendarSettings';
 import { SemanticModel, TableInfo } from './types';
 
@@ -87,4 +87,64 @@ test('a marked date table shows its settings and its check', () => {
   expect(screen.getByLabelText('Fiscal year to date')).toBeChecked();
   expect(screen.getByLabelText('Month to date')).not.toBeChecked();
   expect(screen.getByText('3 dates are missing')).toBeInTheDocument();
+});
+
+const withCalendar: SemanticModel = {
+  ...base,
+  calendar: {
+    dataset_id: 1,
+    column: 'trade_date',
+    fiscal_year_start_month: 2,
+    time_intelligence: [],
+  },
+};
+
+/** The option in the dropdown opened last (earlier ones stay in the page). */
+async function choose(option: string, select: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: select }));
+  const matches = await screen.findAllByTitle(option);
+  await userEvent.click(matches[matches.length - 1]);
+}
+
+test('turns on an NRF-style retail calendar', async () => {
+  const onChange = jest.fn();
+  render(
+    <CalendarSettings model={withCalendar} infos={infos} onChange={onChange} />,
+  );
+  await choose('4-4-5 weeks', 'Retail calendar');
+  expect(onChange).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      retail: {
+        pattern: '445',
+        week_start: 6,
+        rule: 'nearest',
+        named_by: 'start',
+      },
+    }),
+  );
+});
+
+test('describes the retail year in words', () => {
+  render(
+    <CalendarSettings
+      model={{
+        ...withCalendar,
+        calendar: {
+          ...withCalendar.calendar!,
+          retail: {
+            pattern: '13',
+            week_start: 0,
+            rule: 'on_or_after',
+            named_by: 'end',
+          },
+        },
+      }}
+      infos={infos}
+      onChange={jest.fn()}
+    />,
+  );
+  expect(
+    screen.getByText('Year starts on the first Monday from 1 February'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Named by the year it ends in')).toBeInTheDocument();
 });

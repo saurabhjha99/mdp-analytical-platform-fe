@@ -45,12 +45,23 @@ export type TimeVariant =
   | 'fytd_ly'
   | 'fytd_yoy';
 
+/** A retail 4-4-5 calendar (md16). */
+export interface RetailCalendar {
+  pattern: '445' | '454' | '544' | '13';
+  /** 0 = Monday … 6 = Sunday. */
+  week_start: number;
+  rule: 'nearest' | 'on_or_after';
+  named_by: 'start' | 'end';
+}
+
 /** The model's date table and fiscal calendar (md04, md16). */
 export interface Calendar {
   dataset_id: number;
   column: string;
   fiscal_year_start_month: number;
   time_intelligence: TimeVariant[];
+  /** md16: also a retail calendar. */
+  retail?: RetailCalendar | null;
 }
 
 /** A drill path through the model's fields, top level first (md06). */
@@ -155,6 +166,21 @@ export type FilterOperator =
   | 'is_null'
   | 'not_null';
 
+/** A quick measure's calculation (md03). */
+export type QuickKind =
+  | 'pct_of_total'
+  | 'rank'
+  | 'running_total'
+  | 'change_prev_year'
+  | 'pct_change_prev_year'
+  | 'change_prev_month'
+  | 'pct_change_prev_month'
+  | 'mtd'
+  | 'qtd'
+  | 'ytd'
+  | 'fytd'
+  | 'weighted_avg';
+
 export interface MeasureFilter {
   column: string;
   operator: FilterOperator;
@@ -168,13 +194,20 @@ export interface Measure {
   description?: string | null;
   /** A d3 format, e.g. ",.2f" or ".1%". */
   format?: string | null;
-  kind: 'aggregate' | 'ratio' | 'formula';
+  kind: 'aggregate' | 'ratio' | 'formula' | 'quick';
   aggregation: Aggregation;
   column?: string | null;
   filters: MeasureFilter[];
   numerator?: string | null;
   denominator?: string | null;
   formula?: string | null;
+  /** md03: a quick measure built on ``base``. */
+  quick?: QuickKind | null;
+  base?: string | null;
+  /** Running total: the field it runs along. */
+  along?: string | null;
+  /** Weighted average: the weight field (``column`` is the value). */
+  weight?: string | null;
 }
 
 export interface SemanticModel {

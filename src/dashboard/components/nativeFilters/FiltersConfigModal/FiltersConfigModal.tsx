@@ -20,6 +20,7 @@ import { memo, useEffect, useCallback, useMemo, useState, useRef } from 'react';
 import { uniq, debounce } from 'lodash-es';
 import { t } from '@apache-superset/core/translation';
 import { ChartCustomizationType, NativeFilterType } from '@superset-ui/core';
+import type { HierarchySlicer } from './HierarchySlicerModal';
 import { styled, css, useTheme } from '@apache-superset/core/theme';
 import { Constants, Form, Icons, Flex } from '@superset-ui/core/components';
 import { ErrorBoundary } from 'src/components';
@@ -58,6 +59,7 @@ import {
   isChartCustomizationId,
   transformDividerId,
   isDivider,
+  generateFilterId,
 } from './utils';
 import { ConfigModalContent } from './ConfigModalContent';
 import ConfigModalSidebar from './ConfigModalSidebar';
@@ -210,6 +212,57 @@ function FiltersConfigModal({
       }
     },
     [filterState, customizationState],
+  );
+
+  /**
+   * md06: one select filter per hierarchy level, each depending on the level
+   * above, so a level only offers values within the one chosen above it.
+   */
+  const addHierarchySlicer = useCallback(
+    ({ dataset, levels }: HierarchySlicer) => {
+      const current = form.getFieldValue('filters') || {};
+      // Opening the editor on a dashboard without filters starts a blank filter,
+      // which may have filled itself in from the only dataset. Use it as the
+      // first level rather than leave a duplicate.
+      const blank = current[currentItemId]?.dataset?.value;
+      const reuse =
+        filterState.newIds.includes(currentItemId) &&
+        (blank === undefined || blank === dataset.value)
+          ? currentItemId
+          : null;
+      const ids = levels.map((_, index) =>
+        index === 0 && reuse
+          ? reuse
+          : generateFilterId(NativeFilterType.NativeFilter),
+      );
+      const added = Object.fromEntries(
+        levels.map((level, index) => [
+          ids[index],
+          {
+            ...(index === 0 && reuse ? current[reuse] : {}),
+            type: NativeFilterType.NativeFilter,
+            filterType: 'filter_select',
+            // "Clients › City" → "City": the dataset is shown beside it.
+            name: level.label.split(' › ').pop() ?? level.label,
+            dataset,
+            column: level.column,
+            dependencies: index ? [ids[index - 1]] : [],
+          },
+        ]),
+      );
+      form.setFieldsValue({ filters: { ...current, ...added } });
+      const fresh = ids.filter(id => id !== reuse);
+      filterState.setNewIds([...filterState.newIds, ...fresh]);
+      filterState.setOrderedIds([...filterState.orderedIds, ...fresh]);
+      // The editor saves only filters whose form has been shown.
+      ids.forEach(id => {
+        filterState.addToRendered(id);
+        handleModifyItem(id);
+      });
+      setActiveItem(ids[0]);
+      setSaveAlertVisible(false);
+    },
+    [form, filterState, handleModifyItem, setActiveItem, currentItemId],
   );
 
   const resetForm = useCallback(
@@ -588,6 +641,7 @@ function FiltersConfigModal({
                 getItemTitle={modalSaveLogic.getItemTitle}
                 itemTitles={itemTitles}
                 onAddFilter={filterOperations.addFilter}
+                onAddHierarchy={addHierarchySlicer}
                 onAddCustomization={
                   customizationOperations.addChartCustomization
                 }
