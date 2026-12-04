@@ -28,6 +28,7 @@ import { SupersetClient } from '@superset-ui/core';
 import { tn } from '@apache-superset/core/translation';
 import rison from 'rison';
 import type { ColumnObject } from 'src/features/datasets/types';
+import { liftFieldProperties } from 'src/features/fieldProperties';
 
 // Type definitions
 
@@ -310,11 +311,14 @@ export function withCertificationFields(columns: ColumnObject[] = []) {
     const {
       certification: { details = '', certified_by: certifiedBy = '' } = {},
     } = parsedExtra;
-    return {
-      ...column,
-      certification_details: details || '',
-      certified_by: certifiedBy || '',
-      is_certified: details || certifiedBy,
-    };
+    return liftFieldProperties(
+      {
+        ...column,
+        certification_details: details || '',
+        certified_by: certifiedBy || '',
+        is_certified: details || certifiedBy,
+      },
+      parsedExtra,
+    );
   });
 }
