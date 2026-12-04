@@ -16,6 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+import { ReactNode } from 'react';
 import { t } from '@apache-superset/core/translation';
 import { Select } from '@superset-ui/core/components';
 import { suggestCategory } from '.';
@@ -31,6 +32,8 @@ interface Props {
   /** The column being edited (passed by the editor), to suggest a category. */
   item?: { column_name?: string };
   suggest?: boolean;
+  /** The field's label, passed by the editor's Field wrapper. */
+  label?: ReactNode;
 }
 
 /** A dropdown for one field property in the dataset editor. */
@@ -43,25 +46,29 @@ export default function FieldPropertySelect({
   allowNewOptions,
   item,
   suggest,
+  label,
 }: Props) {
   const suggested =
     suggest && item?.column_name ? suggestCategory(item.column_name) : null;
   const hint = options.find(o => o.value === suggested)?.label;
   return (
-    <Select
-      ariaLabel={ariaLabel}
-      placeholder={hint ? t('Suggested: %s', hint) : placeholder}
-      value={value || undefined}
-      options={
-        value && !options.some(o => o.value === value)
-          ? [...options, { value, label: value }]
-          : options
-      }
-      allowClear
-      allowNewOptions={allowNewOptions}
-      showSearch
-      sortComparator={() => 0}
-      onChange={next => onChange?.(next ? String(next) : undefined)}
-    />
+    <div>
+      {label}
+      <Select
+        ariaLabel={ariaLabel}
+        placeholder={hint ? t('Suggested: %s', hint) : placeholder}
+        value={value || undefined}
+        options={
+          value && !options.some(o => o.value === value)
+            ? [...options, { value, label: value }]
+            : options
+        }
+        allowClear
+        allowNewOptions={allowNewOptions}
+        showSearch
+        sortComparator={() => 0}
+        onChange={next => onChange?.(next ? String(next) : undefined)}
+      />
+    </div>
   );
 }
