@@ -130,6 +130,8 @@ export interface CalculationGroup {
 export interface ModelMeasure {
   name: string;
   label: string;
+  /** Written from one of the model's measures (md02). */
+  fromMeasure?: boolean;
 }
 
 export type Aggregation =

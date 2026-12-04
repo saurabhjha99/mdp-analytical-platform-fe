@@ -32,7 +32,12 @@ import {
 } from '@superset-ui/core/components';
 import { TableSize } from '@superset-ui/core/components/Table';
 import { Icons } from '@superset-ui/core/components/Icons';
-import { loadModelMeasures, previewCalculatedTable, TablePreview } from './api';
+import {
+  loadModelMeasures,
+  previewCalculatedTable,
+  TablePreview,
+  withModelMeasures,
+} from './api';
 import { ConditionRows } from './ConditionsEditor';
 import {
   CalculatedTable,
@@ -109,14 +114,17 @@ export function CalculatedTablesEditor({
   const fieldOptions = fields
     .filter(f => !f.name.startsWith('date__is_'))
     .map(f => ({ value: f.name, label: f.label }));
-  const measureOptions = measures.map(m => ({ value: m.name, label: m.label }));
+  const measureOptions = withModelMeasures(measures, model).map(m => ({
+    value: m.name,
+    label: m.label,
+  }));
   const replace = (index: number, next: CalculatedTable) =>
     onChange(tables.map((table, i) => (i === index ? next : table)));
 
   const runPreview = (table: CalculatedTable) => {
     if (!datasetId) return;
     setPreview({ name: table.name });
-    previewCalculatedTable(datasetId, table)
+    previewCalculatedTable(datasetId, table, 100, model)
       .then(result => setPreview({ name: table.name, result }))
       .catch(e =>
         setPreview({ name: table.name, error: (e as Error).message }),
@@ -156,7 +164,7 @@ export function CalculatedTablesEditor({
       </Typography.Text>
       {!datasetId && tables.length > 0 && (
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {t('Save the model to choose its measures and preview tables.')}
+          {t('Save the model to preview tables and use its other measures.')}
         </Typography.Text>
       )}
       {tables.map((table, index) => {
@@ -219,7 +227,7 @@ export function CalculatedTablesEditor({
                   mode="multiple"
                   value={table.measures}
                   options={measureOptions}
-                  disabled={!datasetId}
+                  disabled={!measureOptions.length}
                   placeholder={t('Choose measures')}
                   onChange={value =>
                     replace(index, {

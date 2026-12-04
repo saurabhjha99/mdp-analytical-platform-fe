@@ -28,7 +28,7 @@ import {
   Typography,
 } from '@superset-ui/core/components';
 import { Icons } from '@superset-ui/core/components/Icons';
-import { loadModelMeasures } from './api';
+import { loadModelMeasures, withModelMeasures } from './api';
 import { ConditionRows } from './ConditionsEditor';
 import {
   CalculationGroup,
@@ -139,7 +139,7 @@ export function CalculationGroupsEditor({
     .filter(f => !f.name.startsWith('date__is_'))
     .map(f => ({ value: f.name, label: f.label }));
   // A group applies to measures, not to other groups' variants ("A · B").
-  const measureOptions = measures
+  const measureOptions = withModelMeasures(measures, model)
     .filter(m => !m.label.includes(' · '))
     .map(m => ({ value: m.name, label: m.label }));
   const replace = (index: number, next: CalculationGroup) =>
@@ -205,9 +205,9 @@ export function CalculationGroupsEditor({
               mode="multiple"
               value={group.measures}
               options={measureOptions}
-              disabled={!datasetId}
+              disabled={!measureOptions.length}
               placeholder={
-                datasetId
+                measureOptions.length
                   ? t('All measures of the fact table')
                   : t('All measures (save the model to choose)')
               }
