@@ -248,6 +248,24 @@ const config: ControlPanelConfig = {
         ],
         [
           {
+            name: 'steppedLayout',
+            config: {
+              type: 'CheckboxControl',
+              label: t('Stepped layout'),
+              default: false,
+              renderTrigger: true,
+              description: t(
+                'Show the row dimensions in one indented column, each group ' +
+                  'on its own row with a +/- to expand or collapse it. Group ' +
+                  'rows show values when row subtotals are on.',
+              ),
+              visibility: ({ controls }) =>
+                getDisplayedGroupCounts(controls).rows > 1,
+            },
+          },
+        ],
+        [
+          {
             name: 'collapseRows',
             config: {
               type: 'CheckboxControl',
@@ -255,11 +273,15 @@ const config: ControlPanelConfig = {
               default: false,
               renderTrigger: true,
               description: t(
-                'Start with row groups collapsed when row subtotals are shown. ' +
-                  'Each group can still be expanded with its arrow.',
+                'Start with row groups collapsed when row subtotals are shown ' +
+                  'or the layout is stepped. Each group can still be expanded ' +
+                  'with its arrow.',
               ),
               visibility: ({ controls }) =>
-                Boolean(controls?.rowSubTotals?.value),
+                Boolean(
+                  controls?.rowSubTotals?.value ||
+                  controls?.steppedLayout?.value,
+                ),
             },
           },
         ],
@@ -286,7 +308,10 @@ const config: ControlPanelConfig = {
                 return { choices };
               },
               visibility: ({ controls }) =>
-                !!controls?.rowSubTotals?.value &&
+                !!(
+                  controls?.rowSubTotals?.value ||
+                  controls?.steppedLayout?.value
+                ) &&
                 !controls?.collapseRows?.value &&
                 getDisplayedGroupCounts(controls).rows > 1,
             },

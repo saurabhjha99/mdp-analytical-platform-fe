@@ -105,6 +105,11 @@ interface PivotTableCustomizeProps {
    * Viewers can still expand each group with its arrow.
    */
   collapseRows?: boolean;
+  /**
+   * Show every row dimension in one indented column, each group heading its
+   * own row with a +/- toggle (a Power BI matrix's stepped layout).
+   */
+  steppedLayout?: boolean;
   hideEmptyColumns?: boolean;
   valueFormat: string;
   currencyFormat: Currency;

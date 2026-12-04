@@ -1996,3 +1996,122 @@ test.each([
     expect(rowLabels()).toEqual(['second', 'first']);
   },
 );
+
+const steppedRows = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('tbody tr:not(.pvtRowTotals)')).map(
+    row => ({
+      labels: Array.from(row.querySelectorAll('th')).map(th =>
+        (th.querySelector('.toggle-val') ?? th).textContent?.trim(),
+      ),
+      values: Array.from(row.querySelectorAll('td')).map(td =>
+        td.textContent?.trim(),
+      ),
+      group: row.querySelector('th')?.classList.contains('pvtSteppedGroup'),
+      indent: Number.parseFloat(
+        (row.querySelector('th') as HTMLElement)?.style.paddingLeft ?? '0',
+      ),
+    }),
+  );
+
+test('TableRenderer stepped layout puts every row level in one indented column', () => {
+  const props = buildDefaultProps({
+    data: THREE_LEVEL_ROW_DATA,
+    rows: ['country', 'region', 'city'],
+    cols: [],
+    vals: ['value'],
+    tableOptions: { rowSubTotals: true, steppedLayout: true },
+  });
+  const { container } = renderWithTheme(<TableRenderer {...props} />);
+
+  const header = container.querySelectorAll('thead tr.pvtRowHeaderRow th');
+  expect(header[0]).toHaveTextContent('country › region › city');
+  expect(
+    screen.getByRole('button', { name: 'Expand all' }),
+  ).toBeInTheDocument();
+
+  const rows = steppedRows(container);
+  expect(rows.map(r => r.labels)).toEqual([
+    ['US'],
+    ['East'],
+    ['NYC'],
+    ['West'],
+    ['LA'],
+    ['SF'],
+  ]);
+  expect(rows.map(r => r.group)).toEqual([
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+  ]);
+  // Each level sits further in than its group.
+  expect(rows[1].indent).toBeGreaterThan(rows[0].indent);
+  expect(rows[2].indent).toBeGreaterThan(rows[1].indent);
+  // Group rows carry their subtotals; no separate "Subtotal" label.
+  expect(rows[0].values[0]).toBe('7.00');
+  expect(rows[1].values[0]).toBe('4.00');
+  expect(screen.queryByText('Subtotal')).not.toBeInTheDocument();
+});
+
+test('TableRenderer stepped layout leaves group values blank without subtotals', () => {
+  const props = buildDefaultProps({
+    data: THREE_LEVEL_ROW_DATA,
+    rows: ['country', 'region', 'city'],
+    cols: [],
+    vals: ['value'],
+    tableOptions: { rowSubTotals: false, steppedLayout: true },
+  });
+  const { container } = renderWithTheme(<TableRenderer {...props} />);
+  const rows = steppedRows(container);
+  expect(rows[0].labels).toEqual(['US']);
+  expect(rows[0].values.every(v => v === '')).toBe(true);
+  expect(rows[2].labels).toEqual(['NYC']);
+  expect(rows[2].values[0]).toBe('4.00');
+});
+
+test('TableRenderer stepped layout expands and collapses groups', () => {
+  const props = buildDefaultProps({
+    data: THREE_LEVEL_ROW_DATA,
+    rows: ['country', 'region', 'city'],
+    cols: [],
+    vals: ['value'],
+    tableOptions: {
+      rowSubTotals: true,
+      steppedLayout: true,
+      collapseRows: true,
+    },
+  });
+  const { container } = renderWithTheme(<TableRenderer {...props} />);
+  expect(steppedRows(container).map(r => r.labels[0])).toEqual(['US']);
+
+  clickRowGroupToggle('US');
+  expect(steppedRows(container).map(r => r.labels[0])).toEqual([
+    'US',
+    'East',
+    'West',
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+  expect(steppedRows(container)).toHaveLength(6);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+  expect(steppedRows(container).map(r => r.labels[0])).toEqual(['US']);
+});
+
+test('TableRenderer ignores stepped layout with a single row dimension', () => {
+  const props = buildDefaultProps({
+    data: [
+      { country: 'US', value: 1, __rows: ['country'], __columns: [] },
+      { country: 'UK', value: 2, __rows: ['country'], __columns: [] },
+    ],
+    rows: ['country'],
+    cols: [],
+    vals: ['value'],
+    tableOptions: { steppedLayout: true },
+  });
+  const { container } = renderWithTheme(<TableRenderer {...props} />);
+  expect(container.querySelector('.pvtSteppedLabel')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Expand all' })).toBeNull();
+});
