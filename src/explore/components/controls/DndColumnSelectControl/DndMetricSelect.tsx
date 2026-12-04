@@ -75,6 +75,17 @@ export const isColumnSupportedForMetricAggregation = (
  * explicit supported types (e.g. MultiValue, untyped) are left without a
  * default aggregate.
  */
+/** md09: a field's default summarization → the metric's aggregate. */
+const SUMMARIZE_AGGREGATES: Record<string, string | null> = {
+  sum: AGGREGATES.SUM,
+  avg: AGGREGATES.AVG,
+  min: AGGREGATES.MIN,
+  max: AGGREGATES.MAX,
+  count: AGGREGATES.COUNT,
+  count_distinct: AGGREGATES.COUNT_DISTINCT,
+  none: null,
+};
+
 export const createAdhocMetricFromColumn = (
   column: ColumnMeta,
 ): AdhocMetric => {
@@ -82,6 +93,14 @@ export const createAdhocMetricFromColumn = (
   const config = {
     column,
   } as Partial<AdhocMetric>;
+  // md09: the field's default summarization, set in the dataset.
+  const summarize = (column as { mdp_properties?: { summarize?: string } })
+    .mdp_properties?.summarize;
+  if (summarize && summarize in SUMMARIZE_AGGREGATES) {
+    const aggregate = SUMMARIZE_AGGREGATES[summarize];
+    if (aggregate) config.aggregate = aggregate;
+    return new AdhocMetric(config);
+  }
   if (column.type_generic === GenericDataType.Numeric) {
     config.aggregate = AGGREGATES.SUM;
   } else if (

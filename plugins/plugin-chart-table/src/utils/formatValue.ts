@@ -68,12 +68,50 @@ function formatValue(
   return [false, value.toString()];
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(
+    /[&<>"']/g,
+    char =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        char
+      ] as string,
+  );
+
+const WEB_URL = /^https?:\/\/[^\s<>"']+$/i;
+const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+
+/**
+ * md09: a value of a web URL, image URL or email field as a link, picture or
+ * mail link. Only http(s) addresses and plain email addresses are turned into
+ * HTML; anything else is shown as text.
+ */
+export function categoryHtml(
+  category: string | undefined,
+  value: DataRecordValue,
+): string | null {
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  const safe = escapeHtml(text);
+  if (category === 'web_url' && WEB_URL.test(text)) {
+    return sanitizeHtml(`<a href="${safe}" target="_blank">${safe}</a>`);
+  }
+  if (category === 'image_url' && WEB_URL.test(text)) {
+    return sanitizeHtml(`<img src="${safe}" alt="" height="40" />`);
+  }
+  if (category === 'email' && EMAIL.test(text)) {
+    return sanitizeHtml(`<a href="mailto:${safe}">${safe}</a>`);
+  }
+  return null;
+}
+
 export function formatColumnValue(
   column: DataColumnMeta,
   value: DataRecordValue,
   rowData?: Record<string, DataRecordValue>,
 ) {
   const { dataType, formatter, config = {}, currencyCodeColumn } = column;
+  const html = categoryHtml(column.category, value);
+  if (html !== null) return [true, html] as [boolean, string];
   const isNumber = dataType === GenericDataType.Numeric;
   const smallNumberFormatter = getSmallNumberFormatter(
     formatter,

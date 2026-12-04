@@ -778,6 +778,8 @@ export type TableColumnConfig = {
 };
 
 export interface DataColumnMeta {
+  /** md09: the field's data category, e.g. web_url, image_url or email. */
+  category?: string;
   // `key` is what is called `label` in the input props
   key: string;
   // `label` is verbose column name used for rendering
