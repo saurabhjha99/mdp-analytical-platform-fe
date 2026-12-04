@@ -220,17 +220,30 @@ function FiltersConfigModal({
    */
   const addHierarchySlicer = useCallback(
     ({ dataset, levels }: HierarchySlicer) => {
-      const ids = levels.map(() =>
-        generateFilterId(NativeFilterType.NativeFilter),
-      );
       const current = form.getFieldValue('filters') || {};
+      // Opening the editor on a dashboard without filters starts a blank filter,
+      // which may have filled itself in from the only dataset. Use it as the
+      // first level rather than leave a duplicate.
+      const blank = current[currentItemId]?.dataset?.value;
+      const reuse =
+        filterState.newIds.includes(currentItemId) &&
+        (blank === undefined || blank === dataset.value)
+          ? currentItemId
+          : null;
+      const ids = levels.map((_, index) =>
+        index === 0 && reuse
+          ? reuse
+          : generateFilterId(NativeFilterType.NativeFilter),
+      );
       const added = Object.fromEntries(
         levels.map((level, index) => [
           ids[index],
           {
+            ...(index === 0 && reuse ? current[reuse] : {}),
             type: NativeFilterType.NativeFilter,
             filterType: 'filter_select',
-            name: level.label,
+            // "Clients › City" → "City": the dataset is shown beside it.
+            name: level.label.split(' › ').pop() ?? level.label,
             dataset,
             column: level.column,
             dependencies: index ? [ids[index - 1]] : [],
@@ -238,13 +251,18 @@ function FiltersConfigModal({
         ]),
       );
       form.setFieldsValue({ filters: { ...current, ...added } });
-      filterState.setNewIds([...filterState.newIds, ...ids]);
-      filterState.setOrderedIds([...filterState.orderedIds, ...ids]);
-      ids.forEach(handleModifyItem);
+      const fresh = ids.filter(id => id !== reuse);
+      filterState.setNewIds([...filterState.newIds, ...fresh]);
+      filterState.setOrderedIds([...filterState.orderedIds, ...fresh]);
+      // The editor saves only filters whose form has been shown.
+      ids.forEach(id => {
+        filterState.addToRendered(id);
+        handleModifyItem(id);
+      });
       setActiveItem(ids[0]);
       setSaveAlertVisible(false);
     },
-    [form, filterState, handleModifyItem, setActiveItem],
+    [form, filterState, handleModifyItem, setActiveItem, currentItemId],
   );
 
   const resetForm = useCallback(
