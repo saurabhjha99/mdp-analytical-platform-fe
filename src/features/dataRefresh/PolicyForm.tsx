@@ -40,6 +40,8 @@ import {
 } from './api';
 
 const INHERIT = 'inherit';
+// Date columns are listed first; the Select would sort them alphabetically.
+const keepOrder = () => 0;
 
 // Browsers list some zones under names IANA has since replaced.
 const CURRENT_ZONE_NAMES: Record<string, string> = {
@@ -283,6 +285,7 @@ export default function PolicyForm({
               <Select
                 ariaLabel={t('Date column')}
                 options={columnOptions}
+                sortComparator={keepOrder}
                 value={draft.date_column ?? undefined}
                 onChange={value => set({ date_column: value as string })}
                 disabled={!columns}
@@ -297,6 +300,7 @@ export default function PolicyForm({
               <Select
                 ariaLabel={t('Detect data changes')}
                 options={columnOptions}
+                sortComparator={keepOrder}
                 value={draft.detect_changes_column ?? undefined}
                 onChange={value =>
                   set({ detect_changes_column: (value as string) ?? null })
