@@ -132,6 +132,49 @@ export interface ModelMeasure {
   label: string;
 }
 
+export type Aggregation =
+  | 'sum'
+  | 'avg'
+  | 'min'
+  | 'max'
+  | 'count'
+  | 'count_distinct'
+  | 'rows';
+
+export type FilterOperator =
+  | 'eq'
+  | 'neq'
+  | 'in'
+  | 'not_in'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'is_null'
+  | 'not_null';
+
+export interface MeasureFilter {
+  column: string;
+  operator: FilterOperator;
+  values: (string | number)[];
+}
+
+/** A reusable calculation saved with the model (md02). */
+export interface Measure {
+  name: string;
+  label: string;
+  description?: string | null;
+  /** A d3 format, e.g. ",.2f" or ".1%". */
+  format?: string | null;
+  kind: 'aggregate' | 'ratio' | 'formula';
+  aggregation: Aggregation;
+  column?: string | null;
+  filters: MeasureFilter[];
+  numerator?: string | null;
+  denominator?: string | null;
+  formula?: string | null;
+}
+
 export interface SemanticModel {
   tables: ModelTable[];
   fact_dataset_id: number;
@@ -145,6 +188,8 @@ export interface SemanticModel {
   perspectives?: Perspective[];
   calculated_tables?: CalculatedTable[];
   calculation_groups?: CalculationGroup[];
+  /** md02: reusable measures. */
+  measures?: Measure[];
 }
 
 /** A dataset as the diagram shows it. */
@@ -161,10 +206,25 @@ export interface ModelColumn {
   dataset_id: number;
 }
 
+/** A metric measures can refer to as [Name]. */
+export interface ModelMetric {
+  name: string;
+  label: string;
+}
+
 export interface ModelPreview {
   columns: ModelColumn[];
   data: Record<string, string | number | boolean | null>[];
   sql: string;
+  metrics?: ModelMetric[];
+  /** The first measure that doesn't compile, if any. */
+  measure_error?: string | null;
+}
+
+export interface MeasurePreview {
+  sql: string;
+  total: number | null;
+  rows: { group: string | number | null; value: number | null }[];
 }
 
 export interface RelationshipCheck {

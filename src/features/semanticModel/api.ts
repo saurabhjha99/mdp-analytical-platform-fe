@@ -20,6 +20,8 @@ import { SupersetClient, getClientErrorObject } from '@superset-ui/core';
 import rison from 'rison';
 import {
   CalculatedTable,
+  Measure,
+  MeasurePreview,
   MODEL_EXTRA_KEY,
   ModelMeasure,
   ModelPreview,
@@ -56,6 +58,17 @@ async function post<T>(path: string, payload: object): Promise<T> {
 
 export const previewModel = (model: SemanticModel, rowLimit = 100) =>
   post<ModelPreview>('preview', { model, row_limit: rowLimit });
+
+export const previewMeasure = (
+  model: SemanticModel,
+  measure: Measure,
+  groupBy?: string | null,
+) =>
+  post<MeasurePreview>('measure_preview', {
+    model,
+    measure,
+    group_by: groupBy || null,
+  });
 
 export const checkModel = (model: SemanticModel) =>
   post<RelationshipCheck[]>('check', { model });
