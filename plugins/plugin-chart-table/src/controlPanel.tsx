@@ -47,6 +47,8 @@ import {
   ConditionalFormattingConfig,
   ObjectFormattingEnum,
   ColorSchemeEnum,
+  iconFormattingControl,
+  linkFormattingControl,
 } from '@superset-ui/chart-controls';
 import { t } from '@apache-superset/core/translation';
 import {
@@ -1013,6 +1015,8 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        [iconFormattingControl],
+        [linkFormattingControl],
       ],
     },
     {

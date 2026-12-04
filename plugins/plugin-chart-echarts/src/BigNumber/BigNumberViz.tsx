@@ -18,6 +18,7 @@
  */
 import { useState, useEffect, useRef, MouseEvent } from 'react';
 import { t } from '@apache-superset/core/translation';
+import { decorateCell } from '@superset-ui/chart-controls';
 import {
   getNumberFormatter,
   getTimeFormatter,
@@ -188,7 +189,14 @@ function BigNumberVis({
   };
 
   const renderHeader = (maxHeight: number) => {
-    const { bigNumber, width, colorThresholdFormatters, onContextMenu } = props;
+    const {
+      bigNumber,
+      width,
+      colorThresholdFormatters,
+      onContextMenu,
+      headerIcon,
+      headerLink,
+    } = props;
     // Format bigNumber based on its type: null/undefined -> "No data", number -> format, else -> string
     let text: string;
     if (bigNumber === null || bigNumber === undefined) {
@@ -224,7 +232,8 @@ function BigNumberVis({
     document.body.append(container);
     const fontSize = computeMaxFontSize({
       text,
-      maxWidth: width * 0.9, // reduced it's max width
+      // reduced max width, and room for an icon
+      maxWidth: width * (headerIcon ? 0.8 : 0.9),
       maxHeight,
       className: 'header-line',
       container,
@@ -255,7 +264,7 @@ function BigNumberVis({
         }}
         onContextMenu={handleContextMenu}
       >
-        {text}
+        {decorateCell(text, { icon: headerIcon, link: headerLink })}
       </div>
     );
   };

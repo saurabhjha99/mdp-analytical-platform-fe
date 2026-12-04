@@ -27,6 +27,8 @@ import {
   D3_TIME_FORMAT_OPTIONS,
   getStandardizedControls,
   temporalColumnMixin,
+  iconFormattingControl,
+  linkFormattingControl,
 } from '@superset-ui/chart-controls';
 import {
   headerFontSize,
@@ -237,6 +239,8 @@ const config: ControlPanelConfig = {
           },
         ],
         [headerAlignmentControl],
+        [iconFormattingControl],
+        [linkFormattingControl],
       ],
     },
     {

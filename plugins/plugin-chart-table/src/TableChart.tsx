@@ -26,6 +26,7 @@ import {
   KeyboardEvent as ReactKeyboardEvent,
   useEffect,
   useRef,
+  ReactNode,
 } from 'react';
 
 import {
@@ -81,6 +82,9 @@ import {
   getTextColorForBackground,
   ObjectFormattingEnum,
   ColorSchemeEnum,
+  cellIcon,
+  cellLink,
+  decorateCell,
 } from '@superset-ui/chart-controls';
 import {
   DataColumnMeta,
@@ -429,6 +433,8 @@ export default function TableChart<D extends DataRecord = DataRecord>(
     filters,
     sticky = true, // whether to use sticky header
     columnColorFormatters,
+    iconRules,
+    linkRules,
     allowRearrangeColumns = false,
     allowRenderHtml = true,
     onContextMenu,
@@ -1198,6 +1204,11 @@ export default function TableChart<D extends DataRecord = DataRecord>(
         Cell: ({ value, row }: { value: DataRecordValue; row: Row<D> }) => {
           const [isHtml, text] = formatColumnValue(column, value, row.original);
           const html = isHtml && allowRenderHtml ? { __html: text } : undefined;
+          const decorate = (content: ReactNode) =>
+            decorateCell(content, {
+              icon: cellIcon(iconRules, key, value),
+              link: cellLink(linkRules, key, value, row.original),
+            });
 
           let backgroundColor;
           let color;
@@ -1448,12 +1459,12 @@ export default function TableChart<D extends DataRecord = DataRecord>(
                   style={columnWidth ? { width: columnWidth } : undefined}
                 >
                   {arrow && <span style={arrowStyles}>{arrow}</span>}
-                  {text}
+                  {decorate(text)}
                 </div>
               ) : (
                 <>
                   {arrow && <span style={arrowStyles}>{arrow}</span>}
-                  {text}
+                  {decorate(text)}
                 </>
               )}
             </StyledCell>
@@ -1555,6 +1566,8 @@ export default function TableChart<D extends DataRecord = DataRecord>(
       defaultAlignPN,
       defaultColorPN,
       columnColorFormatters,
+      iconRules,
+      linkRules,
       isUsingTimeComparison,
       basicColorFormatters,
       showCellBars,

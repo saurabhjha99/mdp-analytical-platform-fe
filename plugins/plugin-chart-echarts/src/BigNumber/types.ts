@@ -27,7 +27,11 @@ import {
   TimeFormatter,
   ValueFormatter,
 } from '@superset-ui/core';
-import { ColorFormatters } from '@superset-ui/chart-controls';
+import {
+  CellIconName,
+  CellIconPosition,
+  ColorFormatters,
+} from '@superset-ui/chart-controls';
 import { BaseChartProps, Refs } from '../types';
 
 export interface BigNumberDatum {
@@ -111,4 +115,7 @@ export type BigNumberVizProps = {
   refs: Refs;
   colorThresholdFormatters?: ColorFormatters;
   headerAlignment?: HeaderAlignment;
+  /** va04: the number's icon and link. */
+  headerIcon?: { icon: CellIconName; position: CellIconPosition };
+  headerLink?: { href: string; newTab: boolean };
 };

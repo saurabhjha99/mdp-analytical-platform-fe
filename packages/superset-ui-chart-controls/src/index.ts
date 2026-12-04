@@ -30,6 +30,7 @@ export * from './components/Dropdown';
 export * from './components/Menu';
 export * from './components/MetricOption';
 export * from './components/ControlHeader';
+export * from './components/CellIcon';
 
 export * from './shared-controls';
 export * from './types';

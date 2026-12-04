@@ -226,6 +226,8 @@ export type InternalControlType =
   | 'FixedOrMetricControl'
   | 'ColorBreakpointsControl'
   | 'HeaderGroupsControl'
+  | 'IconFormattingControl'
+  | 'LinkFormattingControl'
   | 'HiddenControl'
   | 'JSEditorControl'
   | 'LevelsControl'

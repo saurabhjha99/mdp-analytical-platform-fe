@@ -26,6 +26,7 @@ import {
 import {
   render,
   fireEvent,
+  screen,
   waitFor,
 } from '../../../../spec/helpers/testing-library';
 import BigNumberVis from './BigNumberViz';
@@ -450,4 +451,25 @@ describe('BigNumberViz alignment', () => {
       }
     }
   });
+});
+
+test('shows the number with its icon and link (va04)', () => {
+  render(
+    <BigNumberVis
+      width={300}
+      height={150}
+      bigNumber={42}
+      headerFormatter={getNumberFormatter()}
+      headerFontSize={0.3}
+      subheaderFontSize={0.125}
+      subtitleFontSize={0.125}
+      subtitle=""
+      refs={{}}
+      headerIcon={{ icon: 'arrow-up', position: 'after' }}
+      headerLink={{ href: 'https://example.com/kpi', newTab: true }}
+    />,
+  );
+  const link = screen.getByRole('link', { name: '42' });
+  expect(link).toHaveAttribute('href', 'https://example.com/kpi');
+  expect(screen.getByRole('img', { name: 'Arrow up' })).toBeInTheDocument();
 });

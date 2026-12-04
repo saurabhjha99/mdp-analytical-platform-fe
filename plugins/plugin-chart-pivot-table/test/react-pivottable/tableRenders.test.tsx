@@ -2115,3 +2115,40 @@ test('TableRenderer ignores stepped layout with a single row dimension', () => {
   expect(container.querySelector('.pvtSteppedLabel')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Expand all' })).toBeNull();
 });
+
+test('TableRenderer shows icons on values and links on labels (va04)', () => {
+  const props = buildDefaultProps({
+    aggregatorName: 'Sum',
+    vals: ['value'],
+    tableOptions: {
+      // In the chart, the metric's name is one of a cell's keys.
+      iconRules: [
+        { column: 'circle', operator: '≥', targetValue: 30, icon: 'check' },
+      ],
+      linkRules: [
+        {
+          column: 'color',
+          mode: 'template',
+          template: 'https://colors.example.com/{value}',
+          newTab: false,
+        },
+        { column: 'shape', mode: 'template', template: 'javascript:{value}' },
+      ],
+    },
+  });
+  const { container } = renderWithTheme(<TableRenderer {...props} />);
+  const circleColumn = Array.from(
+    container.querySelectorAll('thead th'),
+  ).findIndex(th => th.textContent?.includes('circle'));
+  expect(circleColumn).toBeGreaterThan(-1);
+  // Only red's circle (30) meets the rule; blue's (10) and squares don't.
+  expect(screen.getAllByRole('img', { name: 'Check' })).toHaveLength(1);
+  expect(
+    screen.getByRole('img', { name: 'Check' }).closest('td'),
+  ).toHaveTextContent('30');
+  const link = screen.getByRole('link', { name: 'red' });
+  expect(link).toHaveAttribute('href', 'https://colors.example.com/red');
+  expect(link).not.toHaveAttribute('target');
+  // An unsafe template makes no link.
+  expect(screen.queryByRole('link', { name: 'circle' })).toBeNull();
+});

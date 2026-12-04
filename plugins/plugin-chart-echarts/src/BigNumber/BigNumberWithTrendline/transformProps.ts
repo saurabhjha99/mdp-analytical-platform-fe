@@ -30,7 +30,11 @@ import {
 } from '@superset-ui/core';
 import { GenericDataType } from '@apache-superset/core/common';
 import { EChartsCoreOption, graphic } from 'echarts/core';
-import { aggregationChoices } from '@superset-ui/chart-controls';
+import {
+  aggregationChoices,
+  cellIcon,
+  cellLink,
+} from '@superset-ui/chart-controls';
 import { TIMESERIES_CONSTANTS } from '../../constants';
 import { getXAxisFormatter } from '../../utils/formatters';
 import {
@@ -115,6 +119,8 @@ export default function transformProps(
     showYAxis = false,
     showYAxisMinMaxLabels = false,
     headerAlignment,
+    iconFormatting: iconRules = [],
+    linkFormatting: linkRules = [],
   } = formData;
   const granularity = extractTimegrain(rawFormData);
   const {
@@ -422,5 +428,9 @@ export default function transformProps(
     xValueFormatter: formatTime,
     refs,
     headerAlignment,
+    headerIcon: cellIcon(iconRules, metricName, bigNumber),
+    headerLink: cellLink(linkRules, metricName, bigNumber, {
+      [metricName]: bigNumber,
+    }),
   };
 }

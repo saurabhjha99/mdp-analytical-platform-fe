@@ -23,6 +23,8 @@ import {
   Dataset,
   getStandardizedControls,
   sharedControls,
+  iconFormattingControl,
+  linkFormattingControl,
 } from '@superset-ui/chart-controls';
 import { t } from '@apache-superset/core/translation';
 import {
@@ -645,6 +647,8 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        [iconFormattingControl],
+        [linkFormattingControl],
         [
           {
             name: 'allow_render_html',

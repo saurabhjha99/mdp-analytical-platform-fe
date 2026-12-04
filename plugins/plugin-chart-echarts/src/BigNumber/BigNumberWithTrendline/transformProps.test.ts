@@ -22,6 +22,7 @@ import { BigNumberWithTrendlineChartProps, BigNumberDatum } from '../types';
 
 // Mock chart-controls to avoid styled-components issues in Jest
 jest.mock('@superset-ui/chart-controls', () => ({
+  ...jest.requireActual('@superset-ui/chart-controls/utils/cellRules'),
   aggregationChoices: {
     raw: {
       label: 'Force server-side aggregation',
