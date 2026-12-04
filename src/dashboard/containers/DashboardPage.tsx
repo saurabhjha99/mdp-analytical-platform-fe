@@ -43,6 +43,10 @@ import {
 } from 'src/hooks/apiResources';
 import { ResourceStatus } from 'src/hooks/apiResources/apiResources';
 import { hydrateDashboard } from 'src/dashboard/actions/hydrate';
+import { loadSavedFilters } from 'src/features/persistentFilters/api';
+import usePersistentFilters, {
+  setPersistentFilterStatus,
+} from 'src/features/persistentFilters/usePersistentFilters';
 import { clearDashboardHistory } from 'src/dashboard/actions/dashboardLayout';
 import { setDatasources } from 'src/dashboard/actions/datasources';
 import {
@@ -270,6 +274,7 @@ export const DashboardPage: FC<PageProps> = ({ idOrSlug }: PageProps) => {
     state => state.dashboardInfo?.id,
   );
   useDashboardFilterSync(hydratedDashboardId === id ? id : undefined);
+  usePersistentFilters(hydratedDashboardId === id ? id : undefined);
   const pageTitle =
     (hydratedDashboardId === id ? liveDashboardTitle : undefined) ||
     dashboard_title;
@@ -457,6 +462,30 @@ export const DashboardPage: FC<PageProps> = ({ idOrSlug }: PageProps) => {
             prettifyRisonFilterUrl();
           }
         }
+      }
+
+      // Persistent filters (sd08): with no link state, the dashboard opens
+      // with the filter values the reader left on it.
+      setPersistentFilterStatus({
+        dashboardId: id,
+        enabled: false,
+        saved: false,
+      });
+      try {
+        const saved = await loadSavedFilters(id, controller.signal);
+        if (cancelled) return null;
+        const opensClean = !source && !isOldRison && !risonFilterParam;
+        if (opensClean && saved.data_mask) {
+          dataMask = saved.data_mask;
+        }
+        setPersistentFilterStatus({
+          dashboardId: id,
+          enabled: saved.enabled,
+          saved: Boolean(saved.data_mask),
+        });
+      } catch {
+        if (cancelled) return null;
+        // Without the saved values the dashboard opens with its defaults.
       }
 
       if (readyToRender) {

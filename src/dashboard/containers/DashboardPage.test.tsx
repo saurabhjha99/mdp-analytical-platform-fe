@@ -87,6 +87,8 @@ const mockDashboard = {
   theme: mockTheme,
 };
 
+import { loadSavedFilters } from 'src/features/persistentFilters/api';
+
 jest.mock('src/hooks/apiResources', () => ({
   useDashboard: jest.fn(),
   useDashboardCharts: jest.fn(),
@@ -163,6 +165,16 @@ const mockGetUrlParam = getUrlParam as jest.Mock;
 jest.mock('src/dashboard/components/nativeFilters/FilterBar/keyValue', () => ({
   fetchFilterValue: jest.fn(),
   fetchPermalinkValue: jest.fn(),
+}));
+
+jest.mock('src/features/persistentFilters/api', () => ({
+  loadSavedFilters: jest.fn(async () => ({
+    enabled: true,
+    data_mask: null,
+    saved_on: null,
+  })),
+  saveFilters: jest.fn(async () => ({})),
+  forgetFilters: jest.fn(async () => ({})),
 }));
 
 jest.mock('src/dashboard/contexts/AutoRefreshContext', () => ({
@@ -1236,3 +1248,56 @@ test.each(['filter key', 'permalink'])(
     expect(screen.queryByText(FAILED_BANNER)).not.toBeInTheDocument();
   },
 );
+
+const SAVED_MASK = {
+  'NATIVE_FILTER-1': { id: 'NATIVE_FILTER-1', filterState: { value: ['FX'] } },
+};
+
+test('opens with the filters the reader left when there is no shared state', async () => {
+  (loadSavedFilters as jest.Mock).mockResolvedValueOnce({
+    enabled: true,
+    data_mask: SAVED_MASK,
+    saved_on: '2026-12-04T00:00:00Z',
+  });
+  render(
+    <Suspense fallback="loading">
+      <DashboardPage idOrSlug="1" />
+    </Suspense>,
+    {
+      useRedux: true,
+      useRouter: true,
+      initialState: {
+        dashboardInfo: { id: 1, metadata: {} },
+        dashboardState: { sliceIds: [] },
+        nativeFilters: { filters: {} },
+        dataMask: {},
+      },
+    },
+  );
+
+  await waitFor(() => {
+    expect(hydrateDashboard).toHaveBeenCalledWith(
+      expect.objectContaining({ dataMask: SAVED_MASK }),
+    );
+  });
+});
+
+test('a shared link wins over the reader’s saved filters', async () => {
+  (loadSavedFilters as jest.Mock).mockResolvedValueOnce({
+    enabled: true,
+    data_mask: SAVED_MASK,
+    saved_on: '2026-12-04T00:00:00Z',
+  });
+  mockFetchPermalinkValue.mockResolvedValue({
+    state: { dataMask: { 'NATIVE_FILTER-1': { id: 'NATIVE_FILTER-1' } } },
+  });
+  renderWithPermalink();
+
+  await waitFor(() => {
+    expect(hydrateDashboard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dataMask: { 'NATIVE_FILTER-1': { id: 'NATIVE_FILTER-1' } },
+      }),
+    );
+  });
+});
