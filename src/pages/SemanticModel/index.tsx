@@ -43,6 +43,7 @@ import {
   CalculationGroupsEditor,
   groupProblem,
   tableProblem,
+  MeasureEditor,
   ObjectSecurityEditor,
   PerspectivesEditor,
   SortByEditor,
@@ -604,6 +605,13 @@ export default function SemanticModelPage() {
                     update({ calendar });
                     setChecks({});
                   }}
+                />
+                <MeasureEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  metrics={preview?.metrics ?? []}
+                  error={preview?.measure_error}
+                  onChange={measures => update({ measures })}
                 />
                 <HierarchyEditor
                   model={model}

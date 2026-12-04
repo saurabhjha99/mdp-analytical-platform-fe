@@ -35,3 +35,4 @@ export {
   CalculationGroupsEditor,
   groupProblem,
 } from './CalculationGroupsEditor';
+export { MeasureEditor, newMeasure, slug } from './MeasureEditor';

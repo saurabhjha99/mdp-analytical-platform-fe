@@ -177,6 +177,8 @@ export interface CommonBootstrapData {
   pdf_compression_level: 'NONE' | 'FAST' | 'MEDIUM' | 'SLOW';
   user_subject_id?: number;
   user_subjects?: number[];
+  /** Set while an administrator views the platform as someone else. */
+  view_as?: { kind: 'user' | 'role'; id: number; name: string };
 }
 
 export interface BootstrapData {
