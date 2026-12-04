@@ -88,7 +88,7 @@ const DynamicComponent: FC<DynamicComponentProps> = ({
     opt => opt.value === (component.meta.background || BACKGROUND_TRANSPARENT),
   );
 
-  const updateMeta = (metaKey: string, nextValue: string | number) => {
+  const updateMeta = (metaKey: string, nextValue: unknown) => {
     updateComponents({
       [component.id]: {
         ...component,
@@ -168,7 +168,12 @@ const DynamicComponent: FC<DynamicComponentProps> = ({
                   </HoverMenu>
                 )}
                 <Suspense fallback={<div>{t('Loading...')}</div>}>
-                  <Component dashboardData={dashboardData} />
+                  <Component
+                    dashboardData={dashboardData}
+                    meta={component.meta}
+                    editMode={editMode}
+                    updateMeta={updateMeta}
+                  />
                 </Suspense>
               </div>
             </ResizableContainer>
