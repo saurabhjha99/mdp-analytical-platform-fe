@@ -39,6 +39,7 @@ import { loadDatasetOptions } from 'src/features/prepareData';
 import {
   CalendarSettings,
   HierarchyEditor,
+  MeasureEditor,
   ObjectSecurityEditor,
   SortByEditor,
   checkModel,
@@ -540,6 +541,13 @@ export default function SemanticModelPage() {
                     update({ calendar });
                     setChecks({});
                   }}
+                />
+                <MeasureEditor
+                  model={model}
+                  fields={preview?.columns ?? []}
+                  metrics={preview?.metrics ?? []}
+                  error={preview?.measure_error}
+                  onChange={measures => update({ measures })}
                 />
                 <HierarchyEditor
                   model={model}

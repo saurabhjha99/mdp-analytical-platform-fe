@@ -29,3 +29,4 @@ export { CalendarSettings, dateColumns, VARIANTS } from './CalendarSettings';
 export { DATE_HIERARCHIES, HierarchyEditor } from './HierarchyEditor';
 export { CALENDAR_SORT_BY, SortByEditor } from './SortByEditor';
 export { ObjectSecurityEditor } from './ObjectSecurityEditor';
+export { MeasureEditor, newMeasure, slug } from './MeasureEditor';
