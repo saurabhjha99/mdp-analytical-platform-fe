@@ -135,6 +135,7 @@ fetchMock.get(getRelatedSubjectsEndpoint, mockGetSubjectsResult);
 fetchMock.get(getRelatedTablesEndpoint, mockGetTablesResult);
 fetchMock.post(postRuleEndpoint, {}, { name: postRuleEndpoint });
 fetchMock.put(putRuleEndpoint, {});
+fetchMock.post('glob:*/api/v1/rls_rule/recall', { result: null });
 
 global.URL.createObjectURL = jest.fn();
 
@@ -251,6 +252,8 @@ describe('Rule modal', () => {
     await selectOption('birth_names', 'Tables');
     expect(addButton).toBeDisabled();
 
+    await userEvent.click(screen.getByText('Write SQL'));
+
     const clause = await screen.findByTestId('clause-test');
     await userEvent.type(clause, 'gender="girl"');
 
@@ -266,6 +269,7 @@ describe('Rule modal', () => {
     await userEvent.type(nameTextBox, 'name');
 
     await selectOption('birth_names', 'Tables');
+    await userEvent.click(screen.getByText('Write SQL'));
 
     const clause = await screen.findByTestId('clause-test');
     await userEvent.type(clause, 'gender="girl"');
