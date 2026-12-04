@@ -90,6 +90,8 @@ export interface ChartProps {
   datasetsStatus?: 'loading' | 'error' | 'complete';
   isInView?: boolean;
   emitCrossFilters?: boolean;
+  /** va11 drill mode: a click on a value drills into it instead of cross-filtering. */
+  onDrillPoint?: (filters: { col: unknown; val: unknown }[]) => boolean;
   /** False when the chart's cross-filter scope reaches no other chart */
   hasCrossFilterTargets?: boolean;
   onChartStateChange?: (chartState: AgGridChartState) => void;
@@ -180,6 +182,7 @@ const MessageSpan = styled.span`
 `;
 
 function Chart({
+  onDrillPoint,
   addFilter = () => BLANK,
   onFilterMenuOpen = () => BLANK,
   onFilterMenuClose = () => BLANK,
@@ -427,6 +430,7 @@ function Chart({
             ownState={ownState}
             postTransformProps={postTransformProps}
             emitCrossFilters={emitCrossFilters}
+            onDrillPoint={onDrillPoint}
             hasCrossFilterTargets={hasCrossFilterTargets}
             onChartStateChange={onChartStateChange}
             latestQueryFormData={latestQueryFormData}
@@ -452,6 +456,7 @@ function Chart({
       dashboardId,
       datasource,
       emitCrossFilters,
+      onDrillPoint,
       filterState,
       formData,
       hasCrossFilterTargets,

@@ -29,7 +29,11 @@ import {
   memo,
   RefObject,
 } from 'react';
-import type { ChartCustomization, JsonObject } from '@superset-ui/core';
+import type {
+  ChartCustomization,
+  JsonObject,
+  QueryFormData,
+} from '@superset-ui/core';
 import { DatasourceType, VizType } from '@superset-ui/core';
 import { styled } from '@apache-superset/core/theme';
 import { t } from '@apache-superset/core/translation';
@@ -89,6 +93,32 @@ import getFormDataWithExtraFilters from '../../../util/charts/getFormDataWithExt
 import { useChartCustomizationFromRedux } from '../../nativeFilters/state';
 import { PLACEHOLDER_DATASOURCE } from '../../../constants';
 import { DashboardDatasetsContext } from '../../../contexts/DashboardDatasetsContext';
+import {
+  applyDrill,
+  breadcrumb,
+  currentLevel,
+  DrillStep,
+  nextLevel,
+  pointStep,
+} from 'src/features/drill/drill';
+import DrillControls from 'src/features/drill/DrillControls';
+import {
+  DatasetHierarchy,
+  loadDatasetHierarchies,
+} from 'src/features/semanticModel/hierarchyApi';
+import { triggerQuery } from 'src/components/Chart/chartAction';
+
+// One request per dataset, however many of its charts a dashboard shows.
+const hierarchyRequests = new Map<number, Promise<DatasetHierarchy[]>>();
+const cachedHierarchies = (datasetId: number) => {
+  if (!hierarchyRequests.has(datasetId)) {
+    hierarchyRequests.set(
+      datasetId,
+      loadDatasetHierarchies(datasetId).catch(() => []),
+    );
+  }
+  return hierarchyRequests.get(datasetId)!;
+};
 
 interface ChartProps {
   id: number;
@@ -487,7 +517,7 @@ const Chart = (props: ChartProps) => {
     ),
   );
 
-  const formData = useMemo(() => {
+  const baseFormData = useMemo(() => {
     const filteredFormData = getFormDataWithExtraFilters({
       sourceDatasources,
       chart: { id: chart?.id ?? props.id, form_data: chart?.form_data }, // avoid passing the whole chart object
@@ -558,6 +588,95 @@ const Chart = (props: ChartProps) => {
     currentDashboardDatasets,
     props.dashboardId,
   ]);
+
+  // va11: drill down and up in place through the dataset's hierarchies.
+  const [drillSteps, setDrillSteps] = useState<DrillStep[]>([]);
+  const [drillMode, setDrillMode] = useState(false);
+  const [hierarchies, setHierarchies] = useState<DatasetHierarchy[]>([]);
+  const drillDatasetId =
+    typeof chart?.form_data?.datasource === 'string' &&
+    chart.form_data.datasource.endsWith('__table')
+      ? Number(chart.form_data.datasource.split('__')[0])
+      : null;
+  useEffect(() => {
+    if (!drillDatasetId) return undefined;
+    let current = true;
+    cachedHierarchies(drillDatasetId)
+      .then(found => current && setHierarchies(found))
+      .catch(() => current && setHierarchies([]));
+    return () => {
+      current = false;
+    };
+  }, [drillDatasetId]);
+  const formData = useMemo(
+    () =>
+      drillSteps.length
+        ? applyDrill(
+            baseFormData as unknown as QueryFormData,
+            hierarchies,
+            drillSteps,
+          )
+        : baseFormData,
+    [baseFormData, hierarchies, drillSteps],
+  ) as typeof baseFormData;
+  const drillLevel = useMemo(
+    () =>
+      hierarchies.length
+        ? currentLevel(formData as unknown as QueryFormData, hierarchies)
+        : null,
+    [formData, hierarchies],
+  );
+  const changeDrill = useCallback(
+    (steps: DrillStep[]) => {
+      setDrillSteps(steps);
+      if (!steps.length) setDrillMode(false);
+      dispatch(triggerQuery(true, props.id));
+    },
+    [dispatch, props.id],
+  );
+  const onDrillPoint = useCallback(
+    (filters: { col: unknown; val: unknown }[]) => {
+      if (!drillMode || !drillLevel) return false;
+      const clicked = filters.find(f => f.col === drillLevel.column);
+      if (!clicked) return false;
+      const value = Array.isArray(clicked.val) ? clicked.val[0] : clicked.val;
+      const step = pointStep(drillLevel, value as DrillStep['value']);
+      if (!step) return false;
+      changeDrill([...drillSteps, step]);
+      return true;
+    },
+    [drillMode, drillLevel, drillSteps, changeDrill],
+  );
+  // Dashboards load only the labels of fields their charts use; drilling can
+  // show other levels, so add the hierarchy's labels.
+  const drillDatasource = useMemo(() => {
+    if (!drillSteps.length || !hierarchies.length) return chartDatasource;
+    const labels = Object.fromEntries(
+      hierarchies.flatMap(h => h.levels.map(l => [l.column, l.label])),
+    );
+    const current = chartDatasource as typeof chartDatasource & {
+      verbose_map?: Record<string, string>;
+    };
+    return {
+      ...current,
+      verbose_map: { ...labels, ...(current.verbose_map ?? {}) },
+    } as typeof chartDatasource;
+  }, [chartDatasource, drillSteps.length, hierarchies]);
+  const drillControls =
+    drillLevel &&
+    !editMode &&
+    (drillSteps.length > 0 || nextLevel(drillLevel)) ? (
+      <DrillControls
+        level={drillLevel}
+        steps={drillSteps}
+        crumbs={breadcrumb(drillSteps, hierarchies)}
+        drillMode={drillMode}
+        onDrillMode={setDrillMode}
+        onStep={step => changeDrill([...drillSteps, step])}
+        onUp={() => changeDrill(drillSteps.slice(0, -1))}
+        onReset={() => changeDrill([])}
+      />
+    ) : null;
 
   // The first query must use the metadata snapshot, not consume its trigger
   // while the lookup needed to classify a saved duration is still loading.
@@ -873,6 +992,7 @@ const Chart = (props: ChartProps) => {
         }
         chartHolderRef={props.chartHolderRef}
         ownState={ownState}
+        drillControls={drillControls}
       />
 
       {/*
@@ -917,7 +1037,7 @@ const Chart = (props: ChartProps) => {
           chartId={props.id}
           chartStatus={chartStatus ?? undefined}
           chartStackTrace={chart.chartStackTrace ?? undefined}
-          datasource={chartDatasource}
+          datasource={drillDatasource}
           dashboardId={props.dashboardId}
           initialValues={EMPTY_OBJECT}
           formData={
@@ -934,8 +1054,9 @@ const Chart = (props: ChartProps) => {
             datasetsStatus as 'loading' | 'error' | 'complete' | undefined
           }
           isInView={props.isInView}
-          emitCrossFilters={emitCrossFilters}
-          hasCrossFilterTargets={hasCrossFilterTargets}
+          emitCrossFilters={emitCrossFilters || drillMode}
+          onDrillPoint={drillMode ? onDrillPoint : undefined}
+          hasCrossFilterTargets={hasCrossFilterTargets || drillMode}
           onChartStateChange={handleChartStateChange}
           suppressLoadingSpinner={suppressLoadingSpinner}
           filterState={dataMask[props.id]?.filterState}
