@@ -155,6 +155,21 @@ export type FilterOperator =
   | 'is_null'
   | 'not_null';
 
+/** A quick measure's calculation (md03). */
+export type QuickKind =
+  | 'pct_of_total'
+  | 'rank'
+  | 'running_total'
+  | 'change_prev_year'
+  | 'pct_change_prev_year'
+  | 'change_prev_month'
+  | 'pct_change_prev_month'
+  | 'mtd'
+  | 'qtd'
+  | 'ytd'
+  | 'fytd'
+  | 'weighted_avg';
+
 export interface MeasureFilter {
   column: string;
   operator: FilterOperator;
@@ -168,13 +183,20 @@ export interface Measure {
   description?: string | null;
   /** A d3 format, e.g. ",.2f" or ".1%". */
   format?: string | null;
-  kind: 'aggregate' | 'ratio' | 'formula';
+  kind: 'aggregate' | 'ratio' | 'formula' | 'quick';
   aggregation: Aggregation;
   column?: string | null;
   filters: MeasureFilter[];
   numerator?: string | null;
   denominator?: string | null;
   formula?: string | null;
+  /** md03: a quick measure built on ``base``. */
+  quick?: QuickKind | null;
+  base?: string | null;
+  /** Running total: the field it runs along. */
+  along?: string | null;
+  /** Weighted average: the weight field (``column`` is the value). */
+  weight?: string | null;
 }
 
 export interface SemanticModel {

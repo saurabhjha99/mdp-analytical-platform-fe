@@ -139,3 +139,36 @@ test('refuses a name already in use and deletes measures', async () => {
   );
   await waitFor(() => expect(latest).toEqual([]));
 });
+
+test('adds a quick measure named after its base', async () => {
+  render(<Harness />);
+  await userEvent.click(screen.getByRole('button', { name: /New measure/ }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Quick measure' }));
+  await choose('% change from previous year', 'Calculation');
+  await choose('Turnover', 'Base measure');
+  expect(screen.getByLabelText('Measure name')).toHaveValue('Turnover YoY %');
+  expect(screen.getByText(/Use in charts by Date › Year/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
+  expect(latest).toEqual([
+    expect.objectContaining({
+      name: 'turnover_yoy',
+      label: 'Turnover YoY %',
+      kind: 'quick',
+      quick: 'pct_change_prev_year',
+      base: 'turnover',
+      format: '.1%',
+    }),
+  ]);
+});
+
+test('a running total needs the field it runs along', async () => {
+  render(<Harness />);
+  await userEvent.click(screen.getByRole('button', { name: /New measure/ }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Quick measure' }));
+  await choose('Running total', 'Calculation');
+  await choose('Turnover', 'Base measure');
+  const apply = screen.getByRole('button', { name: 'Apply' });
+  expect(apply).toBeDisabled();
+  await choose('Side', 'Runs along');
+  expect(apply).toBeEnabled();
+});
