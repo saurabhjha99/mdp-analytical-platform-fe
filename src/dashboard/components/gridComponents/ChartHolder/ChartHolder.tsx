@@ -42,6 +42,7 @@ import {
   GRID_MIN_ROW_UNITS,
 } from 'src/dashboard/util/constants';
 import { useIsMobile } from 'src/hooks/useIsMobile';
+import { useHiddenCharts } from 'src/features/bookmarks/useHiddenCharts';
 
 export const CHART_MARGIN = 32;
 
@@ -103,6 +104,7 @@ const ChartHolder = ({
 }: ChartHolderProps) => {
   const theme = useTheme();
   const isMobile = useIsMobile();
+  const { hidden: hiddenCharts } = useHiddenCharts();
   const fullSizeStyle = css`
     && {
       position: fixed !important;
@@ -363,28 +365,36 @@ const ChartHolder = ({
                     }`}
               </style>
             )}
-            <Chart
-              componentId={component.id}
-              id={component.meta.chartId ?? 0}
-              dashboardId={dashboardId}
-              width={chartWidth}
-              height={chartHeight}
-              sliceName={
-                component.meta.sliceNameOverride ||
-                component.meta.sliceName ||
-                ''
-              }
-              updateSliceName={(_sliceId: number, name: string) =>
-                handleUpdateSliceName(name)
-              }
-              isComponentVisible={isComponentVisible}
-              handleToggleFullSize={handleToggleFullSize}
-              isFullSize={isFullSize}
-              setControlValue={handleExtraControl}
-              extraControls={extraControls}
-              isInView={isInView}
-              chartHolderRef={chartHolderRef}
-            />
+            {hiddenCharts.has(Number(component.meta.chartId)) && !editMode ? (
+              // va14 selection pane: a hidden chart leaves its space empty.
+              <div
+                data-test="hidden-chart"
+                style={{ width: chartWidth, height: chartHeight }}
+              />
+            ) : (
+              <Chart
+                componentId={component.id}
+                id={component.meta.chartId ?? 0}
+                dashboardId={dashboardId}
+                width={chartWidth}
+                height={chartHeight}
+                sliceName={
+                  component.meta.sliceNameOverride ||
+                  component.meta.sliceName ||
+                  ''
+                }
+                updateSliceName={(_sliceId: number, name: string) =>
+                  handleUpdateSliceName(name)
+                }
+                isComponentVisible={isComponentVisible}
+                handleToggleFullSize={handleToggleFullSize}
+                isFullSize={isFullSize}
+                setControlValue={handleExtraControl}
+                extraControls={extraControls}
+                isInView={isInView}
+                chartHolderRef={chartHolderRef}
+              />
+            )}
             {editMode && (
               <HoverMenu position="top">
                 <div data-test="dashboard-delete-component-button">

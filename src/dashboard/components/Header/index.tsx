@@ -105,6 +105,7 @@ import { useHeaderActionsMenu } from './useHeaderActionsDropdownMenu';
 import { useHeaderAutoRefresh } from './useHeaderAutoRefresh';
 import { AutoRefreshIndicator } from '../AutoRefreshIndicator';
 import { RefreshButton } from '../RefreshButton';
+import DashboardBookmarks from 'src/features/bookmarks/DashboardBookmarks';
 
 type DashboardPropertiesUpdate = {
   slug?: string;
@@ -798,6 +799,9 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
         ) : (
           <div css={actionButtonsStyle}>
             {NavExtension && <NavExtension />}
+            {!isEmbedded && !isMobile && dashboardInfo.id && (
+              <DashboardBookmarks dashboardId={dashboardInfo.id} />
+            )}
             {userCanEdit && !isEmbedded && !isMobile && (
               <Button
                 buttonStyle="secondary"
@@ -816,6 +820,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
     ),
     [
       NavExtension,
+      dashboardInfo.id,
       boundActionCreators.onRedo,
       boundActionCreators.onUndo,
       editMode,
