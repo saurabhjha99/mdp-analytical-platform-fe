@@ -136,6 +136,12 @@ import {
   getDatasetCertification,
   isDatasetExtraValid,
 } from './datasetCertification';
+import FieldPropertySelect from 'src/features/fieldProperties/FieldPropertySelect';
+import {
+  CATEGORY_OPTIONS,
+  FORMAT_OPTIONS,
+  SUMMARIZE_OPTIONS,
+} from 'src/features/fieldProperties';
 
 const extensionsRegistry = getExtensionsRegistry();
 
@@ -846,6 +852,51 @@ function ColumnCollectionTable({
                   <TextControl
                     controlId="python_date_format"
                     placeholder="%Y-%m-%d"
+                  />
+                }
+              />
+              <Field
+                fieldKey="mdp_category"
+                passItemToControl
+                label={t('Data category')}
+                description={t(
+                  'What the values are: a place, a coordinate, a web or image address or an email. Charts use it to show links and pictures.',
+                )}
+                control={
+                  <FieldPropertySelect
+                    ariaLabel={t('Data category')}
+                    placeholder={t('Uncategorized')}
+                    options={CATEGORY_OPTIONS}
+                    suggest
+                  />
+                }
+              />
+              <Field
+                fieldKey="mdp_summarize"
+                label={t('Default summarization')}
+                description={t(
+                  'How the field is aggregated when dropped on a metric.',
+                )}
+                control={
+                  <FieldPropertySelect
+                    ariaLabel={t('Default summarization')}
+                    placeholder={t('By data type')}
+                    options={SUMMARIZE_OPTIONS}
+                  />
+                }
+              />
+              <Field
+                fieldKey="mdp_format"
+                label={t('Default number format')}
+                description={t(
+                  'A D3 format used wherever a chart doesn’t set one, e.g. ,.2f.',
+                )}
+                control={
+                  <FieldPropertySelect
+                    ariaLabel={t('Default number format')}
+                    placeholder={t('Automatic')}
+                    options={FORMAT_OPTIONS}
+                    allowNewOptions
                   />
                 }
               />

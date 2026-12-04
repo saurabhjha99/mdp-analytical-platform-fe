@@ -44,6 +44,7 @@ import { withCertificationFields } from '../utils';
 import { mapSubjectValuesToIds } from 'src/features/subjects/SubjectPicker';
 import type { DatasourceModalProps } from '../types';
 import { setDatasetCertification } from '../components/DatasourceEditor/datasetCertification';
+import { foldFieldProperties } from 'src/features/fieldProperties';
 
 const DatasourceEditor = AsyncEsmComponent(
   () => import('../components/DatasourceEditor'),
@@ -115,7 +116,8 @@ export function buildExtraJsonObject(
         }
       : undefined;
   return JSON.stringify({
-    ...preserved,
+    // md09: field properties edited on a column.
+    ...foldFieldProperties(item, preserved),
     certification,
     warning_markdown: item?.warning_markdown || undefined,
   });

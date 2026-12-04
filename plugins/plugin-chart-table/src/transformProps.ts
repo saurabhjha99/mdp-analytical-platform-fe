@@ -258,6 +258,10 @@ const processColumns = memoizeOne(function processColumns(
       // for the purpose of presentation, only numeric values are treated as metrics
       // because users can also add things like `MAX(str_col)` as a metric.
       const isFilterable = columnsByName.get(key)?.filterable;
+      // md09: how the field's values are shown (link, picture, email).
+      const category = (
+        columnsByName.get(key) as { mdp_properties?: { category?: string } }
+      )?.mdp_properties?.category;
       const isMetric = metricsSet.has(key) && isNumeric(key, records);
       const isPercentMetric = percentMetricsSet.has(key);
       const label =
@@ -334,6 +338,7 @@ const processColumns = memoizeOne(function processColumns(
         isFilterable,
         description,
         currencyCodeColumn,
+        category,
       };
     });
   return [metrics, percentMetrics, columns] as [
