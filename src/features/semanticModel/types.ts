@@ -45,12 +45,23 @@ export type TimeVariant =
   | 'fytd_ly'
   | 'fytd_yoy';
 
+/** A retail 4-4-5 calendar (md16). */
+export interface RetailCalendar {
+  pattern: '445' | '454' | '544' | '13';
+  /** 0 = Monday … 6 = Sunday. */
+  week_start: number;
+  rule: 'nearest' | 'on_or_after';
+  named_by: 'start' | 'end';
+}
+
 /** The model's date table and fiscal calendar (md04, md16). */
 export interface Calendar {
   dataset_id: number;
   column: string;
   fiscal_year_start_month: number;
   time_intelligence: TimeVariant[];
+  /** md16: also a retail calendar. */
+  retail?: RetailCalendar | null;
 }
 
 /** A drill path through the model's fields, top level first (md06). */

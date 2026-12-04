@@ -28,6 +28,7 @@ import { checkProblem } from './ModelDiagram';
 import {
   Calendar,
   RelationshipCheck,
+  RetailCalendar,
   SemanticModel,
   TableInfo,
   TimeVariant,
@@ -57,6 +58,35 @@ export const VARIANTS: { value: TimeVariant; label: string }[] = [
   { value: 'fytd_yoy', label: t('Fiscal YTD vs last year %') },
 ];
 
+const WEEKDAYS = [
+  t('Monday'),
+  t('Tuesday'),
+  t('Wednesday'),
+  t('Thursday'),
+  t('Friday'),
+  t('Saturday'),
+  t('Sunday'),
+];
+
+export const PATTERNS: {
+  value: RetailCalendar['pattern'] | '';
+  label: string;
+}[] = [
+  { value: '', label: t('None') },
+  { value: '445', label: t('4-4-5 weeks') },
+  { value: '454', label: t('4-5-4 weeks') },
+  { value: '544', label: t('5-4-4 weeks') },
+  { value: '13', label: t('13 periods of 4 weeks') },
+];
+
+/** The NRF retail calendar: Sunday nearest 1 February, 4-4-5. */
+const DEFAULT_RETAIL: RetailCalendar = {
+  pattern: '445',
+  week_start: 6,
+  rule: 'nearest',
+  named_by: 'start',
+};
+
 const DATE_TYPE = /date|time/i;
 
 /** Date columns first: the likely choices for a calendar. */
@@ -66,6 +96,101 @@ export function dateColumns(info?: TableInfo) {
     ...columns.filter(c => DATE_TYPE.test(c.type ?? '')),
     ...columns.filter(c => !DATE_TYPE.test(c.type ?? '')),
   ];
+}
+
+function RetailSettings({
+  retail,
+  month,
+  onChange,
+}: {
+  retail: RetailCalendar | null;
+  month: string;
+  onChange: (retail: RetailCalendar | null) => void;
+}) {
+  return (
+    <Flex vertical gap={4} data-test="retail-calendar">
+      <Typography.Text>{t('Retail calendar')}</Typography.Text>
+      <Select
+        ariaLabel={t('Retail calendar')}
+        value={retail?.pattern ?? ''}
+        options={PATTERNS}
+        sortComparator={() => 0}
+        onChange={value =>
+          onChange(
+            value
+              ? {
+                  ...(retail ?? DEFAULT_RETAIL),
+                  pattern: value as RetailCalendar['pattern'],
+                }
+              : null,
+          )
+        }
+      />
+      {retail && (
+        <>
+          <Flex gap="small">
+            <Select
+              ariaLabel={t('Weeks start on')}
+              value={retail.week_start}
+              options={WEEKDAYS.map((label, index) => ({
+                value: index,
+                label: t('Weeks start on %s', label),
+              }))}
+              sortComparator={() => 0}
+              onChange={value =>
+                onChange({ ...retail, week_start: Number(value) })
+              }
+            />
+          </Flex>
+          <Select
+            ariaLabel={t('Year starts')}
+            value={retail.rule}
+            options={[
+              {
+                value: 'nearest',
+                label: t(
+                  'Year starts on the %s nearest 1 %s',
+                  WEEKDAYS[retail.week_start],
+                  month,
+                ),
+              },
+              {
+                value: 'on_or_after',
+                label: t(
+                  'Year starts on the first %s from 1 %s',
+                  WEEKDAYS[retail.week_start],
+                  month,
+                ),
+              },
+            ]}
+            sortComparator={() => 0}
+            onChange={value =>
+              onChange({ ...retail, rule: value as RetailCalendar['rule'] })
+            }
+          />
+          <Select
+            ariaLabel={t('Year named by')}
+            value={retail.named_by}
+            options={[
+              { value: 'start', label: t('Named by the year it starts in') },
+              { value: 'end', label: t('Named by the year it ends in') },
+            ]}
+            onChange={value =>
+              onChange({
+                ...retail,
+                named_by: value as RetailCalendar['named_by'],
+              })
+            }
+          />
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {t(
+              'Adds Retail year, quarter, period and week. Years have 52 weeks, or 53 when needed; the extra week joins the last period. Uses the fiscal start month above.',
+            )}
+          </Typography.Text>
+        </>
+      )}
+    </Flex>
+  );
 }
 
 interface CalendarSettingsProps {
@@ -166,6 +291,11 @@ export function CalendarSettings({
               )}
             </Typography.Text>
           </Flex>
+          <RetailSettings
+            retail={calendar.retail ?? null}
+            month={MONTHS[calendar.fiscal_year_start_month - 1]}
+            onChange={retail => set({ retail })}
+          />
           <Flex vertical gap={4}>
             <Typography.Text>
               {t('Time intelligence for every measure (as of today)')}

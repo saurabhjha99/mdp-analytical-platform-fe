@@ -43,6 +43,18 @@ export const DATE_HIERARCHIES: Hierarchy[] = [
   },
 ];
 
+/** Shown when the model has a retail calendar (added by the server on save). */
+export const retailHierarchy = (retail: { pattern: string }): Hierarchy => ({
+  id: 'retail_date',
+  name: t('Retail date'),
+  levels: [
+    'date__retail_year',
+    ...(retail.pattern === '13' ? [] : ['date__retail_quarter']),
+    'date__retail_period',
+    'date__retail_week',
+  ],
+});
+
 const Box = styled.div`
   ${({ theme }) => css`
     border: 1px solid ${theme.colorBorderSecondary};
@@ -126,7 +138,12 @@ export function HierarchyEditor({
         )}
       </Typography.Text>
       {model.calendar &&
-        DATE_HIERARCHIES.map(hierarchy => (
+        [
+          ...DATE_HIERARCHIES,
+          ...(model.calendar.retail
+            ? [retailHierarchy(model.calendar.retail)]
+            : []),
+        ].map(hierarchy => (
           <Box key={hierarchy.id}>
             <Flex gap="small" align="center">
               <Typography.Text strong>{hierarchy.name}</Typography.Text>
