@@ -132,7 +132,7 @@ function Details({
       show
       onHide={onClose}
       title={message.question}
-      footer={null}
+      hideFooter
       width={820}
       name={t('Agent question')}
     >
@@ -159,44 +159,33 @@ function Details({
         <Typography.Text strong>{t('Steps')}</Typography.Text>
         {error && <Alert type="error" message={error} />}
         {!steps && !error && <Loading position="inline-centered" />}
-        {steps && (
-          <Table<LogStep>
-            size={TableSize.Small}
-            rowKey={(_, i) => String(i)}
-            data={steps}
-            usePagination={false}
-            locale={{ emptyText: t('No tools were called.') }}
-            columns={[
-              { title: t('Tool'), key: 'tool', dataIndex: 'tool', width: 160 },
-              {
-                title: t('Arguments'),
-                key: 'arguments',
-                render: (_, s) => (
-                  <Typography.Text code>
-                    {JSON.stringify(s.arguments.request ?? s.arguments)}
-                  </Typography.Text>
-                ),
-              },
-              {
-                title: t('Outcome'),
-                key: 'ok',
-                width: 220,
-                render: (_, s) =>
-                  s.ok ? (
-                    t('%s rows', s.rows)
-                  ) : (
-                    <Typography.Text type="danger">{s.error}</Typography.Text>
-                  ),
-              },
-              {
-                title: t('Time'),
-                key: 'ms',
-                width: 70,
-                render: (_, s) => seconds(s.milliseconds),
-              },
-            ]}
-          />
+        {steps?.length === 0 && (
+          <Typography.Text type="secondary">
+            {t('No tools were called.')}
+          </Typography.Text>
         )}
+        {steps?.map((step, i) => (
+          <Flex key={i} vertical gap={4} data-test="agent-log-step">
+            <Flex justify="space-between" gap="small">
+              <Typography.Text strong>
+                {i + 1}. {step.tool}
+              </Typography.Text>
+              <Typography.Text type="secondary">
+                {seconds(step.milliseconds)}
+              </Typography.Text>
+            </Flex>
+            <Typography.Text code style={{ wordBreak: 'break-word' }}>
+              {JSON.stringify(step.arguments.request ?? step.arguments)}
+            </Typography.Text>
+            {step.ok ? (
+              <Typography.Text type="secondary">
+                {t('%s rows', step.rows)}
+              </Typography.Text>
+            ) : (
+              <Typography.Text type="danger">{step.error}</Typography.Text>
+            )}
+          </Flex>
+        ))}
       </Flex>
     </Modal>
   );
@@ -293,13 +282,9 @@ export default function AgentLog() {
                 key: 'question',
                 render: (_, m) => (
                   <Flex vertical>
-                    <Button
-                      buttonStyle="link"
-                      onClick={() => setOpen(m)}
-                      style={{ padding: 0, height: 'auto', textAlign: 'left' }}
-                    >
+                    <Typography.Link onClick={() => setOpen(m)}>
                       {m.question}
-                    </Button>
+                    </Typography.Link>
                     <Typography.Text type="secondary">
                       {m.dashboard ?? m.dashboard_id}
                     </Typography.Text>

@@ -109,9 +109,7 @@ test('shows totals and the questions', async () => {
 test('opens a question with each step', async () => {
   render(<AgentLog />, { useRedux: true, useRouter: true });
   await userEvent.click(
-    await screen.findByRole('button', {
-      name: 'Which segment had the most orders?',
-    }),
+    await screen.findByText('Which segment had the most orders?'),
   );
   expect(await screen.findByText('2 rows')).toBeInTheDocument();
   expect(
