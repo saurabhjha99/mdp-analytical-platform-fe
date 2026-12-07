@@ -368,9 +368,17 @@ const FilterBar: FC<FiltersBarProps> = ({
             Object.keys(dataMask.extraFormData).length > 0);
 
         // Force instant updating for requiredFirst filters or auto-apply when needed
+        // A Top N filter's first ranking is the editors' setting, applied on
+        // load like a required first value (va07); later changes wait for
+        // Apply like any other.
+        const isTopNFirstRanking =
+          isFirstTimeInitialization &&
+          filter.filterType === 'filter_topn' &&
+          Array.isArray(dataMask.filterState?.value);
         const shouldDispatch =
           dataMask.filterState?.value !== undefined &&
           ((isFirstTimeInitialization && filter.requiredFirst) ||
+            isTopNFirstRanking ||
             needsAutoApply);
 
         if (shouldDispatch) {
