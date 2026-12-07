@@ -54,6 +54,7 @@ export const RoutePaths = {
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
   WRITEBACK: '/writeback/list/',
   AGENT_LOG: '/agentlog/',
+  AGENT_ASK: '/agentlog/ask/',
   TASKS: '/tasks/list/',
   SQLLAB: '/sqllab/',
   USER_INFO: '/user_info/',
