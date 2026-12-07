@@ -104,8 +104,8 @@ const KIND_COLORS: Record<FailureKind, string> = {
   refresh: 'purple',
 };
 
-export const seconds = (ms: number | null) => {
-  if (ms === null) return '—';
+export const seconds = (ms: number | null | undefined) => {
+  if (ms === null || ms === undefined || Number.isNaN(ms)) return '—';
   return ms < 10000
     ? `${(Math.round(ms / 100) / 10).toFixed(1)} s`
     : `${Math.round(ms / 1000)} s`;

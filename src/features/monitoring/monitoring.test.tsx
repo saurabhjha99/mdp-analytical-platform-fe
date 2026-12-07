@@ -116,6 +116,7 @@ test('formats load times in seconds', () => {
   expect(seconds(850)).toBe('0.9 s');
   expect(seconds(42000)).toBe('42 s');
   expect(seconds(null)).toBe('—');
+  expect(seconds(undefined)).toBe('—');
 });
 
 test('shows failures, slowness and caching', async () => {
