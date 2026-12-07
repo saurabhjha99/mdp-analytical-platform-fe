@@ -373,7 +373,9 @@ const FilterBar: FC<FiltersBarProps> = ({
         // Apply like any other.
         const isTopNFirstRanking =
           isFirstTimeInitialization &&
-          filter.filterType === 'filter_topn' &&
+          (filter.filterType === 'filter_topn' ||
+            // md11: a what-if parameter starts at its default.
+            filter.filterType === 'filter_whatif') &&
           Array.isArray(dataMask.filterState?.value);
         const shouldDispatch =
           dataMask.filterState?.value !== undefined &&

@@ -75,10 +75,12 @@ import {
   TimeColumnFilterPlugin,
   TimeGrainFilterPlugin,
   TopNFilterPlugin,
+  WhatIfFilterPlugin,
 } from 'src/filters/components';
 import {
   ChartCustomizationTimeGrainPlugin,
   ChartCustomizationDynamicGroupBy,
+  ChartCustomizationDynamicMetric,
   ChartCustomizationTimeColumnPlugin,
   DeckglLayerVisibilityCustomizationPlugin,
 } from 'src/chartCustomizations/components';
@@ -198,6 +200,9 @@ export default class MainPreset extends Preset {
         new TopNFilterPlugin().configure({
           key: FilterPlugins.TopN,
         }),
+        new WhatIfFilterPlugin().configure({
+          key: FilterPlugins.WhatIf,
+        }),
         new ChartCustomizationTimeGrainPlugin().configure({
           key: ChartCustomizationPlugins.TimeGrain,
         }),
@@ -206,6 +211,9 @@ export default class MainPreset extends Preset {
         }),
         new ChartCustomizationDynamicGroupBy().configure({
           key: ChartCustomizationPlugins.DynamicGroupBy,
+        }),
+        new ChartCustomizationDynamicMetric().configure({
+          key: ChartCustomizationPlugins.DynamicMetric,
         }),
         new DeckglLayerVisibilityCustomizationPlugin().configure({
           key: ChartCustomizationPlugins.DeckglLayerVisibility,
