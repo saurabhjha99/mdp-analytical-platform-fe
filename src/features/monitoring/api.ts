@@ -32,10 +32,12 @@ export interface Failure {
 export interface SlowItem {
   id: number;
   name: string;
-  url: string;
+  /** None for something deleted since it was loaded. */
+  url: string | null;
   loads: number;
   failures: number;
-  avg_ms: number | null;
+  /** The median load time. */
+  typical_ms: number | null;
   p90_ms: number | null;
 }
 
@@ -48,7 +50,7 @@ export interface MonitoringSummary {
     failed_queries: number;
     failed_reports: number;
     failed_refreshes: number;
-    avg_chart_ms: number | null;
+    typical_chart_ms: number | null;
     p90_chart_ms: number | null;
   };
   cache: {

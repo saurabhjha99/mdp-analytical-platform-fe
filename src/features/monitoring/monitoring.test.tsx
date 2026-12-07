@@ -38,7 +38,7 @@ const summary: MonitoringSummary = {
     failed_queries: 1,
     failed_reports: 0,
     failed_refreshes: 1,
-    avg_chart_ms: 850,
+    typical_chart_ms: 850,
     p90_chart_ms: 4200,
   },
   cache: {
@@ -56,11 +56,21 @@ const summary: MonitoringSummary = {
       url: '/superset/dashboard/11/',
       loads: 60,
       failures: 2,
-      avg_ms: 1200,
+      typical_ms: 1200,
       p90_ms: 6000,
     },
   ],
-  slow_charts: [],
+  slow_charts: [
+    {
+      id: 163,
+      name: 'Deleted chart 163',
+      url: null,
+      loads: 1,
+      failures: 0,
+      typical_ms: 3500,
+      p90_ms: 3500,
+    },
+  ],
   failures: [
     {
       kind: 'chart',
@@ -120,6 +130,11 @@ test('shows failures, slowness and caching', async () => {
     '/explore/?slice_id=7',
   );
   expect(screen.getByText('disk full')).toBeInTheDocument();
+  // Something deleted since is named, without a broken link.
+  expect(screen.getByText('Deleted chart 163')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Deleted chart 163' }),
+  ).not.toBeInTheDocument();
 });
 
 test('filters failures by kind', async () => {
