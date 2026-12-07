@@ -40,6 +40,7 @@ import {
   getExtraFormData,
   isHiddenSemanticCustomization,
 } from 'src/dashboard/components/nativeFilters/utils';
+import { applyDynamicMetrics } from './dynamicMetric';
 import { ChartCustomizationPlugins } from 'src/constants';
 import { isChartCustomization } from 'src/dashboard/components/nativeFilters/FiltersConfigModal/utils';
 import { isEqual } from 'lodash-es';
@@ -733,6 +734,11 @@ export default function getFormDataWithExtraFilters({
     ...extraData,
     ...extraControls,
     ...groupByFormData,
+    ...applyDynamicMetrics(
+      chartCustomizationItems as Parameters<typeof applyDynamicMetrics>[0],
+      chart,
+      dataMask,
+    ),
     ...customizationExtraFormData,
     ...(chartCustomization && { chart_customization: chartCustomization }),
     // Customizations can rewrite member fields outside extra_form_data.
