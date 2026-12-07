@@ -61,3 +61,19 @@ test('leaves plain values alone', () => {
   render(<div data-test="cell">{decorateCell('7', {})}</div>);
   expect(screen.getByTestId('cell').innerHTML).toBe('7');
 });
+
+test('announces each icon once, and can size it to the text', () => {
+  render(
+    <div style={{ fontSize: 80 }}>
+      {decorateCell(
+        '4.0%',
+        { icon: { icon: 'arrow-up', position: 'before' } },
+        { fit: true },
+      )}
+    </div>,
+  );
+  expect(screen.getAllByRole('img')).toHaveLength(1);
+  expect(screen.getByRole('img', { name: 'Arrow up' })).toHaveStyle({
+    fontSize: '0.6em',
+  });
+});
