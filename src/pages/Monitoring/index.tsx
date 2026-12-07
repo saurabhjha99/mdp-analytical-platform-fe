@@ -149,16 +149,19 @@ function SlowTable({ title, items }: { title: string; items: SlowItem[] }) {
           {
             title: t('Name'),
             key: 'name',
-            render: (_, item) => (
-              <Typography.Link href={item.url}>{item.name}</Typography.Link>
-            ),
+            render: (_, item) =>
+              item.url ? (
+                <Typography.Link href={item.url}>{item.name}</Typography.Link>
+              ) : (
+                <Typography.Text type="secondary">{item.name}</Typography.Text>
+              ),
           },
           { title: t('Loads'), key: 'loads', dataIndex: 'loads', width: 80 },
           {
             title: t('Typical'),
             key: 'avg',
             width: 90,
-            render: (_, item) => seconds(item.avg_ms),
+            render: (_, item) => seconds(item.typical_ms),
           },
           {
             title: t('Slowest 10%'),
@@ -359,7 +362,7 @@ export default function Monitoring() {
           />
           <Kpi
             label={t('Chart load time')}
-            value={seconds(kpis.avg_chart_ms)}
+            value={seconds(kpis.typical_chart_ms)}
             note={t('Slowest 10%%: %s', seconds(kpis.p90_chart_ms))}
           />
           <Kpi
