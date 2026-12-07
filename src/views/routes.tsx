@@ -88,6 +88,10 @@ const DatasetList = lazyWithRetry(
   () => import(/* webpackChunkName: "DatasetList" */ 'src/pages/DatasetList'),
 );
 
+const Monitoring = lazyWithRetry(
+  () => import(/* webpackChunkName: "Monitoring" */ 'src/pages/Monitoring'),
+);
+
 const ScorecardList = lazyWithRetry(
   () =>
     import(/* webpackChunkName: "ScorecardList" */ 'src/pages/ScorecardList'),
@@ -313,6 +317,7 @@ export const routes: Routes = [
   { path: RoutePaths.EXPLORE_PERMALINK, Component: Chart },
   { path: RoutePaths.DATASET_ADD, Component: DatasetCreation },
   { path: RoutePaths.SCORECARD_LIST, Component: ScorecardList },
+  { path: RoutePaths.MONITORING, Component: Monitoring },
   { path: RoutePaths.SCORECARD, Component: Scorecard },
   { path: RoutePaths.WORKSPACE_LIST, Component: WorkspaceList },
   { path: RoutePaths.WORKSPACE, Component: WorkspacePage },
