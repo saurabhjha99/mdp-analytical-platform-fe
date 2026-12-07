@@ -53,6 +53,7 @@ export const RoutePaths = {
   DATASET: '/dataset/:datasetId',
   ROW_LEVEL_SECURITY: '/rowlevelsecurity/list',
   WRITEBACK: '/writeback/list/',
+  AGENT_LOG: '/agentlog/',
   TASKS: '/tasks/list/',
   SQLLAB: '/sqllab/',
   USER_INFO: '/user_info/',
