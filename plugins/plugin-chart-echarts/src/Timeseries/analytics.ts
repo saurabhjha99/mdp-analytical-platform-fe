@@ -309,7 +309,9 @@ export function applyAnalytics(
         if (value === null) return null;
         return {
           name: lineName(line),
-          [isHorizontal ? 'xAxis' : 'yAxis']: value,
+          // As text: ECharts 6.1 can misplace a numeric line value (a 4.5%
+          // limit was drawn at 4.1%, the data's average); text is exact.
+          [isHorizontal ? 'xAxis' : 'yAxis']: String(value),
           label: {
             show: true,
             position: LABEL_POSITIONS[line.kind],
