@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import type { SeriesOption } from 'echarts';
+import { init, type SeriesOption } from 'echarts';
 import { ChartDataResponseResult, DataRecord } from '@superset-ui/core';
 import {
   applyAnalytics,
@@ -103,21 +103,21 @@ test('reference lines go on the series they describe', () => {
   );
   expect(markData(revenue)).toEqual([
     expect.objectContaining({
-      yAxis: 3,
+      yAxis: '3',
       label: expect.objectContaining({
         formatter: 'Average: 3',
         position: 'insideStartTop',
       }),
     }),
     expect.objectContaining({
-      yAxis: 6,
+      yAxis: '6',
       label: expect.objectContaining({
         formatter: 'Peak: 6',
         position: 'insideEndTop',
       }),
     }),
   ]);
-  expect(markData(cost)).toEqual([expect.objectContaining({ yAxis: 5 })]);
+  expect(markData(cost)).toEqual([expect.objectContaining({ yAxis: '5' })]);
   // Forecast bands aren't observations.
   expect(markData(forecast)).toEqual([]);
 });
@@ -137,7 +137,7 @@ test('turned charts put reference lines on the x-axis', () => {
     { lines: [{ kind: 'median' }] },
     { isHorizontal: true, formatValue: v => `${v}`, errorBarsAllowed: true },
   );
-  expect(markData(bars)).toEqual([expect.objectContaining({ xAxis: 15 })]);
+  expect(markData(bars)).toEqual([expect.objectContaining({ xAxis: '15' })]);
 });
 
 test('trend lines and error bars are series of their own', () => {
@@ -209,7 +209,7 @@ test('the chart draws the analytics, and leaves them off stacked charts', () => 
   const series = transformProps(chartProps(settings)).echartOptions
     .series as SeriesOption[];
   const sf = series.find(s => s.name === 'San Francisco')!;
-  expect(markData(sf)).toEqual([expect.objectContaining({ yAxis: 2 })]);
+  expect(markData(sf)).toEqual([expect.objectContaining({ yAxis: '2' })]);
   expect(series.map(s => s.id)).toEqual(
     expect.arrayContaining(['San Francisco__trend', 'New York__trend']),
   );
@@ -223,4 +223,45 @@ test('the chart draws the analytics, and leaves them off stacked charts', () => 
   ).echartOptions.series as SeriesOption[];
   expect(stacked.some(s => String(s.id).endsWith('__trend'))).toBe(false);
   expect(markData(stacked.find(s => s.name === 'San Francisco')!)).toEqual([]);
+});
+
+test('a line is drawn exactly at its value, however small', () => {
+  // ECharts 6.1 drew a numeric 4.5% limit at 4.1% (the data's average).
+  const [bars] = applyAnalytics(
+    [
+      {
+        type: 'bar',
+        name: 'Rejection rate',
+        data: [
+          ['a', 0.04],
+          ['b', 0.042],
+        ],
+      },
+    ],
+    { lines: [{ kind: 'constant', value: 0.045 }] },
+    { isHorizontal: false, formatValue: v => `${v}`, errorBarsAllowed: true },
+  );
+  const chart = init(null, null, {
+    renderer: 'svg',
+    ssr: true,
+    width: 400,
+    height: 300,
+  });
+  chart.setOption({
+    animation: false,
+    xAxis: { type: 'category' },
+    yAxis: { type: 'value', min: 0, max: 0.06 },
+    series: [bars],
+  });
+  const drawn = [
+    ...chart
+      .renderToSVGString()
+      .matchAll(
+        /<path d="M[\d.]+ ([\d.]+)L[\d.]+ [\d.]+"[^>]*stroke-dasharray/g,
+      ),
+  ].map(match => Number(match[1]));
+  const expected = chart.convertToPixel({ yAxisIndex: 0 }, 0.045) as number;
+  chart.dispose();
+  expect(drawn).toHaveLength(1);
+  expect(Math.abs(drawn[0] - expected)).toBeLessThan(1.5);
 });
