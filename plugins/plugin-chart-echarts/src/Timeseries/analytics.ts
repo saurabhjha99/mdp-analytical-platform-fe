@@ -70,6 +70,20 @@ export const REFERENCE_KINDS: { value: ReferenceKind; label: string }[] = [
 
 type Point = [number | string, number];
 
+// Statistics label on the left, bounds and constants on the right, so lines
+// close to each other (a median near a target) don't print over each other.
+const LABEL_POSITIONS: Record<
+  ReferenceKind,
+  'insideStartTop' | 'insideEndTop' | 'insideEndBottom'
+> = {
+  average: 'insideStartTop',
+  median: 'insideStartTop',
+  percentile: 'insideStartTop',
+  max: 'insideEndTop',
+  constant: 'insideEndTop',
+  min: 'insideEndBottom',
+};
+
 const FORECAST_SUFFIXES = ['__yhat', '__yhat_lower', '__yhat_upper'];
 
 /** A series point as [x, y], whichever way the chart stores and turns it. */
@@ -104,7 +118,10 @@ export function percentile(values: number[], share: number): number | null {
   return sorted[low] + (sorted[high] - sorted[low]) * (rank - low);
 }
 
-export function statistic(values: number[], line: ReferenceLine): number | null {
+export function statistic(
+  values: number[],
+  line: ReferenceLine,
+): number | null {
   if (line.kind === 'constant')
     return typeof line.value === 'number' && Number.isFinite(line.value)
       ? line.value
@@ -168,7 +185,10 @@ export function errorRange(
 ): [number, number] | null {
   switch (kind) {
     case 'percent':
-      return [y - Math.abs(y) * (amount / 100), y + Math.abs(y) * (amount / 100)];
+      return [
+        y - Math.abs(y) * (amount / 100),
+        y + Math.abs(y) * (amount / 100),
+      ];
     case 'fixed':
       return [y - amount, y + amount];
     case 'stddev':
@@ -242,7 +262,7 @@ export function applyAnalytics(
           [isHorizontal ? 'xAxis' : 'yAxis']: value,
           label: {
             show: true,
-            position: 'insideEndTop' as const,
+            position: LABEL_POSITIONS[line.kind],
             formatter: `${lineName(line)}: ${formatValue(value)}`,
           },
         };
@@ -266,7 +286,11 @@ export function applyAnalytics(
           symbol: 'none',
           silent: true,
           z: 3,
-          lineStyle: { type: 'dashed', width: 1.5, ...(color ? { color } : {}) },
+          lineStyle: {
+            type: 'dashed',
+            width: 1.5,
+            ...(color ? { color } : {}),
+          },
           itemStyle: color ? { color } : undefined,
           tooltip: { show: false },
           ...((entry as LineSeriesOption).yAxisIndex !== undefined
