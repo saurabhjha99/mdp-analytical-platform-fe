@@ -35,6 +35,13 @@ export const FILTER_SUPPORTED_TYPES = {
     GenericDataType.Temporal,
   ],
   filter_range: [GenericDataType.Numeric],
+  // va07: rank any column's values by a metric.
+  filter_topn: [
+    GenericDataType.String,
+    GenericDataType.Numeric,
+    GenericDataType.Boolean,
+    GenericDataType.Temporal,
+  ],
 };
 
 export const CHART_CUSTOMIZATION_SUPPORTED_TYPES = {
