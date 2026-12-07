@@ -42,8 +42,18 @@ const GLYPHS: Record<CellIconName, keyof typeof Icons | 'dot'> = {
   star: 'StarFilled',
 };
 
-/** A conditional-formatting icon (va04), coloured by what it means. */
-export function CellIcon({ name }: { name: CellIconName }) {
+/**
+ * A conditional-formatting icon (va04), coloured by what it means. ``fit``
+ * sizes it to the surrounding text (for large numbers) instead of the
+ * small fixed size used in table cells.
+ */
+export function CellIcon({
+  name,
+  fit = false,
+}: {
+  name: CellIconName;
+  fit?: boolean;
+}) {
   const theme = useTheme();
   const meta = CELL_ICONS[name];
   if (!meta) return null;
@@ -54,27 +64,39 @@ export function CellIcon({ name }: { name: CellIconName }) {
     neutral: theme.colorTextTertiary,
   }[meta.tone];
   const glyph = GLYPHS[name];
-  if (glyph === 'dot') {
-    return (
-      <span
-        role="img"
-        aria-label={meta.label}
-        className="cell-icon"
-        style={{
-          display: 'inline-block',
-          width: '0.7em',
-          height: '0.7em',
-          borderRadius: '50%',
-          background: color,
-          verticalAlign: 'baseline',
-        }}
-      />
-    );
-  }
-  const Glyph = Icons[glyph];
+  const Glyph = glyph === 'dot' ? null : Icons[glyph];
   return (
-    <span role="img" aria-label={meta.label} className="cell-icon">
-      <Glyph iconColor={color} iconSize="s" aria-hidden />
+    <span
+      role="img"
+      aria-label={meta.label}
+      className="cell-icon"
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        ...(fit ? { fontSize: '0.6em' } : {}),
+      }}
+    >
+      {/* The label above names the icon; the glyph itself isn't announced. */}
+      <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+        {Glyph ? (
+          <Glyph
+            iconColor={color}
+            {...(fit
+              ? { style: { color, fontSize: '1em' } }
+              : { iconSize: 's' as const })}
+          />
+        ) : (
+          <span
+            style={{
+              display: 'inline-block',
+              width: '0.7em',
+              height: '0.7em',
+              borderRadius: '50%',
+              background: color,
+            }}
+          />
+        )}
+      </span>
     </span>
   );
 }
@@ -94,9 +116,10 @@ export function decorateCell(
     icon?: { icon: CellIconName; position: CellIconPosition };
     link?: { href: string; newTab: boolean };
   },
+  { fit = false }: { fit?: boolean } = {},
 ): ReactNode {
   if (!icon && !link) return content;
-  const glyph = icon ? <CellIcon name={icon.icon} /> : null;
+  const glyph = icon ? <CellIcon name={icon.icon} fit={fit} /> : null;
   const body = icon?.position === 'only' ? glyph : content;
   const linked = link ? (
     <a
