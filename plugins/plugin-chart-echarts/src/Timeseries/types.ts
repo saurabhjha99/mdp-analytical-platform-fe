@@ -38,6 +38,7 @@ import {
   StackType,
   TitleFormData,
 } from '../types';
+import type { ErrorBarKind, ReferenceLine } from './analytics';
 
 export enum OrientationType {
   Vertical = 'vertical',
@@ -64,6 +65,11 @@ export enum BarValueLabelPosition {
 
 export type EchartsTimeseriesFormData = QueryFormData & {
   annotationLayers: AnnotationLayer[];
+  /** va06: the analytics pane. */
+  analyticsLines?: ReferenceLine[];
+  analyticsTrendLine?: boolean;
+  analyticsErrorBars?: ErrorBarKind;
+  analyticsErrorValue?: number;
   area: boolean;
   colorScheme?: string;
   timeShiftColor?: boolean;

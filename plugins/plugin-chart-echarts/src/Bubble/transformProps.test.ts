@@ -19,6 +19,7 @@
 import { SqlaFormData } from '@superset-ui/core';
 import transformProps from './transformProps';
 import { EchartsBubbleChartProps } from './types';
+import { symmetryRange } from './symmetry';
 
 const baseFormData: SqlaFormData = {
   datasource: '1__table',
@@ -67,4 +68,56 @@ test('honors an explicit xAxisLabelInterval override', () => {
   } as unknown as EchartsBubbleChartProps);
 
   expect((echartOptions.xAxis as any).axisLabel.interval).toBe('0');
+});
+
+test('shades above and below y = x when asked (va06)', () => {
+  const series = (formData: SqlaFormData) =>
+    transformProps({
+      ...baseChartProps,
+      theme: {
+        colorText: '#000',
+        colorSuccessBg: '#efe',
+        colorErrorBg: '#fee',
+        colorTextTertiary: '#999',
+      },
+      formData,
+    } as unknown as EchartsBubbleChartProps).echartOptions.series as {
+      id?: string;
+      type?: string;
+      data?: unknown[];
+    }[];
+  expect(series(baseFormData).some(s => s.id === 'symmetry_shading')).toBe(
+    false,
+  );
+  const shading = series({ ...baseFormData, symmetryShading: true }).find(
+    s => s.id === 'symmetry_shading',
+  );
+  expect(shading?.type).toBe('custom');
+  // From the smallest to the largest value of either measure.
+  expect(shading?.data).toEqual([
+    [10, 10],
+    [200, 200],
+  ]);
+});
+
+test('symmetry needs positive values on a logarithmic axis', () => {
+  expect(
+    symmetryRange(
+      [
+        [0, 5],
+        [3, 9],
+      ],
+      true,
+    ),
+  ).toBeNull();
+  expect(
+    symmetryRange(
+      [
+        [1, 5],
+        [3, 9],
+      ],
+      true,
+    ),
+  ).toEqual([1, 9]);
+  expect(symmetryRange([[2, 2]], false)).toBeNull();
 });

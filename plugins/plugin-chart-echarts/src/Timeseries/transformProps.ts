@@ -78,6 +78,7 @@ import {
   TimeseriesLegendLineType,
 } from './types';
 import { DEFAULT_FORM_DATA } from './constants';
+import { applyAnalytics } from './analytics';
 import {
   ForecastSeriesEnum,
   ForecastValue,
@@ -409,6 +410,10 @@ export default function transformProps(
   const {
     area,
     annotationLayers,
+    analyticsLines,
+    analyticsTrendLine,
+    analyticsErrorBars,
+    analyticsErrorValue,
     colorScheme,
     contributionMode,
     forecastEnabled,
@@ -1411,6 +1416,32 @@ export default function transformProps(
     },
     {},
   );
+
+  // va06: the analytics pane, on the chart's own series. Stacked series are
+  // drawn above the ones below them, so lines at their values would mislead.
+  if (!stack) {
+    const observed = series.slice(0, observationSeriesCount);
+    const analysed = applyAnalytics(
+      observed,
+      {
+        lines: analyticsLines,
+        trendLine: analyticsTrendLine,
+        errorBars: analyticsErrorBars,
+        errorValue: analyticsErrorValue,
+      },
+      {
+        isHorizontal,
+        formatValue: value =>
+          (forcePercentFormatter ? percentFormatter : defaultFormatter)(value),
+        // Side-by-side bars sit off the category's centre.
+        errorBarsAllowed: !(
+          seriesType === EchartsTimeseriesSeriesType.Bar &&
+          observed.length > 1
+        ),
+      },
+    );
+    series.splice(0, observationSeriesCount, ...analysed);
+  }
 
   annotationLayers
     .filter((layer: AnnotationLayer) => layer.show)
