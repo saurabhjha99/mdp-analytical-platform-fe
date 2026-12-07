@@ -38,9 +38,11 @@ export default function DynamicMetricPlugin(props: DynamicMetricProps) {
   const labels = formData.metricLabels ?? {};
   const value = chosenMetric(filterState);
 
+  // The choice also goes in extraFormData: a change there is what makes the
+  // dashboard re-run the charts in scope (as Dynamic group by does).
   const choose = (metric?: string) =>
     setDataMask({
-      extraFormData: {},
+      extraFormData: metric ? { custom_form_data: { mdp_metric: metric } } : {},
       filterState: metric
         ? { value: [metric], label: labels[metric] ?? metric }
         : { value: null },
