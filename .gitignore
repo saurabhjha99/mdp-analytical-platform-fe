@@ -14,3 +14,7 @@ migration-storybook.log
 # Standalone build output
 dist/
 node_modules/
+
+# Build and test output: generated locally, never committed.
+*.tsbuildinfo
+test-report.html
