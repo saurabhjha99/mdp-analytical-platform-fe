@@ -45,6 +45,7 @@ import {
   IconFormattingControl,
   LinkFormattingControl,
 } from './CellRulesControl';
+import ReferenceLinesControl from './ReferenceLinesControl';
 import ContourControl from './ContourControl';
 import DndColumnSelectControl, {
   DndColumnSelect,
@@ -116,6 +117,7 @@ const controlMap = {
   ConditionalFormattingControl,
   IconFormattingControl,
   LinkFormattingControl,
+  ReferenceLinesControl,
   XAxisSortControl,
   ContourControl,
   ComparisonRangeLabel,

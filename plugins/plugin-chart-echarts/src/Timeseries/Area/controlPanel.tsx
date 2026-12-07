@@ -67,6 +67,7 @@ const config: ControlPanelConfig = {
     sections.echartsTimeSeriesQueryWithXAxisSort,
     sections.advancedAnalyticsControls,
     sections.annotationsAndLayersControls,
+    sections.analyticsPaneControls,
     sections.forecastIntervalControls,
     sections.titleControls,
     {
