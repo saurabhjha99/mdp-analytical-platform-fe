@@ -180,3 +180,28 @@ test('useFilterDependencies returns empty object when parent state is missing', 
   });
   expect(result.current).toEqual({});
 });
+
+test('a Top N filter ranks within every other native filter (va07)', () => {
+  const filters = {
+    segment: { type: 'NATIVE_FILTER', filterType: 'filter_select' },
+    channel: { type: 'NATIVE_FILTER', filterType: 'filter_select' },
+    divider: { type: 'DIVIDER' },
+    otherTop: { type: 'NATIVE_FILTER', filterType: 'filter_topn' },
+    top: { type: 'NATIVE_FILTER', filterType: 'filter_topn' },
+    child: {
+      type: 'NATIVE_FILTER',
+      filterType: 'filter_select',
+      cascadeParentIds: ['segment'],
+    },
+  } as unknown as FilterConfigMap;
+  const wrapper = buildWrapper(filters);
+  const { result } = renderHook(() => useTransitiveParentIds('top'), {
+    wrapper,
+  });
+  expect([...result.current].sort()).toEqual(['channel', 'child', 'segment']);
+  // Other filters keep only their own parents.
+  const { result: child } = renderHook(() => useTransitiveParentIds('child'), {
+    wrapper,
+  });
+  expect(child.current).toEqual(['segment']);
+});
