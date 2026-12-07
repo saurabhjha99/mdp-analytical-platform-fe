@@ -15,3 +15,7 @@ migration-storybook.log
 dist/
 node_modules/
 tsconfig.tsbuildinfo
+
+# Build and test output: generated locally, never committed.
+*.tsbuildinfo
+test-report.html
