@@ -109,7 +109,8 @@ test('viewers choose a measure by its name', async () => {
   });
   await userEvent.click(options[options.length - 1]);
   expect(p.setDataMask).toHaveBeenLastCalledWith({
-    extraFormData: {},
+    // A change here is what re-runs the charts in scope.
+    extraFormData: { custom_form_data: { mdp_metric: 'orders' } },
     filterState: { value: ['orders'], label: 'Orders' },
   });
 });
