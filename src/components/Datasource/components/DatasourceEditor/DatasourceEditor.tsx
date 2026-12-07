@@ -102,6 +102,7 @@ import {
   updateColumns,
 } from '../../utils';
 import DatasetUsageTab, { type UsageChart } from './components/DatasetUsageTab';
+import AiReadinessTab from 'src/features/aiReadiness/AiReadinessTab';
 import {
   PartitionColumnFields,
   PartitionMappingSection,
@@ -582,6 +583,7 @@ const TABS_KEYS = {
   COLUMNS: 'COLUMNS',
   CALCULATED_COLUMNS: 'CALCULATED_COLUMNS',
   USAGE: 'USAGE',
+  AI: 'AI',
   FOLDERS: 'FOLDERS',
   SETTINGS: 'SETTINGS',
   SPATIAL: 'SPATIAL',
@@ -3312,6 +3314,19 @@ function DatasourceEditor({
           </StyledTableTabWrapper>
         ),
       },
+      ...(datasource.id
+        ? [
+            {
+              key: TABS_KEYS.AI,
+              label: t('AI'),
+              children: (
+                <StyledTableTabWrapper>
+                  <AiReadinessTab datasetId={datasource.id} />
+                </StyledTableTabWrapper>
+              ),
+            },
+          ]
+        : []),
       ...(isFeatureEnabled(FeatureFlag.DatasetFolders)
         ? [
             {
