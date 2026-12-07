@@ -236,19 +236,22 @@ const FilterControl = ({
               {isLockedForMe ? (
                 // Disables every input inside, and the pointer: viewers see
                 // the editors' value without changing it.
-                <fieldset
-                  disabled
-                  data-test="filter-locked-value"
-                  style={{
-                    border: 0,
-                    margin: 0,
-                    padding: 0,
-                    minWidth: 0,
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <OutPortal node={portalNode} />
-                </fieldset>
+                <div style={{ cursor: 'not-allowed' }}>
+                  <fieldset
+                    disabled
+                    data-test="filter-locked-value"
+                    style={{
+                      border: 0,
+                      margin: 0,
+                      padding: 0,
+                      minWidth: 0,
+                      opacity: 0.65,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <OutPortal node={portalNode} />
+                  </fieldset>
+                </div>
               ) : (
                 <OutPortal node={portalNode} />
               )}
