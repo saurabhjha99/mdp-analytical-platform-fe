@@ -26,6 +26,8 @@ import { LegendFormData, BaseTransformedProps } from '../types';
 export type EchartsBubbleFormData = QueryFormData &
   LegendFormData & {
     series?: string;
+    /** va06: shade the areas above and below y = x. */
+    symmetryShading?: boolean;
     entity: string;
     xAxisFormat: string;
     yAXisFormat: string;

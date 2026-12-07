@@ -170,6 +170,20 @@ const config: ControlPanelConfig = {
             },
           },
         ],
+        [
+          {
+            name: 'symmetry_shading',
+            config: {
+              type: 'CheckboxControl',
+              label: t('Symmetry shading'),
+              renderTrigger: true,
+              default: false,
+              description: t(
+                'Shade the areas above and below the line where y equals x, to compare the two measures.',
+              ),
+            },
+          },
+        ],
       ],
     },
     {

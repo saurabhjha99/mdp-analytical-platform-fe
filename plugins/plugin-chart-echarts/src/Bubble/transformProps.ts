@@ -43,6 +43,7 @@ import { Refs } from '../types';
 import { parseAxisBound } from '../utils/controls';
 import { getDefaultTooltip } from '../utils/tooltip';
 import { getPadding } from '../Timeseries/transformers';
+import { symmetryRange, symmetryShading } from './symmetry';
 import { convertInteger } from '../utils/convertInteger';
 import { OpacityEnum } from '../constants';
 import {
@@ -161,6 +162,7 @@ export default function transformProps(chartProps: EchartsBubbleChartProps) {
     legendType,
     legendSort,
     sliceId,
+    symmetryShading: showSymmetry,
   }: EchartsBubbleFormData = { ...DEFAULT_FORM_DATA, ...formData };
   const colorFn = CategoricalColorNamespace.getScale(colorScheme as string);
 
@@ -213,6 +215,18 @@ export default function transformProps(chartProps: EchartsBubbleChartProps) {
 
   normalizeSymbolSize(series, maxBubbleSize);
 
+  // va06: shade the areas above and below y = x.
+  const symmetry = showSymmetry
+    ? symmetryRange(
+        series.flatMap(s =>
+          ((s.data ?? []) as unknown[][]).map(
+            d => [d[0], d[1]] as [unknown, unknown],
+          ),
+        ),
+        Boolean(logXAxis || logYAxis),
+      )
+    : null;
+
   const xAxisFormatter = getNumberFormatter(xAxisFormat);
   const yAxisFormatter = getNumberFormatter(yAxisFormat);
   const tooltipSizeFormatter = getNumberFormatter(tooltipSizeFormat);
@@ -249,7 +263,16 @@ export default function transformProps(chartProps: EchartsBubbleChartProps) {
 
   const xAxisType = logXAxis ? AxisType.Log : AxisType.Value;
   const echartOptions: EChartsCoreOption = {
-    series,
+    series: symmetry
+      ? [
+          ...series,
+          symmetryShading(symmetry, {
+            above: theme.colorSuccessBg,
+            below: theme.colorErrorBg,
+            line: theme.colorTextTertiary,
+          }),
+        ]
+      : series,
     xAxis: {
       axisLabel: {
         formatter: xAxisFormatter,

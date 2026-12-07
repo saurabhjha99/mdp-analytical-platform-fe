@@ -370,6 +370,7 @@ const config: ControlPanelConfig = {
     querySection,
     sections.advancedAnalyticsControls,
     sections.annotationsAndLayersControls,
+    sections.analyticsPaneControls,
     sections.forecastIntervalControls,
     {
       label: t('Chart Orientation'),
