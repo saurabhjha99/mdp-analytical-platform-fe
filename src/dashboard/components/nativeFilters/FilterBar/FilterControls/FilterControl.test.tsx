@@ -85,6 +85,7 @@ const nativeFilter: Filter = {
 test('renders DeckglLayerVisibilityTooltip for deckgl layer visibility filter type', () => {
   render(
     <FilterControl filter={deckglFilter} onFilterSelectionChange={jest.fn()} />,
+    { useRedux: true },
   );
   expect(
     screen.getByTestId('deckgl-layer-visibility-tooltip-icon'),
@@ -94,6 +95,7 @@ test('renders DeckglLayerVisibilityTooltip for deckgl layer visibility filter ty
 test('does not render DeckglLayerVisibilityTooltip for standard filter type', () => {
   render(
     <FilterControl filter={nativeFilter} onFilterSelectionChange={jest.fn()} />,
+    { useRedux: true },
   );
   expect(
     screen.queryByTestId('deckgl-layer-visibility-tooltip-icon'),
@@ -109,6 +111,7 @@ test('does not mark a defaultToFirstItem-only filter as required', () => {
       }}
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
   expect(screen.queryByText('*')).not.toBeInTheDocument();
 });
@@ -122,6 +125,7 @@ test('marks an enableEmptyFilter filter as required', () => {
       }}
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
   expect(screen.getByText('*')).toBeInTheDocument();
 });
@@ -136,6 +140,7 @@ test('shows a warning for a filter without a selected scope', () => {
       }}
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
 
   expect(
@@ -149,6 +154,7 @@ test('does not show the warning before chart scope is calculated', () => {
       filter={{ ...nativeFilter, chartsInScope: undefined }}
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
 
   expect(
@@ -177,6 +183,7 @@ test('does not show a warning for a filter with charts in scope', () => {
       }}
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
 
   expect(
@@ -201,6 +208,7 @@ test('keeps the warning beside the name in the horizontal More filters layout', 
       overflow
       onFilterSelectionChange={jest.fn()}
     />,
+    { useRedux: true },
   );
 
   const titleGroup = screen.getByTestId('filter-control-title-group');
@@ -217,4 +225,42 @@ test('keeps the warning beside the name in the horizontal More filters layout', 
     Node.DOCUMENT_POSITION_FOLLOWING,
   );
   expect(screen.getAllByRole('button')).toHaveLength(2);
+});
+
+const lockedFilter: Filter = {
+  ...nativeFilter,
+  controlValues: { mdpLockedForViewers: true, mdpHiddenFromViewers: true },
+};
+
+test('a locked filter is shown but not changeable for viewers (va07)', () => {
+  render(
+    <FilterControl filter={lockedFilter} onFilterSelectionChange={jest.fn()} />,
+    {
+      useRedux: true,
+      initialState: { dashboardInfo: { dash_edit_perm: false } },
+    },
+  );
+  expect(screen.getByRole('img', { name: 'Locked' })).toBeInTheDocument();
+  expect(screen.getByTestId('filter-locked-value')).toBeDisabled();
+  // Viewers aren't told about settings meant for editors.
+  expect(
+    screen.queryByRole('img', { name: 'Hidden from viewers' }),
+  ).not.toBeInTheDocument();
+});
+
+test('editors can change a locked filter and see how it is set (va07)', () => {
+  render(
+    <FilterControl filter={lockedFilter} onFilterSelectionChange={jest.fn()} />,
+    {
+      useRedux: true,
+      initialState: { dashboardInfo: { dash_edit_perm: true } },
+    },
+  );
+  expect(
+    screen.getByRole('img', { name: 'Locked for viewers' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('img', { name: 'Hidden from viewers' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByTestId('filter-locked-value')).not.toBeInTheDocument();
 });

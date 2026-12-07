@@ -22,7 +22,10 @@ import {
   InPortal,
   OutPortal,
 } from 'react-reverse-portal';
-import { FilterBarOrientation } from 'src/dashboard/types';
+import { useSelector } from 'react-redux';
+import { FilterBarOrientation, RootState } from 'src/dashboard/types';
+import { Tooltip } from '@superset-ui/core/components';
+import { Icons } from '@superset-ui/core/components/Icons';
 import { isChartCustomization } from '@superset-ui/core';
 import { ChartCustomizationPlugins } from 'src/constants';
 import { t } from '@apache-superset/core/translation';
@@ -43,6 +46,7 @@ import {
   useFilterControlDisplay,
 } from './FilterControlShared';
 import GroupByFilterCard from './GroupByFilterCard';
+import { isHiddenFromViewers, isLockedForViewers } from '../../viewerSettings';
 
 const FilterControl = ({
   dataMaskSelected,
@@ -72,6 +76,13 @@ const FilterControl = ({
   const isRequired = !!filter.controlValues?.enableEmptyFilter;
   const inverseSelection = !!filter.controlValues?.inverseSelection;
   const isOutOfScope = isFilterWithoutScope(filter);
+  // va07: viewers can't change a locked filter; editors see how it's set.
+  const canEditDashboard = useSelector<RootState, boolean>(
+    state => !!state.dashboardInfo?.dash_edit_perm,
+  );
+  const isLocked = isLockedForViewers(filter);
+  const isLockedForMe = isLocked && !canEditDashboard;
+  const isHiddenForViewers = isHiddenFromViewers(filter);
 
   const {
     FilterControlContainer,
@@ -92,6 +103,32 @@ const FilterControl = ({
           </FilterControlTitle>
           {isRequired && <RequiredFieldIndicator />}
           {isOutOfScope && <OutOfScopeFilterToolTip />}
+          {isLocked && (
+            <Tooltip
+              title={
+                isLockedForMe
+                  ? t('Set by the dashboard’s editors')
+                  : t('Locked for viewers')
+              }
+            >
+              <Icons.LockOutlined
+                iconSize="s"
+                aria-label={
+                  isLockedForMe ? t('Locked') : t('Locked for viewers')
+                }
+                data-test="filter-locked"
+              />
+            </Tooltip>
+          )}
+          {canEditDashboard && isHiddenForViewers && (
+            <Tooltip title={t('Hidden from viewers')}>
+              <Icons.EyeInvisibleOutlined
+                iconSize="s"
+                aria-label={t('Hidden from viewers')}
+                data-test="filter-hidden"
+              />
+            </Tooltip>
+          )}
         </FilterControlTitleGroup>
         {filter.filterType === 'filter_select' &&
           filter.controlValues?.multiSelect && (
@@ -121,6 +158,10 @@ const FilterControl = ({
       filter.controlValues?.multiSelect,
       icon,
       isOutOfScope,
+      isLocked,
+      isLockedForMe,
+      isHiddenForViewers,
+      canEditDashboard,
     ],
   );
 
@@ -192,7 +233,25 @@ const FilterControl = ({
               required={filter?.controlValues?.enableEmptyFilter}
               validateStatus={validateStatus}
             >
-              <OutPortal node={portalNode} />
+              {isLockedForMe ? (
+                // Disables every input inside, and the pointer: viewers see
+                // the editors' value without changing it.
+                <fieldset
+                  disabled
+                  data-test="filter-locked-value"
+                  style={{
+                    border: 0,
+                    margin: 0,
+                    padding: 0,
+                    minWidth: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <OutPortal node={portalNode} />
+                </fieldset>
+              ) : (
+                <OutPortal node={portalNode} />
+              )}
             </FormItem>
           </div>
         </FilterCard>

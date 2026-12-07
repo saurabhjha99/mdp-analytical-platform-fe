@@ -135,6 +135,7 @@ import {
   doesChartMatchFilterDatasource,
 } from './utils';
 import { FILTER_SUPPORTED_TYPES, INPUT_WIDTH } from './constants';
+import { TopNSettings, ViewerSettings } from './MdpFilterSettings';
 import DependencyList from './DependencyList';
 import { datasetLabel } from 'src/features/semanticLayers/label';
 
@@ -1952,7 +1953,14 @@ const FiltersConfigForm = (
                                       </CollapsibleControl>
                                     </FormItem>
                                   )}
-                                {itemTypeField !== 'filter_range' ? (
+                                {itemTypeField === 'filter_topn' ? (
+                                  <TopNSettings
+                                    filterId={filterId}
+                                    metrics={metrics}
+                                    initial={filterToEdit?.controlValues}
+                                    onChange={formChanged}
+                                  />
+                                ) : itemTypeField !== 'filter_range' ? (
                                   <FormItem
                                     name={['filters', filterId, 'sortFilter']}
                                     initialValue={hasSorting}
@@ -2558,6 +2566,13 @@ const FiltersConfigForm = (
                                 controlsOrder.indexOf(b as ControlKey),
                             )
                             .map(key => controlItems[key].element)}
+                          {!isChartCustomization && (
+                            <ViewerSettings
+                              filterId={filterId}
+                              initial={filterToEdit?.controlValues}
+                              onChange={formChanged}
+                            />
+                          )}
                         </>
                       ),
                     },
