@@ -264,7 +264,11 @@ function BigNumberVis({
         }}
         onContextMenu={handleContextMenu}
       >
-        {decorateCell(text, { icon: headerIcon, link: headerLink })}
+        {decorateCell(
+          text,
+          { icon: headerIcon, link: headerLink },
+          { fit: true },
+        )}
       </div>
     );
   };
@@ -566,6 +570,22 @@ const StyledBigNumberVis = styled(BigNumberVis)`
       span {
         position: absolute;
         bottom: 0;
+      }
+      /* va04: the number's icon sits beside it, and its link keeps the
+         number's colour. */
+      .cell-icon,
+      .cell-icon span {
+        position: static;
+      }
+      .cell-icon {
+        margin: 0 0.15em;
+      }
+      .cell-link {
+        color: inherit;
+        text-decoration: none;
+      }
+      .cell-link:hover {
+        text-decoration: underline;
       }
     }
 
