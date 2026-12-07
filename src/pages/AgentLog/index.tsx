@@ -367,6 +367,9 @@ export default function AgentLog() {
                 sortComparator={() => 0}
               />
             </div>
+            <Button buttonStyle="secondary" href="/agentlog/ask/">
+              {t('Ask an agent')}
+            </Button>
             <Button
               buttonStyle="secondary"
               onClick={() => {

@@ -1,0 +1,153 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+import rison from 'rison';
+import { SupersetClient, getClientErrorObject } from '@superset-ui/core';
+import { makeUrl } from 'src/utils/navigationUtils';
+
+/** Asking a dashboard's agent, with its progress streamed (ag05, ag08). */
+export interface AgentQuery {
+  id: string;
+  tool: string;
+  arguments: { request?: Record<string, unknown> } & Record<string, unknown>;
+  row_count: number;
+  rows: Record<string, unknown>[];
+}
+
+export interface AgentAnswer {
+  status: 'answered' | 'cannot_answer' | 'needs_clarification' | 'failed';
+  text: string;
+  figures: { label: string; value: number | string; query_id: string }[];
+  chart: {
+    type: 'bar' | 'line' | 'table' | 'number';
+    query_id: string;
+    x?: string;
+    y?: string[];
+  } | null;
+  queries: AgentQuery[];
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    model: string;
+    milliseconds: number;
+    tool_calls: number;
+  };
+  error: string | null;
+  conversation_id?: string;
+  message_id?: string;
+}
+
+/** Split server-sent events: returns the complete events and what's left over. */
+export const parseEvents = (
+  buffer: string,
+): { events: { type: string; data: unknown }[]; rest: string } => {
+  const chunks = buffer.split('\n\n');
+  const rest = chunks.pop() ?? '';
+  const events = chunks.flatMap(chunk => {
+    const type = /^event: (.*)$/m.exec(chunk)?.[1];
+    const data = /^data: (.*)$/m.exec(chunk)?.[1];
+    if (!type || data === undefined) return [];
+    try {
+      return [{ type, data: JSON.parse(data) }];
+    } catch {
+      return [];
+    }
+  });
+  return { events, rest };
+};
+
+/**
+ * Ask a question; ``onStep`` gets each progress line as it arrives.
+ * Throws with the server's message when the question is refused (agents
+ * off, no access, today's limit spent).
+ */
+export async function askAgent(
+  body: { dashboard_id: number; question: string; conversation_id?: string },
+  onStep: (text: string) => void,
+): Promise<AgentAnswer> {
+  const csrf = await SupersetClient.getCSRFToken();
+  const response = await fetch(makeUrl('/api/v1/agent/ask'), {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(csrf ? { 'X-CSRFToken': csrf } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok || !response.body) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || response.statusText);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let answer: AgentAnswer | null = null;
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parsed = parseEvents(buffer);
+    buffer = parsed.rest;
+    parsed.events.forEach(event => {
+      const { text, answer: final } = event.data as {
+        text?: string;
+        answer?: AgentAnswer;
+      };
+      if (event.type === 'step' && text) onStep(text);
+      if (event.type === 'answer' && final) answer = final;
+    });
+  }
+  if (!answer) throw new Error('The agent stopped without an answer.');
+  return answer;
+}
+
+/** Dashboards whose title contains the search, for the picker. */
+export async function searchDashboards(
+  search: string,
+  page: number,
+  pageSize: number,
+): Promise<{ data: { label: string; value: number }[]; totalCount: number }> {
+  const q = rison.encode({
+    columns: ['id', 'dashboard_title'],
+    filters: search
+      ? [{ col: 'dashboard_title', opr: 'ct', value: search }]
+      : undefined,
+    order_column: 'dashboard_title',
+    order_direction: 'asc',
+    page,
+    page_size: pageSize,
+  });
+  try {
+    const { json } = await SupersetClient.get({
+      endpoint: `/api/v1/dashboard/?q=${q}`,
+    });
+    const { result, count } = json as {
+      result: { id: number; dashboard_title: string }[];
+      count: number;
+    };
+    return {
+      data: result.map(d => ({ label: d.dashboard_title, value: d.id })),
+      totalCount: count,
+    };
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
+}
