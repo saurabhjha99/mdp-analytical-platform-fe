@@ -32,16 +32,33 @@ import {
  * `useFilterDependencies` and the readiness guard in `FilterValue` so they
  * always agree on which parents count.
  */
+const TOP_N = 'filter_topn';
+
 export function useTransitiveParentIds(id: string): string[] {
   const filterConfig = useSelector<RootState, FilterConfigMap | undefined>(
     state => state.nativeFilters?.filters,
     shallowEqual,
   );
 
-  return useMemo(
-    () => resolveTransitiveParentIds(id, filterConfig ?? {}),
-    [id, filterConfig],
-  );
+  return useMemo(() => {
+    const config = filterConfig ?? {};
+    const parents = resolveTransitiveParentIds(id, config);
+    // va07: a Top N filter ranks within every other filter's selection, as in
+    // Power BI ("top 5 clients among Cash trades"), not over all the data.
+    // Other Top N filters are left out so two can't depend on each other.
+    if ((config[id] as { filterType?: string })?.filterType !== TOP_N) {
+      return parents;
+    }
+    const others = Object.entries(config)
+      .filter(
+        ([otherId, item]) =>
+          otherId !== id &&
+          (item as { type?: string }).type === 'NATIVE_FILTER' &&
+          (item as { filterType?: string }).filterType !== TOP_N,
+      )
+      .map(([otherId]) => otherId);
+    return [...new Set([...parents, ...others])];
+  }, [id, filterConfig]);
 }
 
 export function useFilterDependencies(
