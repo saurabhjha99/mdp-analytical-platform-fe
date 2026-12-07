@@ -104,11 +104,17 @@ test('reference lines go on the series they describe', () => {
   expect(markData(revenue)).toEqual([
     expect.objectContaining({
       yAxis: 3,
-      label: expect.objectContaining({ formatter: 'Average: 3' }),
+      label: expect.objectContaining({
+        formatter: 'Average: 3',
+        position: 'insideStartTop',
+      }),
     }),
     expect.objectContaining({
       yAxis: 6,
-      label: expect.objectContaining({ formatter: 'Peak: 6' }),
+      label: expect.objectContaining({
+        formatter: 'Peak: 6',
+        position: 'insideEndTop',
+      }),
     }),
   ]);
   expect(markData(cost)).toEqual([expect.objectContaining({ yAxis: 5 })]);
