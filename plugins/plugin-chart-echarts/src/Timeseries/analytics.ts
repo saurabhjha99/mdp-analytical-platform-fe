@@ -214,6 +214,56 @@ const colorOf = (series: SeriesOption): string | undefined => {
   return typeof style?.color === 'string' ? style.color : undefined;
 };
 
+/** Vertical (or, turned, horizontal) whiskers with caps at each point. */
+function errorBarSeries(
+  name: string,
+  bars: [number | string, number, number][],
+  isHorizontal: boolean,
+  color?: string,
+): CustomSeriesOption {
+  const renderItem: CustomSeriesRenderItem = (_params, api) => {
+    const x = api.value(0);
+    const low = api.value(1) as number;
+    const high = api.value(2) as number;
+    const at = (v: number) =>
+      api.coord(isHorizontal ? [v, x] : [x, v]) as [number, number];
+    const [a, b] = [at(low), at(high)];
+    const cap = 4;
+    const style = {
+      stroke: color ?? (api.visual('color') as string),
+      lineWidth: 1.2,
+    };
+    const capLine = (p: [number, number]) =>
+      isHorizontal
+        ? { x1: p[0], y1: p[1] - cap, x2: p[0], y2: p[1] + cap }
+        : { x1: p[0] - cap, y1: p[1], x2: p[0] + cap, y2: p[1] };
+    return {
+      type: 'group',
+      children: [
+        {
+          type: 'line',
+          shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] },
+          style,
+        },
+        { type: 'line', shape: capLine(a), style },
+        { type: 'line', shape: capLine(b), style },
+      ],
+    };
+  };
+  return {
+    type: 'custom',
+    id: `${name}__error_bars`,
+    name: t('%s (error bars)', name),
+    renderItem,
+    data: bars,
+    encode: isHorizontal ? { y: 0, x: [1, 2] } : { x: 0, y: [1, 2] },
+    silent: true,
+    z: 4,
+    tooltip: { show: false },
+    ...(color ? { itemStyle: { color } } : {}),
+  };
+}
+
 /**
  * Add the analytics to a chart's series: reference lines go on the series
  * they describe (so they share its colour and legend toggle), trend lines and
@@ -272,8 +322,8 @@ export function applyAnalytics(
     if (settings.trendLine) {
       const fit = linearFit(pts);
       if (fit) {
-        const first = pts[0][0];
-        const last = pts[pts.length - 1][0];
+        const [[first]] = pts;
+        const [last] = pts[pts.length - 1];
         const ends: Point[] = [
           [first, fit.at(fit.xs[0])],
           [last, fit.at(fit.xs[fit.xs.length - 1])],
@@ -326,54 +376,4 @@ export function applyAnalytics(
     } as SeriesOption;
   });
   return [...result, ...added];
-}
-
-/** Vertical (or, turned, horizontal) whiskers with caps at each point. */
-function errorBarSeries(
-  name: string,
-  bars: [number | string, number, number][],
-  isHorizontal: boolean,
-  color?: string,
-): CustomSeriesOption {
-  const renderItem: CustomSeriesRenderItem = (_params, api) => {
-    const x = api.value(0);
-    const low = api.value(1) as number;
-    const high = api.value(2) as number;
-    const at = (v: number) =>
-      api.coord(isHorizontal ? [v, x] : [x, v]) as [number, number];
-    const [a, b] = [at(low), at(high)];
-    const cap = 4;
-    const style = {
-      stroke: color ?? (api.visual('color') as string),
-      lineWidth: 1.2,
-    };
-    const capLine = (p: [number, number]) =>
-      isHorizontal
-        ? { x1: p[0], y1: p[1] - cap, x2: p[0], y2: p[1] + cap }
-        : { x1: p[0] - cap, y1: p[1], x2: p[0] + cap, y2: p[1] };
-    return {
-      type: 'group',
-      children: [
-        {
-          type: 'line',
-          shape: { x1: a[0], y1: a[1], x2: b[0], y2: b[1] },
-          style,
-        },
-        { type: 'line', shape: capLine(a), style },
-        { type: 'line', shape: capLine(b), style },
-      ],
-    };
-  };
-  return {
-    type: 'custom',
-    id: `${name}__error_bars`,
-    name: t('%s (error bars)', name),
-    renderItem,
-    data: bars,
-    encode: isHorizontal ? { y: 0, x: [1, 2] } : { x: 0, y: [1, 2] },
-    silent: true,
-    z: 4,
-    tooltip: { show: false },
-    ...(color ? { itemStyle: { color } } : {}),
-  };
 }
