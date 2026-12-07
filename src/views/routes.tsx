@@ -171,6 +171,9 @@ const WritebackTables = lazyWithRetry(
       /* webpackChunkName: "WritebackTables" */ 'src/pages/WritebackTables'
     ),
 );
+const AgentLog = lazyWithRetry(
+  () => import(/* webpackChunkName: "AgentLog" */ 'src/pages/AgentLog'),
+);
 
 const RolesList = lazyWithRetry(
   () => import(/* webpackChunkName: "RolesList" */ 'src/pages/RolesList'),
@@ -302,6 +305,7 @@ export const routes: Routes = [
   { path: RoutePaths.DATASET, Component: DatasetCreation },
   { path: RoutePaths.ROW_LEVEL_SECURITY, Component: RowLevelSecurityList },
   { path: RoutePaths.WRITEBACK, Component: WritebackTables },
+  { path: RoutePaths.AGENT_LOG, Component: AgentLog },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },
   { path: RoutePaths.USER_INFO, Component: UserInfo, mobileSupported: true },
