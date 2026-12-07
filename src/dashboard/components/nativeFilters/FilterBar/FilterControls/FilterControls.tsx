@@ -68,6 +68,7 @@ import { useChartLayoutItems } from 'src/dashboard/util/useChartLayoutItems';
 import { setPendingChartCustomization } from 'src/dashboard/actions/chartCustomizationActions';
 import { getInitialDataMask } from 'src/dataMask/reducer';
 import { FiltersOutOfScopeCollapsible } from '../FiltersOutOfScopeCollapsible';
+import { isHiddenFromViewers, isOnlyOnItsTabs } from '../../viewerSettings';
 import { CustomizationsOutOfScopeCollapsible } from '../CustomizationsOutOfScopeCollapsible';
 import { useFilterControlFactory } from '../useFilterControlFactory';
 import { FiltersDropdownContent } from '../FiltersDropdownContent';
@@ -207,8 +208,31 @@ const FilterControls: FC<FilterControlsProps> = ({
 
   const filterIds = new Set(filtersWithValues.map(item => item.id));
 
-  const [filtersInScope, filtersOutOfScope] =
+  const [scopedFilters, unscopedFilters] =
     useSelectFiltersInScope(filtersWithValues);
+  // va07: hidden filters stay applied but aren't listed for viewers, and a
+  // filter shown only on its tabs isn't listed as out of scope elsewhere.
+  // Hidden filters still mount off-screen, so the ones that compute their
+  // values (Top N) keep working.
+  const canEditDashboard = useSelector<RootState, boolean>(
+    state => !!state.dashboardInfo?.dash_edit_perm,
+  );
+  const filtersInScope = useMemo(
+    () =>
+      canEditDashboard
+        ? scopedFilters
+        : scopedFilters.filter(f => !isHiddenFromViewers(f as Filter)),
+    [scopedFilters, canEditDashboard],
+  );
+  const filtersOutOfScope = useMemo(
+    () =>
+      unscopedFilters.filter(
+        f =>
+          !isOnlyOnItsTabs(f as Filter) &&
+          (canEditDashboard || !isHiddenFromViewers(f as Filter)),
+      ),
+    [unscopedFilters, canEditDashboard],
+  );
 
   const filteredChartCustomizationValues = useMemo(
     () =>

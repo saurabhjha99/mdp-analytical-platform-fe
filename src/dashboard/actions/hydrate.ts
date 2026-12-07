@@ -32,6 +32,7 @@ import {
   canUserEditDashboard,
   canUserSaveAsDashboard,
 } from 'src/dashboard/util/permissionUtils';
+import { enforceViewerDefaults } from 'src/dashboard/components/nativeFilters/viewerSettings';
 import type { Dashboard } from 'src/types/Dashboard';
 import {
   getCrossFiltersConfiguration,
@@ -398,7 +399,16 @@ export const hydrateDashboard =
             metadata.filter_bar_orientation || FilterBarOrientation.Vertical,
           crossFiltersEnabled,
         },
-        dataMask,
+        // va07: a viewer's locked and hidden filters keep the editors'
+        // values, whatever a link, saved view or earlier visit carried.
+        dataMask: canEdit
+          ? dataMask
+          : enforceViewerDefaults(
+              dataMask,
+              Object.fromEntries(
+                filters.map(filter => [String(filter.id), filter]),
+              ),
+            ),
         dashboardFilters,
         nativeFilters,
         dashboardState: {

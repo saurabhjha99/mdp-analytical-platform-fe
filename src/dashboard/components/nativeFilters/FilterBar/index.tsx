@@ -64,6 +64,7 @@ import { useAppSelector } from 'src/views/store';
 import { logEvent } from 'src/logger/actions';
 import { LOG_ACTIONS_CHANGE_DASHBOARD_FILTER } from 'src/logger/LogUtils';
 import { FilterBarOrientation, RootState } from 'src/dashboard/types';
+import { isFixedForViewers } from '../viewerSettings';
 import { UserWithPermissionsAndRoles } from 'src/types/bootstrapTypes';
 import {
   isFilterKeyPublishHeld,
@@ -740,6 +741,8 @@ const FilterBar: FC<FiltersBarProps> = ({
 
       // Only clear in-scope filters
       if (!inScopeFilterIds.has(id)) return;
+      // va07: viewers can't clear what the editors locked or hid.
+      if (!canEdit && isFixedForViewers(filter)) return;
 
       // Cleared values stage as explicit null ([null, null] for ranges), never
       // undefined: the select plugin's init effect treats undefined as
@@ -800,6 +803,7 @@ const FilterBar: FC<FiltersBarProps> = ({
 
     setClearAllTriggers(newClearAllTriggers);
   }, [
+    canEdit,
     dataMaskSelected,
     dataMaskApplied,
     nativeFilterValues,
