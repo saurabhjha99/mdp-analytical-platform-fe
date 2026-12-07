@@ -25,13 +25,20 @@ import { Metric } from '@superset-ui/core';
 import {
   Checkbox,
   Flex,
+  Form,
   FormItem,
+  Input,
+  type FormInstance,
   InputNumber,
   Radio,
   Select,
   Typography,
 } from '@superset-ui/core/components';
 import { MAX_TOP_N, TOPN_DEFAULTS } from 'src/filters/components/TopN/types';
+import {
+  WHATIF_DEFAULTS,
+  WHATIF_NAME,
+} from 'src/filters/components/WhatIf/types';
 import { VIEWER_SETTINGS } from '../../viewerSettings';
 
 
@@ -143,6 +150,131 @@ export function ViewerSettings({
       <Typography.Text type="secondary">
         {t(
           'Locking and hiding shape the filter bar; they don’t restrict data. Use row-level security for that.',
+        )}
+      </Typography.Text>
+    </Flex>
+  );
+}
+
+/** A what-if parameter's name, range, step and default (md11). */
+export function WhatIfParameterSettings({
+  filterId,
+  initial,
+  onChange,
+  form,
+}: {
+  filterId: string;
+  initial?: Record<string, unknown>;
+  onChange: () => void;
+  form: FormInstance;
+}) {
+  const path = (key: string) => ['filters', filterId, 'controlValues', key];
+  const name = Form.useWatch(path('paramName'), form) as string | undefined;
+  const fallback = Form.useWatch(path('paramDefault'), form) as
+    | number
+    | undefined;
+  const number = (key: keyof typeof WHATIF_DEFAULTS, label: string) => (
+    <FormItem
+      name={path(key)}
+      initialValue={initial?.[key] ?? WHATIF_DEFAULTS[key]}
+      label={label}
+      rules={[{ required: true, message: t('Enter a number') }]}
+    >
+      <InputNumber aria-label={label} onChange={onChange} />
+    </FormItem>
+  );
+  return (
+    <Flex vertical gap="small" data-test="whatif-settings">
+      <FormItem
+        name={path('paramName')}
+        initialValue={initial?.paramName}
+        label={t('Parameter name')}
+        rules={[
+          { required: true, message: t('Name the parameter') },
+          {
+            pattern: WHATIF_NAME,
+            message: t(
+              'Use letters, digits and underscores, starting with a letter',
+            ),
+          },
+        ]}
+      >
+        <Input
+          aria-label={t('Parameter name')}
+          placeholder="price_change"
+          onChange={onChange}
+        />
+      </FormItem>
+      <Flex gap="middle" wrap>
+        {number('paramMin', t('Minimum'))}
+        {number('paramMax', t('Maximum'))}
+        {number('paramStep', t('Step'))}
+        {number('paramDefault', t('Default'))}
+      </Flex>
+      <Typography.Text type="secondary">
+        {t('Use it in a measure or calculated column as')}{' '}
+        <Typography.Text code copyable>
+          {`WHATIF('${name && WHATIF_NAME.test(name) ? name : 'name'}', ${
+            fallback ?? WHATIF_DEFAULTS.paramDefault
+          })`}
+        </Typography.Text>
+      </Typography.Text>
+    </Flex>
+  );
+}
+
+/** Which measures viewers may pick in a Dynamic measure control (md11). */
+export function DynamicMetricChoices({
+  filterId,
+  metrics,
+  initial,
+  onChange,
+  form,
+}: {
+  filterId: string;
+  metrics: Metric[];
+  initial?: Record<string, unknown>;
+  onChange: () => void;
+  form: FormInstance;
+}) {
+  const path = (key: string) => ['filters', filterId, 'controlValues', key];
+  const labelOf = (name: string) => {
+    const metric = metrics.find(m => m.metric_name === name);
+    return metric?.verbose_name || name;
+  };
+  return (
+    <Flex vertical gap="small" data-test="dynamic-metric-settings">
+      <FormItem
+        name={path('metricChoices')}
+        initialValue={initial?.metricChoices ?? []}
+        label={t('Measures viewers can choose')}
+        rules={[{ required: true, message: t('Choose at least one measure') }]}
+      >
+        <Select
+          ariaLabel={t('Measures viewers can choose')}
+          mode="multiple"
+          options={metrics.map(metric => ({
+            value: metric.metric_name,
+            label: metric.verbose_name || metric.metric_name,
+          }))}
+          onChange={value => {
+            const names = (value as string[]) ?? [];
+            form.setFieldValue(
+              path('metricLabels'),
+              Object.fromEntries(names.map(name => [name, labelOf(name)])),
+            );
+            onChange();
+          }}
+        />
+      </FormItem>
+      <FormItem
+        name={path('metricLabels')}
+        initialValue={initial?.metricLabels ?? {}}
+        hidden
+      />
+      <Typography.Text type="secondary">
+        {t(
+          "The choice replaces the first measure of the charts in scope that use this dataset. With nothing chosen, each chart shows its own.",
         )}
       </Typography.Text>
     </Flex>

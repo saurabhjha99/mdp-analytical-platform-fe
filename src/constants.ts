@@ -201,10 +201,12 @@ export enum FilterPlugins {
   TimeColumn = 'filter_timecolumn',
   TimeGrain = 'filter_timegrain',
   TopN = 'filter_topn',
+  WhatIf = 'filter_whatif',
 }
 
 export enum ChartCustomizationPlugins {
   DynamicGroupBy = 'chart_customization_dynamic_groupby',
+  DynamicMetric = 'chart_customization_dynamic_metric',
   TimeGrain = 'chart_customization_timegrain',
   TimeColumn = 'chart_customization_timecolumn',
   DeckglLayerVisibility = 'chart_customization_deckgl_layer_visibility',

@@ -22,3 +22,4 @@ export { default as TimeFilterPlugin } from './Time';
 export { default as TimeColumnFilterPlugin } from './TimeColumn';
 export { default as TimeGrainFilterPlugin } from './TimeGrain';
 export { default as TopNFilterPlugin } from './TopN';
+export { default as WhatIfFilterPlugin } from './WhatIf';

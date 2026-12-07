@@ -135,7 +135,12 @@ import {
   doesChartMatchFilterDatasource,
 } from './utils';
 import { FILTER_SUPPORTED_TYPES, INPUT_WIDTH } from './constants';
-import { TopNSettings, ViewerSettings } from './MdpFilterSettings';
+import {
+  DynamicMetricChoices,
+  TopNSettings,
+  ViewerSettings,
+  WhatIfParameterSettings,
+} from './MdpFilterSettings';
 import DependencyList from './DependencyList';
 import { datasetLabel } from 'src/features/semanticLayers/label';
 
@@ -2360,6 +2365,7 @@ const FiltersConfigForm = (
                                 />
                               </StyledRowFormItem>
                             )}
+                          {itemTypeField !== 'filter_whatif' && (
                           <FormItem
                             name={['filters', filterId, 'defaultValue']}
                           >
@@ -2559,6 +2565,7 @@ const FiltersConfigForm = (
                               )}
                             </CollapsibleControl>
                           </FormItem>
+                          )}
                           {Object.keys(controlItems)
                             .sort(
                               (a, b) =>
@@ -2566,6 +2573,24 @@ const FiltersConfigForm = (
                                 controlsOrder.indexOf(b as ControlKey),
                             )
                             .map(key => controlItems[key].element)}
+                          {itemTypeField ===
+                            'chart_customization_dynamic_metric' && (
+                            <DynamicMetricChoices
+                              filterId={filterId}
+                              metrics={metrics}
+                              initial={customizationToEdit?.controlValues}
+                              onChange={formChanged}
+                              form={form}
+                            />
+                          )}
+                          {itemTypeField === 'filter_whatif' && (
+                            <WhatIfParameterSettings
+                              filterId={filterId}
+                              initial={filterToEdit?.controlValues}
+                              onChange={formChanged}
+                              form={form}
+                            />
+                          )}
                           {!isChartCustomization && (
                             <ViewerSettings
                               filterId={filterId}
