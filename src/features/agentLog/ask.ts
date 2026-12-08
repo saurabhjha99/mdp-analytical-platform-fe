@@ -29,6 +29,18 @@ export interface AgentQuery {
   rows: Record<string, unknown>[];
 }
 
+/** One step the agent took: a tool call (with its outcome) or a note. */
+export interface AgentStep {
+  id?: string;
+  text: string;
+  tool?: string;
+  arguments?: Record<string, unknown>;
+  status: 'running' | 'done' | 'failed' | 'note';
+  rows?: number;
+  milliseconds?: number;
+  error?: string | null;
+}
+
 /** A filter value the agent proposes for the dashboard (ag18). */
 export interface AgentFilter {
   filter_id: string;
@@ -88,8 +100,13 @@ export const parseEvents = (
  */
 export async function askAgent(
   body: { dashboard_id: number; question: string; conversation_id?: string },
-  onStep: (text: string) => void,
+  onSteps: (steps: AgentStep[]) => void,
 ): Promise<AgentAnswer> {
+  let steps: AgentStep[] = [];
+  const publish = (next: AgentStep[]) => {
+    steps = next;
+    onSteps(steps);
+  };
   const csrf = await SupersetClient.getCSRFToken();
   const response = await fetch(makeUrl('/api/v1/agent/ask'), {
     method: 'POST',
@@ -116,12 +133,45 @@ export async function askAgent(
     const parsed = parseEvents(buffer);
     buffer = parsed.rest;
     parsed.events.forEach(event => {
-      const { text, answer: final } = event.data as {
+      const data = event.data as {
+        id?: string;
         text?: string;
+        tool?: string;
+        arguments?: Record<string, unknown>;
+        ok?: boolean;
+        error?: string | null;
+        rows?: number;
+        milliseconds?: number;
         answer?: AgentAnswer;
       };
-      if (event.type === 'step' && text) onStep(text);
-      if (event.type === 'answer' && final) answer = final;
+      if (event.type === 'step' && data.text) {
+        publish([
+          ...steps,
+          {
+            id: data.id,
+            text: data.text,
+            tool: data.tool,
+            arguments: data.arguments,
+            status: data.tool ? 'running' : 'note',
+          },
+        ]);
+      }
+      if (event.type === 'tool_done' && data.id) {
+        publish(
+          steps.map(step =>
+            step.id === data.id
+              ? {
+                  ...step,
+                  status: data.ok ? 'done' : 'failed',
+                  rows: data.rows,
+                  milliseconds: data.milliseconds,
+                  error: data.error,
+                }
+              : step,
+          ),
+        );
+      }
+      if (event.type === 'answer' && data.answer) answer = data.answer;
     });
   }
   if (!answer) throw new Error('The agent stopped without an answer.');
