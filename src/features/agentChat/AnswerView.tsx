@@ -27,8 +27,14 @@ import { seconds, STATUS, thousands } from 'src/features/agentLog/format';
 const MAX_ROWS = 20;
 const MAX_BARS = 12;
 
-const show = (value: unknown) =>
-  typeof value === 'number' ? thousands(value) : String(value ?? '');
+const NUMERIC = /^-?\d+(\.\d+)?$/;
+
+/** Numbers (and numbers sent as text) with thousands separators. */
+export const show = (value: unknown) => {
+  if (typeof value === 'number') return thousands(value);
+  const text = String(value ?? '');
+  return NUMERIC.test(text) ? thousands(Number(text)) : text;
+};
 
 function Rows({ query }: { query: AgentQuery }) {
   const columns = Object.keys(query.rows[0] ?? {});
