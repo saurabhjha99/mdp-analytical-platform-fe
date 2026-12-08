@@ -38,7 +38,8 @@ export function columnChoices(datasource: Dataset | QueryResponse | null) {
   return [];
 }
 
-export const PRIMARY_COLOR = { r: 0, g: 122, b: 135, a: 1 };
+// The platform violet, as for every other single-colour chart.
+export const PRIMARY_COLOR = { r: 91, g: 71, b: 224, a: 1 };
 export const BLACK_COLOR = { r: 0, g: 0, b: 0, a: 1 };
 
 export default {
