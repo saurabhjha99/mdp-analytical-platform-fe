@@ -28,6 +28,7 @@ import {
   Modal,
   Radio,
   Typography,
+  Tooltip,
 } from '@superset-ui/core/components';
 import type { MenuProps } from '@superset-ui/core/components/Menu';
 import { Icons } from '@superset-ui/core/components/Icons';
@@ -277,17 +278,19 @@ export default function DashboardBookmarks({ dashboardId }: Props) {
 
   return (
     <>
-      <Dropdown menu={{ items }} trigger={['click']}>
-        <Button
-          buttonStyle="secondary"
-          className="action-button"
-          data-test="bookmarks-button"
-          aria-label={t('Bookmarks')}
-          icon={<Icons.BookOutlined iconSize="m" />}
-        >
-          {t('Bookmarks')}
-        </Button>
-      </Dropdown>
+      <Tooltip title={t('Bookmarks')}>
+        <span>
+          <Dropdown menu={{ items }} trigger={['click']}>
+            <Button
+              buttonStyle="secondary"
+              className="action-button"
+              data-test="bookmarks-button"
+              aria-label={t('Bookmarks')}
+              icon={<Icons.BookOutlined iconSize="m" />}
+            />
+          </Dropdown>
+        </span>
+      </Tooltip>
       {adding && (
         <AddBookmarkModal
           canAddReport={Boolean(bookmarks?.can_edit_report)}

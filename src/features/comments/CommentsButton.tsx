@@ -77,10 +77,16 @@ const Card = styled.div<{ focused: boolean; resolved: boolean }>`
 interface Props {
   dashboardId?: number;
   chartId?: number;
+  /** Icon only, with a tooltip (the dashboard header). */
+  compact?: boolean;
 }
 
 /** "Comments" button for a dashboard or chart, with the comments panel. */
-export default function CommentsButton({ dashboardId, chartId }: Props) {
+export default function CommentsButton({
+  dashboardId,
+  chartId,
+  compact = false,
+}: Props) {
   const { addDangerToast, addSuccessToast } = useToasts();
   const where: Where = useMemo(
     () => (dashboardId ? { dashboard_id: dashboardId } : { chart_id: chartId }),
@@ -283,11 +289,12 @@ export default function CommentsButton({ dashboardId, chartId }: Props) {
         onClick={() => setOpen(true)}
         data-test="comments-button"
         aria-label={t('Comments')}
+        tooltip={compact ? t('Comments') : undefined}
       >
         <Badge count={openCount} size="small" offset={[6, -4]}>
           <Icons.CommentOutlined iconSize="m" />
         </Badge>
-        {t('Comments')}
+        {!compact && t('Comments')}
       </Button>
       <Drawer
         title={t('Comments')}
