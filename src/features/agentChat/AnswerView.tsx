@@ -38,10 +38,14 @@ function Rows({ query }: { query: AgentQuery }) {
       rowKey={(_, i) => String(i)}
       data={query.rows.slice(0, MAX_ROWS)}
       usePagination={false}
+      // Scroll sideways rather than cut numbers off in a narrow panel.
+      scroll={{ x: 'max-content' }}
       columns={columns.map(name => ({
         title: name,
         key: name,
-        render: (_, row) => show(row[name]),
+        render: (_, row) => (
+          <span style={{ whiteSpace: 'nowrap' }}>{show(row[name])}</span>
+        ),
       }))}
     />
   );
