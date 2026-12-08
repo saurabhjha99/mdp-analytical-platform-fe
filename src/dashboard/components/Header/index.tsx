@@ -43,6 +43,7 @@ import {
   UnsavedChangesModal,
 } from '@superset-ui/core/components';
 import { findPermission } from 'src/utils/findPermission';
+import AskAgentButton from 'src/features/agentChat/AskAgentButton';
 import { useIsMobile } from 'src/hooks/useIsMobile';
 import { safeStringify } from 'src/utils/safeStringify';
 import Subject from 'src/types/Subject';
@@ -738,6 +739,9 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
   const rightPanelAdditionalItems = useMemo(
     () => (
       <div className="button-container">
+        {!editMode && !isEmbedded && (
+          <AskAgentButton dashboardId={dashboardInfo.id} />
+        )}
         {userCanSaveAs && (
           <div className="button-container" data-test="dashboard-edit-actions">
             {editMode && (
