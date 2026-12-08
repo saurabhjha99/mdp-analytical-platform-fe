@@ -33,8 +33,10 @@ import {
   AgentAnswer,
   askAgent,
   searchDashboards,
+  AgentStep,
 } from 'src/features/agentLog/ask';
 import AnswerView from 'src/features/agentChat/AnswerView';
+import ToolSteps from 'src/features/agentChat/ToolSteps';
 
 const Layout = styled.div`
   ${({ theme }) => css`
@@ -54,7 +56,7 @@ const Layout = styled.div`
 
 interface Turn {
   question: string;
-  steps: string[];
+  steps: AgentStep[];
   answer: AgentAnswer | null;
   error: string | null;
 }
@@ -89,11 +91,9 @@ export default function AgentAsk() {
           question: asked,
           conversation_id: conversation,
         },
-        step =>
+        steps =>
           setTurns(current =>
-            current.map((turn, i) =>
-              i === index ? { ...turn, steps: [...turn.steps, step] } : turn,
-            ),
+            current.map((turn, i) => (i === index ? { ...turn, steps } : turn)),
           ),
       );
       update(index, { answer });
@@ -182,11 +182,7 @@ export default function AgentAsk() {
           <div className="ask-panel" key={i} data-test="agent-turn">
             <Flex vertical gap="small">
               <Typography.Text strong>{turn.question}</Typography.Text>
-              {turn.steps.map((step, j) => (
-                <Typography.Text type="secondary" key={j}>
-                  {j + 1}. {step}
-                </Typography.Text>
-              ))}
+              <ToolSteps steps={turn.steps} done={Boolean(turn.answer)} />
               {!turn.answer && !turn.error && <Loading position="inline" />}
               {turn.error && <Alert type="error" message={turn.error} />}
               {turn.answer && <AnswerView answer={turn.answer} details />}
