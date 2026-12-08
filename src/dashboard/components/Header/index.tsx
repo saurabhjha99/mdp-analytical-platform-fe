@@ -179,9 +179,22 @@ const editButtonStyle = (theme: SupersetTheme) => css`
   color: ${theme.colorPrimary};
 `;
 
+// Every header action on one row: Ask AI, then the icon actions.
+const headerActionsStyle = (theme: SupersetTheme) => css`
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: ${theme.sizeUnit * 2}px;
+`;
+
 const actionButtonsStyle = (theme: SupersetTheme) => css`
   display: flex;
   align-items: center;
+  gap: ${theme.sizeUnit * 1.5}px;
+
+  .action-button {
+    margin: 0;
+  }
 
   .action-schedule-report {
     margin-left: ${theme.sizeUnit * 2}px;
@@ -738,7 +751,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
 
   const rightPanelAdditionalItems = useMemo(
     () => (
-      <div className="button-container">
+      <div className="button-container" css={headerActionsStyle}>
         {!editMode && !isEmbedded && (
           <AskAgentButton dashboardId={dashboardInfo.id} />
         )}
@@ -826,7 +839,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
           <div css={actionButtonsStyle}>
             {NavExtension && <NavExtension />}
             {canComment && !isEmbedded && !isMobile && dashboardInfo.id && (
-              <CommentsButton dashboardId={dashboardInfo.id} />
+              <CommentsButton dashboardId={dashboardInfo.id} compact />
             )}
             {userCanSubscribe && (
               <Button
@@ -836,9 +849,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
                 className="action-button"
                 icon={<Icons.MailOutlined iconSize="m" />}
                 aria-label={t('Subscribe')}
-              >
-                {t('Subscribe')}
-              </Button>
+                tooltip={t('Subscribe')}
+              />
             )}
             {userCanShare &&
               !isEmbedded &&
@@ -850,9 +862,8 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
                   className="action-button"
                   icon={<Icons.ShareAltOutlined iconSize="m" />}
                   aria-label={t('Share')}
-                >
-                  {t('Share')}
-                </Button>
+                  tooltip={t('Share')}
+                />
               )}
             {!isEmbedded && !isMobile && dashboardInfo.id && (
               <DashboardBookmarks dashboardId={dashboardInfo.id} />
@@ -868,6 +879,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
                 className="action-button"
                 css={editButtonStyle}
                 aria-label={t('Edit dashboard')}
+                icon={<Icons.EditOutlined iconSize="m" />}
               >
                 {t('Edit dashboard')}
               </Button>
