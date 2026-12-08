@@ -78,6 +78,8 @@ export default function BrandPanel({ name }: { name: string }) {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        min-height: 560px;
+        gap: 48px;
         padding: ${theme.sizeUnit * 12}px;
         border-radius: 24px;
         color: #fff;
