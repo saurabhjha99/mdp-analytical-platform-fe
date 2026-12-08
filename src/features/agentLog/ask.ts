@@ -29,6 +29,15 @@ export interface AgentQuery {
   rows: Record<string, unknown>[];
 }
 
+/** A filter value the agent proposes for the dashboard (ag18). */
+export interface AgentFilter {
+  filter_id: string;
+  filter: string;
+  kind: 'select' | 'time';
+  value: string[] | string | null;
+  column?: string;
+}
+
 export interface AgentAnswer {
   status: 'answered' | 'cannot_answer' | 'needs_clarification' | 'failed';
   text: string;
@@ -40,6 +49,7 @@ export interface AgentAnswer {
     y?: string[];
   } | null;
   queries: AgentQuery[];
+  apply_filters?: AgentFilter[];
   usage: {
     input_tokens: number;
     output_tokens: number;
@@ -163,8 +173,9 @@ export async function rateAnswer(
       endpoint: `/api/v1/agent/messages/${messageId}/feedback`,
       jsonPayload: { helpful, note },
     });
-    return (json as { result: { feedback: 1 | -1 | null; note: string | null } })
-      .result;
+    return (
+      json as { result: { feedback: 1 | -1 | null; note: string | null } }
+    ).result;
   } catch (response) {
     const error = await getClientErrorObject(response);
     throw new Error(error.message || error.error || String(response));
