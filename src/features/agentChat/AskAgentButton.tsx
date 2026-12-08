@@ -37,6 +37,7 @@ import {
   loadDashboardAgent,
 } from 'src/features/dashboardAgent/api';
 import AnswerView from './AnswerView';
+import FeedbackButtons from './FeedbackButtons';
 
 interface Turn {
   question: string;
@@ -223,6 +224,9 @@ export default function AskAgentButton({
               {!turn.answer && !turn.error && <Loading position="inline" />}
               {turn.error && <Alert type="error" message={turn.error} />}
               {turn.answer && <AnswerView answer={turn.answer} />}
+              {turn.answer?.message_id && (
+                <FeedbackButtons messageId={turn.answer.message_id} />
+              )}
             </Flex>
           ))}
           <div ref={end} />
