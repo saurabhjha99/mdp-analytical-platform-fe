@@ -197,7 +197,11 @@ function StepCard({ step }: { step: AgentStep }) {
   const [open, setOpen] = useState(false);
   const tool = step.tool ? TOOLS[step.tool] : undefined;
   const entries = Object.entries(step.arguments ?? {}).filter(
-    ([, v]) => v !== null && v !== undefined && v !== '',
+    ([, v]) =>
+      v !== null &&
+      v !== undefined &&
+      v !== '' &&
+      !(Array.isArray(v) && !v.length),
   );
   const expandable = entries.length > 0 || Boolean(step.error);
 
