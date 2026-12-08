@@ -186,15 +186,20 @@ function Details({
 export default function AgentLog() {
   const [days, setDays] = useState(7);
   const [status, setStatus] = useState<AnswerStatus | 'all'>('all');
+  const [rating, setRating] = useState<'up' | 'down' | 'all'>('all');
   const [log, setLog] = useState<Log | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<LogMessage | null>(null);
 
   const refresh = useCallback(() => {
-    loadLog(days, status === 'all' ? undefined : status)
+    loadLog(
+      days,
+      status === 'all' ? undefined : status,
+      rating === 'all' ? undefined : rating,
+    )
       .then(setLog)
       .catch(e => setError((e as Error).message));
-  }, [days, status]);
+  }, [days, status, rating]);
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -220,6 +225,11 @@ export default function AgentLog() {
           />
           <Kpi label={t('Failed')} value={summary.failed} />
           <Kpi label={t('Typical time')} value={seconds(summary.median_ms)} />
+          <Kpi
+            label={t('Rated helpful')}
+            value={summary.helpful}
+            note={t('Not helpful: %s', summary.not_helpful)}
+          />
           <Kpi
             label={t('Tokens')}
             value={thousands(summary.input_tokens + summary.output_tokens)}
@@ -310,6 +320,26 @@ export default function AgentLog() {
                 width: 70,
                 render: (_, m) => money(m.cost),
               },
+              {
+                title: t('Rating'),
+                key: 'feedback',
+                width: 140,
+                render: (_, m) =>
+                  m.feedback === null ? (
+                    '—'
+                  ) : (
+                    <Flex vertical>
+                      <Tag color={m.feedback === 1 ? 'success' : 'warning'}>
+                        {m.feedback === 1 ? t('Helpful') : t('Not helpful')}
+                      </Tag>
+                      {m.feedback_note && (
+                        <Typography.Text type="secondary">
+                          {m.feedback_note}
+                        </Typography.Text>
+                      )}
+                    </Flex>
+                  ),
+              },
             ]}
           />
         </div>
@@ -328,6 +358,22 @@ export default function AgentLog() {
             )}
           </Typography.Text>
           <Flex gap="small">
+            <div style={{ width: 150 }}>
+              <Select
+                ariaLabel={t('Rating')}
+                value={rating}
+                onChange={value => {
+                  setLog(null);
+                  setRating(value as 'up' | 'down' | 'all');
+                }}
+                options={[
+                  { value: 'all', label: t('Any rating') },
+                  { value: 'up', label: t('Helpful') },
+                  { value: 'down', label: t('Not helpful') },
+                ]}
+                sortComparator={() => 0}
+              />
+            </div>
             <div style={{ width: 170 }}>
               <Select
                 ariaLabel={t('Outcome')}

@@ -39,11 +39,15 @@ const LOG: Log = {
     median_ms: 4200,
     cost: null,
     people: 2,
+    helpful: 1,
+    not_helpful: 0,
   },
   today: { tokens: 3000, limit: 5000000 },
   messages: [
     {
       uuid: 'm1',
+      feedback: -1,
+      feedback_note: 'Wrong segment.',
       question: 'Which segment had the most orders?',
       status: 'answered',
       text: 'Cash had the most orders: 66599.',
@@ -135,4 +139,19 @@ test('filters by outcome', async () => {
 test('formats seconds', () => {
   expect(seconds(4249)).toBe('4.2 s');
   expect(seconds(null)).toBe('—');
+});
+
+test('shows ratings and filters by them', async () => {
+  render(<AgentLog />, { useRedux: true, useRouter: true });
+  expect(await screen.findByText('Wrong segment.')).toBeInTheDocument();
+  expect(screen.getByText('Rated helpful')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('combobox', { name: 'Rating' }));
+  await userEvent.click(await screen.findByTitle('Not helpful'));
+  await waitFor(() =>
+    expect(
+      fetchMock.callHistory
+        .calls()
+        .some(c => String(c.url).includes('feedback=down')),
+    ).toBe(true),
+  );
 });

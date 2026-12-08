@@ -151,3 +151,22 @@ export async function searchDashboards(
     throw new Error(error.message || error.error || String(response));
   }
 }
+
+/** Rate one of your answers (ag14); null clears the rating. */
+export async function rateAnswer(
+  messageId: string,
+  helpful: boolean | null,
+  note = '',
+): Promise<{ feedback: 1 | -1 | null; note: string | null }> {
+  try {
+    const { json } = await SupersetClient.put({
+      endpoint: `/api/v1/agent/messages/${messageId}/feedback`,
+      jsonPayload: { helpful, note },
+    });
+    return (json as { result: { feedback: 1 | -1 | null; note: string | null } })
+      .result;
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
+}
