@@ -95,7 +95,9 @@ interface ControlConfig {
 const categoricalSchemeRegistry = getCategoricalSchemeRegistry();
 const sequentialSchemeRegistry = getSequentialSchemeRegistry();
 
-export const PRIMARY_COLOR = { r: 0, g: 122, b: 135, a: 1 };
+// The platform violet: single-colour charts (Big Number trendlines and the
+// like) use it unless a chart picks its own.
+export const PRIMARY_COLOR = { r: 91, g: 71, b: 224, a: 1 };
 
 // input choices & options
 export const D3_FORMAT_OPTIONS = [
