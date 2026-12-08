@@ -37,7 +37,9 @@ export const show = (value: unknown) => {
 };
 
 function Rows({ query }: { query: AgentQuery }) {
-  const columns = Object.keys(query.rows[0] ?? {});
+  // Every row's keys, in first-seen order: later rows may add columns
+  // (a forecast's estimates have low and high, its actuals don't).
+  const columns = [...new Set(query.rows.flatMap(row => Object.keys(row)))];
   return (
     <Table<Record<string, unknown>>
       size={TableSize.Small}
@@ -139,6 +141,8 @@ export default function AnswerView({
       q => q.id === answer.chart?.query_id && q.rows.length,
     ) ?? answer.queries.find(q => q.rows.length);
   const { chart } = answer;
+  // Unlabelled figures only back the grounding check (plain-text answers).
+  const labelled = answer.figures.filter(f => f.label);
   const x = chart?.x;
   const y = chart?.y?.[0];
   const asBars =
@@ -153,11 +157,13 @@ export default function AnswerView({
             {STATUS[answer.status].label}
           </Tag>
         )}
-        <Typography.Text>{answer.text}</Typography.Text>
+        <Typography.Text style={{ whiteSpace: 'pre-line' }}>
+          {answer.text}
+        </Typography.Text>
       </Flex>
-      {answer.figures.length > 0 && (
+      {labelled.length > 0 && (
         <Flex gap={theme.sizeUnit} wrap="wrap">
-          {answer.figures.map(f => (
+          {labelled.map(f => (
             <Tag key={`${f.label}-${f.query_id}`}>
               {f.label}: {show(f.value)}
               {details ? ` (${f.query_id})` : ''}
