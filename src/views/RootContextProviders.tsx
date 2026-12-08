@@ -24,6 +24,7 @@ import { ReactRouter5Adapter } from 'use-query-params/adapters/react-router-5';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { DynamicPluginProvider } from 'src/components';
+import PlatformStyles from 'src/features/brand/PlatformStyles';
 import { EmbeddedUiConfigProvider } from 'src/components/UiConfigContext';
 import { SupersetThemeProvider } from 'src/theme/ThemeProvider';
 import { ThemeController } from 'src/theme/ThemeController';
@@ -43,6 +44,7 @@ export const RootContextProviders: React.FC<{ children?: React.ReactNode }> = ({
 
   return (
     <SupersetThemeProvider themeController={themeController}>
+      <PlatformStyles />
       <ReduxProvider store={store}>
         {/* @ts-expect-error react-dnd types not updated for React 18 */}
         <DndProvider backend={HTML5Backend}>
