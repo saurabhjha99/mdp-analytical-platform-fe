@@ -48,6 +48,7 @@ import {
   StyledLabel,
 } from './styles';
 import { brandName } from 'src/utils/brand';
+import BrandPanel from './BrandPanel';
 
 type OAuthProvider = {
   name: string;
@@ -170,10 +171,27 @@ export default function Login() {
         align="center"
         data-test="login-form"
         css={css`
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+          gap: ${theme.sizeUnit * 10}px;
           width: 100%;
-          height: calc(100vh - 200px);
+          max-width: 1180px;
+          min-height: calc(100vh - 140px);
+          margin: 0 auto;
+          padding: ${theme.sizeUnit * 8}px;
+          box-sizing: border-box;
+          & > .ant-card {
+            justify-self: center;
+            align-self: center;
+            margin-top: 0;
+            box-shadow: 0 18px 48px rgba(30, 27, 75, 0.1);
+          }
+          @media (max-width: 960px) {
+            grid-template-columns: 1fr;
+          }
         `}
       >
+        <BrandPanel name={brandName()} />
         <StyledCard
           padded
           title={
