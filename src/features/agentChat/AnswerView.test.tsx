@@ -16,7 +16,8 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { show } from './AnswerView';
+import { render, screen } from 'spec/helpers/testing-library';
+import AnswerView, { show } from './AnswerView';
 
 test('formats numbers, including numbers sent as text', () => {
   expect(show(169602946.37)).toBe((169602946.37).toLocaleString());
@@ -28,8 +29,6 @@ test('formats numbers, including numbers sent as text', () => {
 });
 
 test('shows labelled figures only, keeps line breaks and every column', () => {
-  const { render, screen } = jest.requireActual('spec/helpers/testing-library');
-  const AnswerView = jest.requireActual('./AnswerView').default;
   render(
     <AnswerView
       answer={{
