@@ -1,0 +1,145 @@
+/**
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+import fetchMock from 'fetch-mock';
+import { SupersetClient } from '@superset-ui/core';
+import {
+  render,
+  screen,
+  userEvent,
+  waitFor,
+} from 'spec/helpers/testing-library';
+import AskAgentButton from './AskAgentButton';
+
+const AGENT = {
+  dashboard: { id: 11, uuid: 'd', title: 'Trading Desk' },
+  enabled: true,
+  name: 'Trading desk agent',
+  instructions: '',
+  sample_questions: ['Which segment has the most orders?'],
+  datasets: [],
+  can_edit: false,
+};
+
+const ANSWER = {
+  status: 'answered',
+  text: 'Cash had the most orders: 66,599.',
+  figures: [{ label: 'Cash orders', value: 66599, query_id: 'q1' }],
+  chart: { type: 'bar', query_id: 'q1', x: 'segment', y: ['orders'] },
+  queries: [
+    {
+      id: 'q1',
+      tool: 'query_dataset',
+      arguments: {},
+      row_count: 2,
+      rows: [
+        { segment: 'Cash', orders: 66599 },
+        { segment: 'F&O', orders: 46256 },
+      ],
+    },
+  ],
+  usage: {
+    input_tokens: 1,
+    output_tokens: 1,
+    model: 'm',
+    milliseconds: 1,
+    tool_calls: 1,
+  },
+  error: null,
+  conversation_id: 'conv-1',
+};
+
+const stream = (...events: [string, unknown][]) =>
+  events
+    .map(([type, data]) => `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`)
+    .join('');
+
+const withAgents = { user: { roles: { Gamma: [['can_read', 'Agents']] } } };
+const without = { user: { roles: { Gamma: [['can_read', 'Dashboard']] } } };
+
+beforeEach(() => {
+  fetchMock.removeRoutes().clearHistory();
+  jest.spyOn(SupersetClient, 'getCSRFToken').mockResolvedValue('token');
+  fetchMock.get('glob:*/api/v1/dashboard_agent/11', { result: AGENT });
+});
+afterEach(() => jest.restoreAllMocks());
+
+test('shows nothing without the Agents permission', async () => {
+  render(<AskAgentButton dashboardId={11} />, {
+    useRedux: true,
+    initialState: without,
+  });
+  await new Promise(r => setTimeout(r, 50));
+  expect(screen.queryByTestId('ask-agent-button')).not.toBeInTheDocument();
+  expect(fetchMock.callHistory.calls()).toHaveLength(0);
+});
+
+test('shows nothing when the dashboard agent is off', async () => {
+  fetchMock.removeRoutes();
+  fetchMock.get('glob:*/api/v1/dashboard_agent/11', {
+    result: { ...AGENT, enabled: false },
+  });
+  render(<AskAgentButton dashboardId={11} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await waitFor(() => expect(fetchMock.callHistory.calls()).toHaveLength(1));
+  expect(screen.queryByTestId('ask-agent-button')).not.toBeInTheDocument();
+});
+
+test('asks a sample question, streams and shows the answer as bars, then follows up', async () => {
+  fetchMock.post(
+    'glob:*/api/v1/agent/ask',
+    stream(
+      ['step', { type: 'step', text: 'Querying orders by segment' }],
+      ['answer', { type: 'answer', answer: ANSWER }],
+    ),
+  );
+  render(<AskAgentButton dashboardId={11} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await userEvent.click(await screen.findByTestId('ask-agent-button'));
+  expect(await screen.findByText('Trading desk agent')).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Which segment has the most orders?' }),
+  );
+  expect(await screen.findByText(ANSWER.text)).toBeInTheDocument();
+  expect(screen.getByRole('list', { name: 'Chart' })).toBeInTheDocument();
+  expect(screen.getByText('46,256')).toBeInTheDocument();
+  expect(screen.queryByText('Answered')).not.toBeInTheDocument();
+
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Your question' }),
+    'And on NSE?',
+  );
+  await userEvent.click(screen.getAllByRole('button', { name: 'Ask' }).at(-1)!);
+  await waitFor(() =>
+    expect(fetchMock.callHistory.calls('glob:*/api/v1/agent/ask')).toHaveLength(
+      2,
+    ),
+  );
+  const body = JSON.parse(
+    String(fetchMock.callHistory.lastCall()?.options.body),
+  );
+  expect(body).toEqual({
+    dashboard_id: 11,
+    question: 'And on NSE?',
+    conversation_id: 'conv-1',
+  });
+});

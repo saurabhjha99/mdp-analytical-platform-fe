@@ -26,19 +26,15 @@ import {
   Flex,
   Input,
   Loading,
-  Table,
-  Tag,
   Typography,
 } from '@superset-ui/core/components';
-import { TableSize } from '@superset-ui/core/components/Table';
 import SubMenu from 'src/features/home/SubMenu';
 import {
   AgentAnswer,
-  AgentQuery,
   askAgent,
   searchDashboards,
 } from 'src/features/agentLog/ask';
-import { seconds, STATUS, thousands } from '.';
+import AnswerView from 'src/features/agentChat/AnswerView';
 
 const Layout = styled.div`
   ${({ theme }) => css`
@@ -61,72 +57,6 @@ interface Turn {
   steps: string[];
   answer: AgentAnswer | null;
   error: string | null;
-}
-
-function Rows({ query }: { query: AgentQuery }) {
-  const columns = Object.keys(query.rows[0] ?? {});
-  return (
-    <Table<Record<string, unknown>>
-      size={TableSize.Small}
-      rowKey={(_, i) => String(i)}
-      data={query.rows.slice(0, 20)}
-      usePagination={false}
-      columns={columns.map(name => ({
-        title: name,
-        key: name,
-        render: (_, row) => String(row[name] ?? ''),
-      }))}
-    />
-  );
-}
-
-function Answer({ answer }: { answer: AgentAnswer }) {
-  const shown =
-    answer.queries.find(
-      q => q.id === answer.chart?.query_id && q.rows.length,
-    ) ?? answer.queries.find(q => q.rows.length);
-  return (
-    <Flex vertical gap="small">
-      <Flex gap="small" align="center" wrap>
-        <Tag color={STATUS[answer.status].color}>
-          {STATUS[answer.status].label}
-        </Tag>
-        <Typography.Text>{answer.text}</Typography.Text>
-      </Flex>
-      {answer.figures.length > 0 && (
-        <Flex gap="small" wrap>
-          {answer.figures.map(f => (
-            <Tag key={`${f.label}-${f.query_id}`}>
-              {f.label}:{' '}
-              {typeof f.value === 'number' ? thousands(f.value) : f.value} (
-              {f.query_id})
-            </Tag>
-          ))}
-        </Flex>
-      )}
-      {answer.error && <Alert type="warning" message={answer.error} />}
-      {shown && <Rows query={shown} />}
-      {answer.queries.map(q => (
-        <Typography.Text type="secondary" key={q.id}>
-          {q.id} · {q.tool} ·{' '}
-          <Typography.Text code style={{ wordBreak: 'break-word' }}>
-            {JSON.stringify(q.arguments.request ?? q.arguments)}
-          </Typography.Text>{' '}
-          · {t('%s rows', q.row_count)}
-        </Typography.Text>
-      ))}
-      <Typography.Text type="secondary">
-        {t(
-          '%s · %s tokens in, %s out · %s · %s tool calls',
-          answer.usage.model,
-          thousands(answer.usage.input_tokens),
-          thousands(answer.usage.output_tokens),
-          seconds(answer.usage.milliseconds),
-          answer.usage.tool_calls,
-        )}
-      </Typography.Text>
-    </Flex>
-  );
 }
 
 /** Admins ask a dashboard's agent and watch each step (ag08). */
@@ -259,7 +189,7 @@ export default function AgentAsk() {
               ))}
               {!turn.answer && !turn.error && <Loading position="inline" />}
               {turn.error && <Alert type="error" message={turn.error} />}
-              {turn.answer && <Answer answer={turn.answer} />}
+              {turn.answer && <AnswerView answer={turn.answer} details />}
             </Flex>
           </div>
         ))}
