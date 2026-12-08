@@ -98,7 +98,20 @@ test('streams the steps and shows the answer, then asks follow-ups in the same c
   fetchMock.post(
     'glob:*/api/v1/agent/ask',
     stream(
-      ['step', { type: 'step', text: 'Querying orders by segment' }],
+      [
+        'step',
+        {
+          type: 'step',
+          id: 'c1',
+          text: 'Querying orders by segment',
+          tool: 'query_dataset',
+          arguments: { metrics: ['orders'], columns: ['segment'] },
+        },
+      ],
+      [
+        'tool_done',
+        { type: 'tool_done', id: 'c1', ok: true, rows: 2, milliseconds: 420 },
+      ],
       ['answer', { type: 'answer', answer: ANSWER }],
     ),
   );
@@ -108,10 +121,16 @@ test('streams the steps and shows the answer, then asks follow-ups in the same c
     'Which segment had the most orders?',
   );
   await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-  expect(
-    await screen.findByText('1. Querying orders by segment'),
-  ).toBeInTheDocument();
   expect(await screen.findByText(ANSWER.text)).toBeInTheDocument();
+  // The tool calls fold into one line under a finished answer.
+  await userEvent.click(screen.getByRole('button', { name: /Used 1 tool/ }));
+  expect(screen.getByText('Querying orders by segment')).toBeInTheDocument();
+  expect(screen.getByText('2 rows · 0.42s')).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('button', { name: /Querying orders by segment/ }),
+  );
+  expect(screen.getByText('Group by')).toBeInTheDocument();
+  expect(screen.getByText('segment')).toBeInTheDocument();
   expect(screen.getByText('Cash orders: 66,599 (q1)')).toBeInTheDocument();
   expect(screen.getByText('F&O')).toBeInTheDocument();
   const first = JSON.parse(

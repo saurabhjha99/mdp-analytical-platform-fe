@@ -16,7 +16,8 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { css, useTheme } from '@apache-superset/core/theme';
+import { css } from '@apache-superset/core/theme';
+import { ai, aiGradient } from './aiTheme';
 
 /** The sparkle mark used for the AI agent (button, panel, answers). */
 export function AiSparkle({ size = 16 }: { size?: number }) {
@@ -35,9 +36,14 @@ export function AiSparkle({ size = 16 }: { size?: number }) {
   );
 }
 
-/** The agent's round avatar: the sparkle on the brand gradient. */
-export function AiAvatar({ size = 32 }: { size?: number }) {
-  const theme = useTheme();
+/** The agent's avatar: the sparkle on the AI gradient, with a soft glow. */
+export function AiAvatar({
+  size = 32,
+  ring = false,
+}: {
+  size?: number;
+  ring?: boolean;
+}) {
   return (
     <span
       css={css`
@@ -47,14 +53,11 @@ export function AiAvatar({ size = 32 }: { size?: number }) {
         justify-content: center;
         width: ${size}px;
         height: ${size}px;
-        border-radius: 50%;
-        color: ${theme.colorWhite};
-        background: linear-gradient(
-          135deg,
-          ${theme.colorPrimary},
-          ${theme.colorPrimaryActive}
-        );
-        box-shadow: 0 2px 8px ${theme.colorPrimaryBorder};
+        border-radius: ${Math.round(size * 0.32)}px;
+        color: #fff;
+        background: ${aiGradient};
+        box-shadow: 0 4px 14px ${ai.glow}
+          ${ring ? `, 0 0 0 3px rgba(255, 255, 255, 0.18)` : ''};
       `}
     >
       <AiSparkle size={Math.round(size * 0.55)} />
