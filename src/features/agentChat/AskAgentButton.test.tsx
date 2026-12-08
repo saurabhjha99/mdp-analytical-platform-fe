@@ -62,6 +62,7 @@ const ANSWER = {
   },
   error: null,
   conversation_id: 'conv-1',
+  message_id: 'msg-1',
 };
 
 const stream = (...events: [string, unknown][]) =>
@@ -142,4 +143,36 @@ test('asks a sample question, streams and shows the answer as bars, then follows
     question: 'And on NSE?',
     conversation_id: 'conv-1',
   });
+});
+
+test('rates an answer, with a note when it was not helpful', async () => {
+  fetchMock.post(
+    'glob:*/api/v1/agent/ask',
+    stream(['answer', { type: 'answer', answer: ANSWER }]),
+  );
+  fetchMock.put('glob:*/api/v1/agent/messages/msg-1/feedback', {
+    result: { feedback: -1, note: null },
+  });
+  render(<AskAgentButton dashboardId={11} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await userEvent.click(await screen.findByTestId('ask-agent-button'));
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Which segment has the most orders?' }),
+  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Not helpful' }));
+  expect(await screen.findByText('Thanks')).toBeInTheDocument();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'What was wrong?' }),
+    'Wrong segment',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+  await waitFor(() =>
+    expect(
+      fetchMock.callHistory.calls('glob:*/api/v1/agent/messages/msg-1/feedback'),
+    ).toHaveLength(2),
+  );
+  const last = JSON.parse(String(fetchMock.callHistory.lastCall()?.options.body));
+  expect(last).toEqual({ helpful: false, note: 'Wrong segment' });
 });

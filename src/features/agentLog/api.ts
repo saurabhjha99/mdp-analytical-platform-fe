@@ -36,10 +36,14 @@ export interface LogSummary {
   median_ms: number | null;
   cost: number | null;
   people: number;
+  helpful: number;
+  not_helpful: number;
 }
 
 export interface LogMessage {
   uuid: string;
+  feedback: 1 | -1 | null;
+  feedback_note: string | null;
   question: string;
   status: AnswerStatus;
   text: string;
@@ -88,9 +92,14 @@ async function call<T>(request: () => Promise<{ json: unknown }>): Promise<T> {
   }
 }
 
-export const loadLog = async (days: number, status?: AnswerStatus) => {
+export const loadLog = async (
+  days: number,
+  status?: AnswerStatus,
+  feedback?: 'up' | 'down',
+) => {
   const params = new URLSearchParams({ days: String(days) });
   if (status) params.set('status', status);
+  if (feedback) params.set('feedback', feedback);
   return (
     await call<{ result: AgentLog }>(() =>
       SupersetClient.get({ endpoint: `${BASE}/?${params}` }),
