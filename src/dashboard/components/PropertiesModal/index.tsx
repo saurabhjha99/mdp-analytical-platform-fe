@@ -64,6 +64,13 @@ import { AsyncModeOverride } from 'src/utils/asyncMode';
 import { StandardModal, useModalValidation } from 'src/components/Modal';
 import { validateRefreshFrequency } from '../RefreshFrequency';
 import {
+  agentChange,
+  DashboardAgent,
+  loadDashboardAgent,
+  saveDashboardAgent,
+} from 'src/features/dashboardAgent/api';
+import AgentSection from './sections/AgentSection';
+import {
   BasicInfoSection,
   AccessSection,
   StylingSection,
@@ -154,6 +161,18 @@ const PropertiesModal = ({
   const [refreshFrequency, setRefreshFrequency] = useState(0);
   const [asyncMode, setAsyncMode] = useState<AsyncModeOverride>('default');
   const [selectedThemeId, setSelectedThemeId] = useState<number | null>(null);
+  // The dashboard's agent (ag11): saved with the modal, through its own API.
+  const [agent, setAgent] = useState<DashboardAgent | null>(null);
+  const savedAgent = useRef<DashboardAgent | null>(null);
+  useEffect(() => {
+    if (!show || !dashboardId) return;
+    loadDashboardAgent(dashboardId)
+      .then(found => {
+        savedAgent.current = found;
+        setAgent(found);
+      })
+      .catch(() => setAgent(null));
+  }, [show, dashboardId]);
   const [showChartTimestamps, setShowChartTimestamps] = useState(false);
   const [themes, setThemes] = useState<
     Array<{
@@ -361,6 +380,22 @@ const PropertiesModal = ({
     } catch (error) {
       addDangerToast(t('JSON metadata is invalid!'));
       return;
+    }
+
+    if (agent && savedAgent.current && agent.can_edit) {
+      const change = agentChange(savedAgent.current, agent);
+      if (Object.keys(change).length) {
+        saveDashboardAgent(dashboardId, change)
+          .then(saved => {
+            savedAgent.current = saved;
+            setAgent(saved);
+          })
+          .catch((ex: Error) =>
+            addDangerToast(
+              t('The agent settings weren’t saved: %s', ex.message),
+            ),
+          );
+      }
     }
 
     const colorNamespace = getColorNamespace(metadata?.color_namespace);
@@ -886,6 +921,24 @@ const PropertiesModal = ({
                         value={asyncMode}
                         onChange={setAsyncMode}
                       />
+                    ),
+                  },
+                ]
+              : []),
+            ...(agent?.can_edit
+              ? [
+                  {
+                    key: 'agent',
+                    label: (
+                      <CollapseLabelInModal
+                        title={t('Agent')}
+                        subtitle={t('Let viewers ask this dashboard questions')}
+                        validateCheckStatus
+                        testId="agent-section"
+                      />
+                    ),
+                    children: (
+                      <AgentSection agent={agent} onChange={setAgent} />
                     ),
                   },
                 ]
