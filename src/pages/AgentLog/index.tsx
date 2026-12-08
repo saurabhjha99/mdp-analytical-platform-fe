@@ -32,6 +32,7 @@ import {
 } from '@superset-ui/core/components';
 import { TableSize } from '@superset-ui/core/components/Table';
 import SubMenu from 'src/features/home/SubMenu';
+import { seconds, STATUS, thousands } from 'src/features/agentLog/format';
 import {
   AgentLog as Log,
   AnswerStatus,
@@ -77,18 +78,8 @@ const RANGES = [
   { value: 90, label: t('Last 90 days') },
 ];
 
-export const STATUS: Record<AnswerStatus, { label: string; color: string }> = {
-  answered: { label: t('Answered'), color: 'success' },
-  cannot_answer: { label: t("Couldn't answer"), color: 'default' },
-  needs_clarification: { label: t('Asked to clarify'), color: 'processing' },
-  failed: { label: t('Failed'), color: 'error' },
-};
+export { seconds, STATUS, thousands };
 
-export const seconds = (ms: number | null | undefined) =>
-  ms === null || ms === undefined || Number.isNaN(ms)
-    ? '—'
-    : `${(Math.round(ms / 100) / 10).toFixed(1)} s`;
-export const thousands = (n: number) => n.toLocaleString();
 const money = (n: number | null) => (n === null ? '—' : n.toFixed(2));
 const when = (iso: string) => new Date(`${iso}Z`).toLocaleString();
 const percent = (part: number, whole: number) =>
