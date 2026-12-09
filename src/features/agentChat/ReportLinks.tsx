@@ -44,6 +44,14 @@ const List = styled.ul`
         border-color: ${ai.violet};
         color: ${ai.violet};
       }
+      &.answered-from {
+        border-color: ${ai.violet};
+        background: ${ai.tint};
+        .kind {
+          color: ${ai.violet};
+          font-weight: 600;
+        }
+      }
     }
     .kind {
       margin-left: auto;
@@ -61,7 +69,10 @@ export default function ReportLinks({ reports }: { reports: AgentReport[] }) {
       <List>
         {reports.map(report => (
           <li key={`${report.kind}-${report.id}`}>
-            <a href={makeUrl(report.url)}>
+            <a
+              href={makeUrl(report.url)}
+              className={report.answered_from ? 'answered-from' : undefined}
+            >
               {report.kind === 'dashboard' ? (
                 <Icons.DashboardOutlined iconSize="m" iconColor={ai.violet} />
               ) : (
@@ -69,7 +80,11 @@ export default function ReportLinks({ reports }: { reports: AgentReport[] }) {
               )}
               <span>{report.title}</span>
               <span className="kind">
-                {report.kind === 'dashboard' ? t('Dashboard') : t('Chart')}
+                {report.answered_from
+                  ? t('Answered from this chart')
+                  : report.kind === 'dashboard'
+                    ? t('Dashboard')
+                    : t('Chart')}
               </span>
             </a>
           </li>
