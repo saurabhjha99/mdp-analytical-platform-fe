@@ -119,7 +119,12 @@ export const parseEvents = (
  * off, no access, today's limit spent).
  */
 export async function askAgent(
-  body: { dashboard_id: number; question: string; conversation_id?: string },
+  body: {
+    dashboard_id?: number;
+    chart_id?: number;
+    question: string;
+    conversation_id?: string;
+  },
   onSteps: (steps: AgentStep[]) => void,
 ): Promise<AgentAnswer> {
   let steps: AgentStep[] = [];
@@ -269,4 +274,23 @@ export async function discardProposal(id: string): Promise<void> {
   await SupersetClient.post({
     endpoint: `/api/v1/agent/proposals/${id}/discard`,
   });
+}
+
+export interface ChartAgent {
+  available: boolean;
+  reason: string | null;
+  sample_questions: string[];
+}
+
+/** Whether Ask AI can answer about one chart, and what to suggest asking. */
+export async function loadChartAgent(chartId: number): Promise<ChartAgent> {
+  try {
+    const { json } = await SupersetClient.get({
+      endpoint: `/api/v1/agent/chart/${chartId}`,
+    });
+    return (json as { result: ChartAgent }).result;
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
 }

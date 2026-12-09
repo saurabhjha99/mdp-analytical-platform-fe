@@ -159,9 +159,13 @@ test('rates an answer, with a note when it was not helpful', async () => {
   });
   await userEvent.click(await screen.findByTestId('ask-agent-button'));
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Which segment has the most orders?' }),
+    await screen.findByRole('button', {
+      name: 'Which segment has the most orders?',
+    }),
   );
-  await userEvent.click(await screen.findByRole('button', { name: 'Not helpful' }));
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Not helpful' }),
+  );
   expect(await screen.findByText('Thanks')).toBeInTheDocument();
   await userEvent.type(
     screen.getByRole('textbox', { name: 'What was wrong?' }),
@@ -170,9 +174,89 @@ test('rates an answer, with a note when it was not helpful', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() =>
     expect(
-      fetchMock.callHistory.calls('glob:*/api/v1/agent/messages/msg-1/feedback'),
+      fetchMock.callHistory.calls(
+        'glob:*/api/v1/agent/messages/msg-1/feedback',
+      ),
     ).toHaveLength(2),
   );
-  const last = JSON.parse(String(fetchMock.callHistory.lastCall()?.options.body));
+  const last = JSON.parse(
+    String(fetchMock.callHistory.lastCall()?.options.body),
+  );
   expect(last).toEqual({ helpful: false, note: 'Wrong segment' });
+});
+
+test('in the chart editor, asks about the open chart and offers to apply proposals there', async () => {
+  fetchMock.get('glob:*/api/v1/agent/chart/141', {
+    result: {
+      available: true,
+      reason: null,
+      sample_questions: ['Add month-on-month change'],
+    },
+  });
+  fetchMock.post(
+    'glob:*/api/v1/agent/ask',
+    stream([
+      'answer',
+      {
+        type: 'answer',
+        answer: {
+          ...ANSWER,
+          text: 'This adds the change against a month earlier.',
+          proposals: [
+            {
+              id: 'p-1',
+              kind: 'change',
+              chart_id: 141,
+              dataset_id: 27,
+              title: 'Weekly turnover',
+              summary: 'compare with 1 month ago (percentage)',
+              viz_type: 'echarts_timeseries_line',
+              form_data: {},
+              query_id: 'q1',
+            },
+          ],
+        },
+      },
+    ]),
+  );
+  render(<AskAgentButton chartId={141} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await userEvent.click(await screen.findByTestId('ask-agent-button'));
+  expect(screen.getByText('Chart assistant')).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Add month-on-month change' }),
+  );
+  expect(
+    await screen.findByRole('button', { name: 'Apply in editor' }),
+  ).toBeInTheDocument();
+  const body = JSON.parse(
+    String(
+      fetchMock.callHistory.lastCall('glob:*/api/v1/agent/ask')?.options.body,
+    ),
+  );
+  expect(body).toEqual({
+    chart_id: 141,
+    question: 'Add month-on-month change',
+  });
+  expect(
+    fetchMock.callHistory.calls('glob:*/api/v1/dashboard_agent/*'),
+  ).toHaveLength(0);
+});
+
+test('in the chart editor, shows nothing when the chart is not ready for AI', async () => {
+  fetchMock.get('glob:*/api/v1/agent/chart/142', {
+    result: {
+      available: false,
+      reason: "This chart's data isn't approved for AI.",
+      sample_questions: [],
+    },
+  });
+  render(<AskAgentButton chartId={142} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await waitFor(() => expect(fetchMock.callHistory.calls()).toHaveLength(1));
+  expect(screen.queryByTestId('ask-agent-button')).not.toBeInTheDocument();
 });

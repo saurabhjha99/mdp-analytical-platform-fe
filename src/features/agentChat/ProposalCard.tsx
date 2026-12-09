@@ -23,7 +23,7 @@ import { Alert } from '@apache-superset/core/components';
 import { Button, Flex, Tag, Typography } from '@superset-ui/core/components';
 import { Icons } from '@superset-ui/core/components/Icons';
 import { postFormData } from 'src/explore/exploreUtils/formData';
-import { openInNewTab } from 'src/utils/navigationUtils';
+import { navigateTo, openInNewTab } from 'src/utils/navigationUtils';
 import {
   AgentProposal,
   AgentQuery,
@@ -56,14 +56,18 @@ const SAVED_AS: Record<SavedProposal['saved_as'], string> = {
 /**
  * A chart change or new chart the agent proposes (ag21): what changes, the
  * preview numbers, and Save / Open in editor / Discard. Nothing is saved
- * until the person presses Save.
+ * until the person presses Save. In the chart editor (ag22) the editor action
+ * is "Apply in editor": the proposal loads into the open editor, whose own
+ * Save (overwrite or Save as) does the saving.
  */
 export default function ProposalCard({
   proposal,
   preview,
+  inEditor = false,
 }: {
   proposal: AgentProposal;
   preview?: AgentQuery;
+  inEditor?: boolean;
 }) {
   const theme = useTheme();
   const [state, setState] = useState<'open' | 'saving' | 'saved' | 'discarded'>(
@@ -100,7 +104,9 @@ export default function ProposalCard({
         proposal.chart_id ?? undefined,
       );
       const chart = proposal.chart_id ? `&slice_id=${proposal.chart_id}` : '';
-      openInNewTab(`/explore/?form_data_key=${key}${chart}`);
+      const url = `/explore/?form_data_key=${key}${chart}`;
+      if (inEditor) navigateTo(url, { assign: true });
+      else openInNewTab(url);
     } catch {
       setError(t('The chart editor could not open this proposal.'));
     }
@@ -149,7 +155,7 @@ export default function ProposalCard({
             {t('Save')}
           </Button>
           <Button buttonStyle="secondary" onClick={openInEditor}>
-            {t('Open in editor')}
+            {inEditor ? t('Apply in editor') : t('Open in editor')}
           </Button>
           <Button buttonStyle="link" onClick={discard}>
             {t('Discard')}

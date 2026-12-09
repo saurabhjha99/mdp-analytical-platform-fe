@@ -70,6 +70,7 @@ import { ReportObject } from 'src/features/reports/types';
 import { User, isUserWithPermissionsAndRoles } from 'src/types/bootstrapTypes';
 import { canOverwriteSlice } from 'src/explore/exploreUtils/canOverwriteSlice';
 import { selectIsChartVersionPreviewActive } from 'src/features/versionHistory/reducer';
+import AskAgentButton from 'src/features/agentChat/AskAgentButton';
 import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsMenu';
 import { useExploreMetadataBar } from './useExploreMetadataBar';
 import AnalyzeInExcelHost from 'src/features/excel/AnalyzeInExcelHost';
@@ -424,16 +425,22 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     }),
   );
 
+  const chartId = slice?.slice_id;
   const canComment =
-    !!slice?.slice_id &&
+    !!chartId &&
     findPermission('can_read', 'Comment', getBootstrapData().user?.roles);
 
   const rightPanelAdditionalItems = useMemo(
     () => (
       <>
-        {canComment && slice?.slice_id && (
+        {chartId && !isVersionPreviewActive && (
           <span style={{ marginRight: 8 }}>
-            <CommentsButton chartId={slice.slice_id} />
+            <AskAgentButton chartId={chartId} />
+          </span>
+        )}
+        {canComment && chartId && (
+          <span style={{ marginRight: 8 }}>
+            <CommentsButton chartId={chartId} />
           </span>
         )}
         {canSetAlert && (
@@ -498,7 +505,7 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
       isVersionPreviewActive,
       saveDisabled,
       showModal,
-      slice?.slice_id,
+      chartId,
     ],
   );
 
