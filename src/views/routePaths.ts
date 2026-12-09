@@ -55,6 +55,7 @@ export const RoutePaths = {
   WRITEBACK: '/writeback/list/',
   AGENT_LOG: '/agentlog/',
   AGENT_ASK: '/agentlog/ask/',
+  ASK_REPORTS: '/ask/',
   TASKS: '/tasks/list/',
   SQLLAB: '/sqllab/',
   USER_INFO: '/user_info/',
