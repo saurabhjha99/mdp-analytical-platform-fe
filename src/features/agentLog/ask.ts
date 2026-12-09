@@ -41,6 +41,25 @@ export interface AgentStep {
   error?: string | null;
 }
 
+/** A chart change or new chart the agent proposes; saved only on request (ag20). */
+export interface AgentProposal {
+  id?: string;
+  kind: 'change' | 'new';
+  chart_id: number | null;
+  dataset_id: number;
+  title: string;
+  summary: string;
+  viz_type: string;
+  form_data: Record<string, unknown>;
+  query_id: string;
+}
+
+export interface SavedProposal {
+  saved_as: 'in_place' | 'copy' | 'new';
+  chart_id: number;
+  url: string;
+}
+
 /** A filter value the agent proposes for the dashboard (ag18). */
 export interface AgentFilter {
   filter_id: string;
@@ -62,6 +81,7 @@ export interface AgentAnswer {
   } | null;
   queries: AgentQuery[];
   apply_filters?: AgentFilter[];
+  proposals?: AgentProposal[];
   usage: {
     input_tokens: number;
     output_tokens: number;
@@ -230,4 +250,23 @@ export async function rateAnswer(
     const error = await getClientErrorObject(response);
     throw new Error(error.message || error.error || String(response));
   }
+}
+
+/** Save a proposal: in place if you can edit the chart, else as your copy. */
+export async function saveProposal(id: string): Promise<SavedProposal> {
+  try {
+    const { json } = await SupersetClient.post({
+      endpoint: `/api/v1/agent/proposals/${id}/save`,
+    });
+    return (json as { result: SavedProposal }).result;
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
+}
+
+export async function discardProposal(id: string): Promise<void> {
+  await SupersetClient.post({
+    endpoint: `/api/v1/agent/proposals/${id}/discard`,
+  });
 }
