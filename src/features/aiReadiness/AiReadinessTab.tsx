@@ -36,6 +36,7 @@ import {
 } from '@superset-ui/core/components';
 import { TableSize } from '@superset-ui/core/components/Table';
 import { useToasts } from 'src/components/MessageToasts/withToasts';
+import { openInNewTab } from 'src/utils/navigationUtils';
 import {
   addVerifiedAnswer,
   AiField,
@@ -269,6 +270,14 @@ export default function AiReadinessTab({ datasetId }: AiReadinessTabProps) {
           {data.ready ? t('Ready') : t('Not ready')}
         </Tag>
         <Flex gap={theme.sizeUnit * 2} style={{ marginLeft: 'auto' }}>
+          {data.approved && !dirty && (
+            <Button
+              buttonStyle="link"
+              onClick={() => openInNewTab(`/ask/?dataset=${datasetId}`)}
+            >
+              {t('Ask about this dataset')}
+            </Button>
+          )}
           <Button buttonStyle="secondary" loading={drafting} onClick={draft}>
             {t('Draft with AI')}
           </Button>

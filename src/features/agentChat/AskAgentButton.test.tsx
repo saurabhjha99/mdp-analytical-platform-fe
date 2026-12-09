@@ -360,3 +360,54 @@ test('on the Ask reports page, says so without the Agents permission', async () 
   ).toBeInTheDocument();
   expect(fetchMock.callHistory.calls()).toHaveLength(0);
 });
+
+test('on the Ask reports page, a dataset link pins the questions to that dataset', async () => {
+  window.history.pushState({}, '', '/ask/?dataset=40');
+  fetchMock.get('glob:*/api/v1/agent/reports', {
+    result: { available: true, reason: null, sample_questions: [] },
+  });
+  fetchMock.get('glob:*/api/v1/agent/datasets', {
+    result: [
+      { id: 27, name: 'cm_trades', description: '' },
+      { id: 40, name: 'c360_clients', description: '' },
+    ],
+  });
+  fetchMock.post(
+    'glob:*/api/v1/agent/ask',
+    stream(['answer', { type: 'answer', answer: ANSWER }]),
+  );
+  render(<AskAgentButton reports />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  expect(
+    await screen.findByText(
+      'Online · answers from c360_clients only, with your access',
+    ),
+  ).toBeInTheDocument();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Your question' }),
+    'How many clients?',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
+  await waitFor(() =>
+    expect(fetchMock.callHistory.calls('glob:*/api/v1/agent/ask')).toHaveLength(
+      1,
+    ),
+  );
+  const body = JSON.parse(
+    String(
+      fetchMock.callHistory.lastCall('glob:*/api/v1/agent/ask')?.options.body,
+    ),
+  );
+  expect(body).toEqual({ dataset_id: 40, question: 'How many clients?' });
+
+  // Back to every report: a new conversation, without the dataset.
+  await userEvent.click(screen.getByRole('combobox', { name: 'Ask about' }));
+  await userEvent.click(await screen.findByText('All reports you can see'));
+  expect(
+    await screen.findByText('Online · answers from every report you can see'),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('How many clients?')).not.toBeInTheDocument();
+  window.history.pushState({}, '', '/');
+});

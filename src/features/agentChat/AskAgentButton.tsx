@@ -28,7 +28,12 @@ import {
   useTheme,
 } from '@apache-superset/core/theme';
 import { Alert } from '@apache-superset/core/components';
-import { AntdThemeProvider, Drawer, Input } from '@superset-ui/core/components';
+import {
+  AntdThemeProvider,
+  Drawer,
+  Input,
+  Select,
+} from '@superset-ui/core/components';
 import { Icons } from '@superset-ui/core/components/Icons';
 import { findPermission } from 'src/utils/findPermission';
 import {
@@ -37,6 +42,8 @@ import {
   AgentStep,
   loadChartAgent,
   loadReportsAgent,
+  loadAskableDatasets,
+  AskableDataset,
 } from 'src/features/agentLog/ask';
 import { loadDashboardAgent } from 'src/features/dashboardAgent/api';
 import AnswerView from './AnswerView';
@@ -365,6 +372,15 @@ const PageFrame = styled.section`
     .ask-body {
       flex: 1;
     }
+    .ask-scope {
+      display: flex;
+      align-items: center;
+      gap: ${theme.sizeUnit * 3}px;
+      padding: ${theme.sizeUnit * 3}px ${theme.sizeUnit * 5}px;
+      border-bottom: 1px solid ${ai.line};
+      color: ${ai.muted};
+      font-weight: 600;
+    }
     .ask-composer {
       position: sticky;
       bottom: 0;
@@ -390,6 +406,14 @@ export default function AskAgentButton({
   const allowed = findPermission('can_read', 'Agents', roles);
   const [agent, setAgent] = useState<PanelAgent | null>(null);
   const [reason, setReason] = useState<string | null>(null);
+  // Ask database (ag24): the page can be pinned to one approved dataset.
+  const [datasets, setDatasets] = useState<AskableDataset[]>([]);
+  const [datasetId, setDatasetId] = useState<number | undefined>(() => {
+    const asked = Number(
+      new URLSearchParams(window.location.search).get('dataset'),
+    );
+    return reports && asked > 0 ? asked : undefined;
+  });
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -410,6 +434,9 @@ export default function AskAgentButton({
           setReason(found.reason);
         })
         .catch(ex => setReason((ex as Error).message));
+      loadAskableDatasets()
+        .then(setDatasets)
+        .catch(() => setDatasets([]));
     } else if (chartId) {
       loadChartAgent(chartId)
         .then(chart =>
@@ -444,7 +471,21 @@ export default function AskAgentButton({
   }
   if (!allowed || !agent) return null;
   const onChart = !!chartId;
-  const copy = COPY[reports ? 'reports' : onChart ? 'chart' : 'dashboard'];
+  const pinned = datasets.find(d => d.id === datasetId);
+  const copy = pinned
+    ? {
+        title: t('Ask AI about %s', pinned.name),
+        placeholder: t('Ask about %s…', pinned.name),
+        online: t(
+          'Online · answers from %s only, with your access',
+          pinned.name,
+        ),
+        intro: t(
+          'Answers come only from the %s dataset, with your access. Check important figures before you rely on them.',
+          pinned.name,
+        ),
+      }
+    : COPY[reports ? 'reports' : onChart ? 'chart' : 'dashboard'];
 
   const update = (index: number, change: Partial<Turn>) =>
     setTurns(current =>
@@ -465,7 +506,9 @@ export default function AskAgentButton({
       const answer = await askAgent(
         {
           ...(reports
-            ? {}
+            ? pinned
+              ? { dataset_id: pinned.id }
+              : {}
             : onChart
               ? { chart_id: chartId }
               : { dashboard_id: dashboardId }),
@@ -805,6 +848,31 @@ export default function AskAgentButton({
         <AntdThemeProvider theme={antdPanelTheme}>
           <PageFrame data-test="ask-reports">
             {header}
+            {datasets.length > 0 && (
+              <div className="ask-scope">
+                <span>{t('Ask about')}</span>
+                <Select
+                  ariaLabel={t('Ask about')}
+                  value={pinned ? pinned.id : 0}
+                  options={[
+                    { value: 0, label: t('All reports you can see') },
+                    ...datasets.map(d => ({
+                      value: d.id,
+                      label: t('Dataset: %s', d.name),
+                    })),
+                  ]}
+                  onChange={value => {
+                    const id = Number(value);
+                    restart();
+                    setDatasetId(id > 0 ? id : undefined);
+                  }}
+                  disabled={busy}
+                  css={css`
+                    min-width: 280px;
+                  `}
+                />
+              </div>
+            )}
             <div className="ask-body">{body}</div>
             <div className="ask-composer">{footer}</div>
           </PageFrame>
