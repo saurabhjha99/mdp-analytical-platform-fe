@@ -135,6 +135,7 @@ export async function askAgent(
   body: {
     dashboard_id?: number;
     chart_id?: number;
+    dataset_id?: number;
     question: string;
     conversation_id?: string;
   },
@@ -316,6 +317,25 @@ export async function loadReportsAgent(): Promise<ChartAgent> {
       endpoint: '/api/v1/agent/reports',
     });
     return (json as { result: ChartAgent }).result;
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
+}
+
+export interface AskableDataset {
+  id: number;
+  name: string;
+  description: string;
+}
+
+/** The datasets approved for AI that you can ask about directly (ag24). */
+export async function loadAskableDatasets(): Promise<AskableDataset[]> {
+  try {
+    const { json } = await SupersetClient.get({
+      endpoint: '/api/v1/agent/datasets',
+    });
+    return (json as { result: AskableDataset[] }).result;
   } catch (response) {
     const error = await getClientErrorObject(response);
     throw new Error(error.message || error.error || String(response));

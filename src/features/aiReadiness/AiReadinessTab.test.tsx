@@ -27,6 +27,14 @@ import {
 import AiReadinessTab from './AiReadinessTab';
 import { AiReadiness, describeQuery } from './api';
 
+jest.mock('src/utils/navigationUtils', () => ({
+  ...jest.requireActual('src/utils/navigationUtils'),
+  openInNewTab: jest.fn(),
+}));
+
+// eslint-disable-next-line import/first
+import { openInNewTab } from 'src/utils/navigationUtils';
+
 const UUID = 'a070e389-af34-5d2b-be79-815543ecdccd';
 const BASE = `glob:*/api/v1/ai_readiness/${UUID}`;
 
@@ -251,4 +259,22 @@ test('describes a verified query in words', () => {
       { orders: 'Orders', segment: 'Segment', exchange: 'Exchange' },
     ),
   ).toBe('Orders by Segment, where Exchange == NSE, top 5');
+});
+
+test('an approved dataset links to asking about it', async () => {
+  fetchMock.removeRoutes();
+  fetchMock.get('glob:*/api/v1/dataset/27?q=*', { result: { uuid: UUID } });
+  fetchMock.get(BASE, { result: readiness({ approved: true }) });
+  await renderTab();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Ask about this dataset' }),
+  );
+  expect(openInNewTab).toHaveBeenCalledWith('/ask/?dataset=27');
+});
+
+test('a dataset not approved has no link to ask about it', async () => {
+  await renderTab();
+  expect(
+    screen.queryByRole('button', { name: 'Ask about this dataset' }),
+  ).not.toBeInTheDocument();
 });
