@@ -380,6 +380,7 @@ const PageFrame = styled.section`
       border-bottom: 1px solid ${ai.line};
       color: ${ai.muted};
       font-weight: 600;
+      white-space: nowrap;
     }
     .ask-composer {
       position: sticky;
