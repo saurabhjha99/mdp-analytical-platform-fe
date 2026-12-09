@@ -31,11 +31,13 @@ import { Alert } from '@apache-superset/core/components';
 import { AntdThemeProvider, Drawer, Input } from '@superset-ui/core/components';
 import { Icons } from '@superset-ui/core/components/Icons';
 import { findPermission } from 'src/utils/findPermission';
-import { askAgent, AgentAnswer, AgentStep } from 'src/features/agentLog/ask';
 import {
-  DashboardAgent,
-  loadDashboardAgent,
-} from 'src/features/dashboardAgent/api';
+  askAgent,
+  AgentAnswer,
+  AgentStep,
+  loadChartAgent,
+} from 'src/features/agentLog/ask';
+import { loadDashboardAgent } from 'src/features/dashboardAgent/api';
 import AnswerView from './AnswerView';
 import ApplyFiltersButton from './ApplyFiltersButton';
 import ProposalCard from './ProposalCard';
@@ -308,18 +310,26 @@ interface UserState {
 }
 
 /**
- * The "Ask AI" button on a dashboard and its chat panel (ag13). Shown only
- * when the dashboard's agent is switched on and the person may ask agents.
+ * The "Ask AI" button and its chat panel: on a dashboard (ag13), or in the
+ * chart editor for one chart (ag22). Shown only when the agent can answer
+ * there and the person may ask agents.
  */
+interface PanelAgent {
+  name: string;
+  sample_questions: string[];
+}
+
 export default function AskAgentButton({
   dashboardId,
+  chartId,
 }: {
-  dashboardId: number;
+  dashboardId?: number;
+  chartId?: number;
 }) {
   const theme = useTheme();
   const roles = useSelector((state: UserState) => state.user?.roles);
   const allowed = findPermission('can_read', 'Agents', roles);
-  const [agent, setAgent] = useState<DashboardAgent | null>(null);
+  const [agent, setAgent] = useState<PanelAgent | null>(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -328,17 +338,33 @@ export default function AskAgentButton({
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!allowed || !dashboardId) return;
-    loadDashboardAgent(dashboardId)
-      .then(setAgent)
-      .catch(() => setAgent(null));
-  }, [allowed, dashboardId]);
+    if (!allowed) return;
+    if (chartId) {
+      loadChartAgent(chartId)
+        .then(chart =>
+          setAgent(
+            chart.available
+              ? {
+                  name: t('Chart assistant'),
+                  sample_questions: chart.sample_questions,
+                }
+              : null,
+          ),
+        )
+        .catch(() => setAgent(null));
+    } else if (dashboardId) {
+      loadDashboardAgent(dashboardId)
+        .then(found => setAgent(found.enabled ? found : null))
+        .catch(() => setAgent(null));
+    }
+  }, [allowed, dashboardId, chartId]);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
   }, [turns]);
 
-  if (!allowed || !agent?.enabled) return null;
+  if (!allowed || !agent) return null;
+  const onChart = !!chartId;
 
   const update = (index: number, change: Partial<Turn>) =>
     setTurns(current =>
@@ -358,7 +384,7 @@ export default function AskAgentButton({
     try {
       const answer = await askAgent(
         {
-          dashboard_id: dashboardId,
+          ...(onChart ? { chart_id: chartId } : { dashboard_id: dashboardId }),
           question: asked,
           conversation_id: conversation,
         },
@@ -387,7 +413,11 @@ export default function AskAgentButton({
         onClick={() => setOpen(true)}
         data-test="ask-agent-button"
         aria-label={agent.name}
-        title={t('Ask AI about this dashboard')}
+        title={
+          onChart
+            ? t('Ask AI about this chart')
+            : t('Ask AI about this dashboard')
+        }
       >
         <AiSparkle size={15} />
         {t('Ask AI')}
@@ -424,7 +454,9 @@ export default function AskAgentButton({
                     placeholder={
                       conversation
                         ? t('Ask a follow-up…')
-                        : t('Ask about this dashboard…')
+                        : onChart
+                          ? t('Ask about this chart…')
+                          : t('Ask about this dashboard…')
                     }
                     value={question}
                     onChange={e => setQuestion(e.target.value)}
@@ -521,7 +553,11 @@ export default function AskAgentButton({
                       box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
                     `}
                   />
-                  {t('Online · answers from this dashboard, with your access')}
+                  {onChart
+                    ? t('Online · answers from this chart, with your access')
+                    : t(
+                        'Online · answers from this dashboard, with your access',
+                      )}
                 </span>
               </div>
               <button
@@ -702,12 +738,13 @@ export default function AskAgentButton({
                         <ProposalCard
                           key={proposal.id ?? proposal.query_id}
                           proposal={proposal}
+                          inEditor={onChart}
                           preview={turn.answer?.queries.find(
                             q => q.id === proposal.query_id,
                           )}
                         />
                       ))}
-                      {!!turn.answer?.apply_filters?.length && (
+                      {!onChart && !!turn.answer?.apply_filters?.length && (
                         <ApplyFiltersButton
                           filters={turn.answer.apply_filters}
                         />

@@ -29,10 +29,11 @@ import ProposalCard from './ProposalCard';
 jest.mock('src/utils/navigationUtils', () => ({
   ...jest.requireActual('src/utils/navigationUtils'),
   openInNewTab: jest.fn(),
+  navigateTo: jest.fn(),
 }));
 
 // eslint-disable-next-line import/first
-import { openInNewTab } from 'src/utils/navigationUtils';
+import { navigateTo, openInNewTab } from 'src/utils/navigationUtils';
 
 const PROPOSAL: AgentProposal = {
   id: 'p-1',
@@ -66,6 +67,7 @@ const PREVIEW: AgentQuery = {
 afterEach(() => {
   fetchMock.clearHistory().removeRoutes();
   jest.mocked(openInNewTab).mockClear();
+  jest.mocked(navigateTo).mockClear();
 });
 
 test('shows what changes and the preview numbers', () => {
@@ -132,4 +134,22 @@ test('open in editor stores the proposal and opens the chart editor', async () =
   expect(body.datasource_id).toBe(27);
   expect(body.chart_id).toBe(141);
   expect(JSON.parse(body.form_data).time_compare).toEqual(['1 month ago']);
+});
+
+test('in the chart editor, apply in editor loads the proposal in the same tab', async () => {
+  fetchMock.post('glob:*/api/v1/explore/form_data*', { key: 'k-7' });
+  render(<ProposalCard proposal={PROPOSAL} inEditor />);
+  expect(
+    screen.queryByRole('button', { name: 'Open in editor' }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Apply in editor' }),
+  );
+  await waitFor(() =>
+    expect(navigateTo).toHaveBeenCalledWith(
+      '/explore/?form_data_key=k-7&slice_id=141',
+      { assign: true },
+    ),
+  );
+  expect(openInNewTab).not.toHaveBeenCalled();
 });
