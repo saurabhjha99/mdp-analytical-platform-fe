@@ -88,6 +88,9 @@ npx tsc -b packages/superset-ui-core packages/superset-ui-chart-controls \
 | Task | Command |
 |---|---|
 | Unit tests (Jest + React Testing Library) | `npm run test -- <path>`; on a shared machine `JEST_MAX_WORKERS=2 npm run test -- <path>` |
+| Test coverage, one area | `npx jest --coverage --collectCoverageFrom='src/features/agentChat/**/*.{ts,tsx}' src/features/agentChat` |
+| Test coverage, platform features | `npx jest --coverage --collectCoverageFrom='src/features/**/*.{ts,tsx}' src/features` |
+| Test coverage, everything (slow) | `npm run cover` |
 | Type check | `npm run type` |
 | Lint | `npm run lint` (oxlint); `npm run lint-fix` to fix |
 | Format | `npx oxfmt <files>` (or `npm run format` for everything) |
@@ -132,6 +135,19 @@ MDP_FRONTEND_MANIFEST=https://<frontend-host>/static/assets/manifest.json
 ```
 
 `MDP_FE_BUILD_DIR` overrides the output folder.
+
+### Container image
+
+`deploy/docker/Dockerfile` builds the app and serves it with unprivileged nginx on
+port 8080 (`deploy/docker/nginx.conf`: hashed bundles cached for a year, the manifest
+never cached):
+
+```bash
+docker build -f deploy/docker/Dockerfile -t <registry>/mdp-frontend:<tag> .
+```
+
+The backend repository's `deploy/k8s` manifests run it as `mdp-frontend` behind the
+same ingress host; see "Deploy on Kubernetes" in the backend README.
 
 ## Environment variables
 
