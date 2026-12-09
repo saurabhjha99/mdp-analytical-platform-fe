@@ -70,6 +70,7 @@ import { ReportObject } from 'src/features/reports/types';
 import { User, isUserWithPermissionsAndRoles } from 'src/types/bootstrapTypes';
 import { canOverwriteSlice } from 'src/explore/exploreUtils/canOverwriteSlice';
 import { selectIsChartVersionPreviewActive } from 'src/features/versionHistory/reducer';
+import AskAgentButton from 'src/features/agentChat/AskAgentButton';
 import { useExploreAdditionalActionsMenu } from '../useExploreAdditionalActionsMenu';
 import { useExploreMetadataBar } from './useExploreMetadataBar';
 
@@ -415,9 +416,15 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
     }),
   );
 
+  const chartId = slice?.slice_id;
   const rightPanelAdditionalItems = useMemo(
     () => (
       <>
+        {chartId && !isVersionPreviewActive && (
+          <span style={{ marginRight: 8 }}>
+            <AskAgentButton chartId={chartId} />
+          </span>
+        )}
         {canSetAlert && (
           <Button
             buttonStyle="secondary"
@@ -479,6 +486,7 @@ const ExploreChartHeader: FC<ExploreChartHeaderProps> = ({
       isVersionPreviewActive,
       saveDisabled,
       showModal,
+      chartId,
     ],
   );
 
