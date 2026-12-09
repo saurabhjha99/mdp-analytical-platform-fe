@@ -36,7 +36,7 @@ export const show = (value: unknown) => {
   return NUMERIC.test(text) ? thousands(Number(text)) : text;
 };
 
-function Rows({ query }: { query: AgentQuery }) {
+export function Rows({ query }: { query: AgentQuery }) {
   // Every row's keys, in first-seen order: later rows may add columns
   // (a forecast's estimates have low and high, its actuals don't).
   const columns = [...new Set(query.rows.flatMap(row => Object.keys(row)))];
@@ -136,10 +136,12 @@ export default function AnswerView({
   details?: boolean;
 }) {
   const theme = useTheme();
+  // A proposal's preview rows belong to its card, not the answer.
+  const previews = new Set((answer.proposals ?? []).map(p => p.query_id));
   const shown =
     answer.queries.find(
       q => q.id === answer.chart?.query_id && q.rows.length,
-    ) ?? answer.queries.find(q => q.rows.length);
+    ) ?? answer.queries.find(q => q.rows.length && !previews.has(q.id));
   const { chart } = answer;
   // Unlabelled figures only back the grounding check (plain-text answers).
   const labelled = answer.figures.filter(f => f.label);

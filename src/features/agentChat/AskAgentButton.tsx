@@ -38,6 +38,7 @@ import {
 } from 'src/features/dashboardAgent/api';
 import AnswerView from './AnswerView';
 import ApplyFiltersButton from './ApplyFiltersButton';
+import ProposalCard from './ProposalCard';
 import FeedbackButtons from './FeedbackButtons';
 import ToolSteps from './ToolSteps';
 import { AiAvatar, AiSparkle } from './AiSparkle';
@@ -697,6 +698,15 @@ export default function AskAgentButton({
                         <Alert type="error" message={turn.error} />
                       )}
                       {turn.answer && <AnswerView answer={turn.answer} />}
+                      {turn.answer?.proposals?.map(proposal => (
+                        <ProposalCard
+                          key={proposal.id ?? proposal.query_id}
+                          proposal={proposal}
+                          preview={turn.answer?.queries.find(
+                            q => q.id === proposal.query_id,
+                          )}
+                        />
+                      ))}
                       {!!turn.answer?.apply_filters?.length && (
                         <ApplyFiltersButton
                           filters={turn.answer.apply_filters}
