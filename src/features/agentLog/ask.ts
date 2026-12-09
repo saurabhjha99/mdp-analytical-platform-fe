@@ -68,6 +68,8 @@ export interface AgentReport {
   url: string;
   dataset_id?: number;
   ai_ready?: boolean;
+  /** The chart the answer read its numbers from. */
+  answered_from?: boolean;
 }
 
 /** A filter value the agent proposes for the dashboard (ag18). */

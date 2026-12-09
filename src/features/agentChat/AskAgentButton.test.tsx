@@ -290,6 +290,7 @@ test('on the Ask reports page, asks across reports and links what it found', asy
               title: 'Weekly turnover by market segment',
               url: '/explore/?slice_id=141',
               ai_ready: true,
+              answered_from: true,
             },
           ],
         },
@@ -317,6 +318,7 @@ test('on the Ask reports page, asks across reports and links what it found', asy
   expect(
     screen.getByRole('link', { name: /Weekly turnover by market segment/ }),
   ).toHaveAttribute('href', '/explore/?slice_id=141');
+  expect(found).toHaveTextContent('Answered from this chart');
   const body = JSON.parse(
     String(
       fetchMock.callHistory.lastCall('glob:*/api/v1/agent/ask')?.options.body,
