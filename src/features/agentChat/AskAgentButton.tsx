@@ -353,6 +353,7 @@ const PageFrame = styled.section`
   ${({ theme }) => css`
     display: flex;
     flex-direction: column;
+    width: calc(100% - ${theme.sizeUnit * 12}px);
     max-width: 920px;
     min-height: calc(100vh - ${theme.sizeUnit * 32}px);
     margin: ${theme.sizeUnit * 6}px auto;
