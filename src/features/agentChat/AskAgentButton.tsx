@@ -36,11 +36,13 @@ import {
   AgentAnswer,
   AgentStep,
   loadChartAgent,
+  loadReportsAgent,
 } from 'src/features/agentLog/ask';
 import { loadDashboardAgent } from 'src/features/dashboardAgent/api';
 import AnswerView from './AnswerView';
 import ApplyFiltersButton from './ApplyFiltersButton';
 import ProposalCard from './ProposalCard';
+import ReportLinks from './ReportLinks';
 import FeedbackButtons from './FeedbackButtons';
 import ToolSteps from './ToolSteps';
 import { AiAvatar, AiSparkle } from './AiSparkle';
@@ -311,25 +313,82 @@ interface UserState {
 
 /**
  * The "Ask AI" button and its chat panel: on a dashboard (ag13), or in the
- * chart editor for one chart (ag22). Shown only when the agent can answer
- * there and the person may ask agents.
+ * chart editor for one chart (ag22). With ``reports``, the same chat fills the
+ * Ask reports page and answers across every report the person can see (ag23).
+ * Shown only when the agent can answer there and the person may ask agents.
  */
 interface PanelAgent {
   name: string;
   sample_questions: string[];
 }
 
+const COPY = {
+  dashboard: {
+    title: t('Ask AI about this dashboard'),
+    placeholder: t('Ask about this dashboard…'),
+    online: t('Online · answers from this dashboard, with your access'),
+    intro: t(
+      'Answers come from this dashboard’s data, with your access. Check important figures before you rely on them.',
+    ),
+  },
+  chart: {
+    title: t('Ask AI about this chart'),
+    placeholder: t('Ask about this chart…'),
+    online: t('Online · answers from this chart, with your access'),
+    intro: t(
+      'Answers come from this chart’s data, with your access. Check important figures before you rely on them.',
+    ),
+  },
+  reports: {
+    title: t('Ask AI'),
+    placeholder: t('Ask about any report, or ask for a new one…'),
+    online: t('Online · answers from every report you can see'),
+    intro: t(
+      'Ask a question, find a report, or ask for a change or a new chart. Answers use only data approved for AI, with your access. Check important figures before you rely on them.',
+    ),
+  },
+};
+
+const PageFrame = styled.section`
+  ${({ theme }) => css`
+    display: flex;
+    flex-direction: column;
+    max-width: 920px;
+    min-height: calc(100vh - ${theme.sizeUnit * 32}px);
+    margin: ${theme.sizeUnit * 6}px auto;
+    border: 1px solid ${ai.line};
+    border-radius: 20px;
+    overflow: hidden;
+    background: ${ai.surface};
+    box-shadow: 0 20px 50px -30px rgba(43, 32, 120, 0.35);
+    .ask-body {
+      flex: 1;
+    }
+    .ask-composer {
+      position: sticky;
+      bottom: 0;
+      padding: ${theme.sizeUnit * 3}px ${theme.sizeUnit * 5}px
+        ${theme.sizeUnit * 4}px;
+      border-top: 1px solid ${ai.line};
+      background: ${ai.surface};
+    }
+  `}
+`;
+
 export default function AskAgentButton({
   dashboardId,
   chartId,
+  reports = false,
 }: {
   dashboardId?: number;
   chartId?: number;
+  reports?: boolean;
 }) {
   const theme = useTheme();
   const roles = useSelector((state: UserState) => state.user?.roles);
   const allowed = findPermission('can_read', 'Agents', roles);
   const [agent, setAgent] = useState<PanelAgent | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -339,7 +398,18 @@ export default function AskAgentButton({
 
   useEffect(() => {
     if (!allowed) return;
-    if (chartId) {
+    if (reports) {
+      loadReportsAgent()
+        .then(found => {
+          setAgent(
+            found.available
+              ? { name: t('Ask AI'), sample_questions: found.sample_questions }
+              : null,
+          );
+          setReason(found.reason);
+        })
+        .catch(ex => setReason((ex as Error).message));
+    } else if (chartId) {
       loadChartAgent(chartId)
         .then(chart =>
           setAgent(
@@ -357,14 +427,23 @@ export default function AskAgentButton({
         .then(found => setAgent(found.enabled ? found : null))
         .catch(() => setAgent(null));
     }
-  }, [allowed, dashboardId, chartId]);
+  }, [allowed, dashboardId, chartId, reports]);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
   }, [turns]);
 
+  if (reports && !agent) {
+    if (!allowed) {
+      return (
+        <Alert type="info" message={t('You don’t have access to Ask AI.')} />
+      );
+    }
+    return reason ? <Alert type="info" message={reason} /> : null;
+  }
   if (!allowed || !agent) return null;
   const onChart = !!chartId;
+  const copy = COPY[reports ? 'reports' : onChart ? 'chart' : 'dashboard'];
 
   const update = (index: number, change: Partial<Turn>) =>
     setTurns(current =>
@@ -384,7 +463,11 @@ export default function AskAgentButton({
     try {
       const answer = await askAgent(
         {
-          ...(onChart ? { chart_id: chartId } : { dashboard_id: dashboardId }),
+          ...(reports
+            ? {}
+            : onChart
+              ? { chart_id: chartId }
+              : { dashboard_id: dashboardId }),
           question: asked,
           conversation_id: conversation,
         },
@@ -406,6 +489,329 @@ export default function AskAgentButton({
 
   const unit = theme.sizeUnit;
 
+  const header = (
+    <div
+      css={css`
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: ${unit * 3}px;
+        padding: ${unit * 4}px ${unit * 4}px ${unit * 4}px ${unit * 5}px;
+        color: #fff;
+        background: ${aiHeaderGradient};
+      `}
+    >
+      <AiAvatar size={38} ring />
+      <div
+        css={css`
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        `}
+      >
+        <span
+          css={css`
+            font-size: ${theme.fontSizeLG}px;
+            font-weight: 600;
+          `}
+        >
+          {agent.name}
+        </span>
+        <span
+          css={css`
+            display: inline-flex;
+            align-items: center;
+            gap: ${unit * 1.5}px;
+            font-size: ${theme.fontSizeSM - 1}px;
+            color: rgba(255, 255, 255, 0.72);
+          `}
+        >
+          <span
+            css={css`
+              width: 7px;
+              height: 7px;
+              border-radius: 50%;
+              background: #34d399;
+              box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+            `}
+          />
+          {copy.online}
+        </span>
+      </div>
+      {!reports && (
+        <button
+          type="button"
+          aria-label={t('Close')}
+          onClick={() => setOpen(false)}
+          css={css`
+            margin-left: auto;
+            display: inline-flex;
+            padding: ${unit * 1.5}px;
+            border: none;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            &:hover {
+              background: rgba(255, 255, 255, 0.18);
+              color: #fff;
+            }
+          `}
+        >
+          <Icons.CloseOutlined iconSize="m" />
+        </button>
+      )}
+    </div>
+  );
+
+  const footer = (
+    <div
+      css={css`
+        display: flex;
+        flex-direction: column;
+        gap: ${unit * 2}px;
+      `}
+    >
+      <Composer>
+        <Input.TextArea
+          aria-label={t('Your question')}
+          placeholder={conversation ? t('Ask a follow-up…') : copy.placeholder}
+          value={question}
+          onChange={e => setQuestion(e.target.value)}
+          onPressEnter={e => {
+            if (!e.shiftKey) {
+              e.preventDefault();
+              ask(question);
+            }
+          }}
+          autoSize={{ minRows: 1, maxRows: 5 }}
+          maxLength={1000}
+          disabled={busy}
+          variant="borderless"
+        />
+        <Send
+          type="button"
+          aria-label={t('Ask')}
+          onClick={() => ask(question)}
+          disabled={busy || question.trim().length < 2}
+        >
+          {busy ? (
+            <Icons.LoadingOutlined iconSize="m" iconColor="#fff" />
+          ) : (
+            <Icons.ArrowRightOutlined iconSize="m" iconColor="#fff" />
+          )}
+        </Send>
+      </Composer>
+      <div
+        css={css`
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          color: ${ai.muted};
+          font-size: ${theme.fontSizeSM - 1}px;
+        `}
+      >
+        <LinkButton
+          type="button"
+          onClick={restart}
+          disabled={busy || !turns.length}
+        >
+          <Icons.PlusOutlined iconSize="s" />
+          {t('New conversation')}
+        </LinkButton>
+        <span>{t('Enter to send · Shift+Enter for a new line')}</span>
+      </div>
+    </div>
+  );
+
+  const body = (
+    <div
+      css={css`
+        display: flex;
+        flex-direction: column;
+        gap: ${unit * 6}px;
+        padding: ${unit * 5}px;
+      `}
+    >
+      {!turns.length && (
+        <div
+          css={css`
+            display: flex;
+            flex-direction: column;
+            gap: ${unit * 5}px;
+            animation: ${rise} 260ms ease-out;
+          `}
+        >
+          <div
+            css={css`
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              gap: ${unit * 2}px;
+              padding: ${unit * 8}px ${unit * 5}px ${unit * 6}px;
+              border: 1px solid ${ai.line};
+              border-radius: 20px;
+              text-align: center;
+              background:
+                radial-gradient(
+                  120% 80% at 50% 0%,
+                  ${ai.tint} 0%,
+                  rgba(255, 255, 255, 0) 70%
+                ),
+                #fff;
+            `}
+          >
+            <AiAvatar size={54} />
+            <span
+              css={css`
+                margin-top: ${unit * 2}px;
+                font-size: ${theme.fontSizeHeading4}px;
+                font-weight: 700;
+                color: ${ai.ink};
+              `}
+            >
+              {t('What would you like to know?')}
+            </span>
+            <span
+              css={css`
+                max-width: 340px;
+                color: ${ai.muted};
+              `}
+            >
+              {copy.intro}
+            </span>
+          </div>
+          {!!agent.sample_questions.length && (
+            <div
+              css={css`
+                display: flex;
+                flex-direction: column;
+                gap: ${unit * 2}px;
+              `}
+            >
+              <span
+                css={css`
+                  color: ${ai.muted};
+                  font-size: ${theme.fontSizeSM - 1}px;
+                  font-weight: 700;
+                  letter-spacing: 0.8px;
+                  text-transform: uppercase;
+                `}
+              >
+                {t('Try asking')}
+              </span>
+              {agent.sample_questions.map(q => (
+                <Suggestion
+                  key={q}
+                  type="button"
+                  onClick={() => ask(q)}
+                  aria-label={q}
+                >
+                  <span className="lead">
+                    <AiSparkle size={14} />
+                  </span>
+                  <span>{q}</span>
+                  <span className="go">
+                    <Icons.ArrowRightOutlined iconSize="s" />
+                  </span>
+                </Suggestion>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {turns.map((turn, i) => (
+        <div
+          key={i}
+          data-test="agent-chat-turn"
+          css={css`
+            display: flex;
+            flex-direction: column;
+            gap: ${unit * 3}px;
+          `}
+        >
+          <Bubble>{turn.question}</Bubble>
+          <div
+            css={css`
+              display: flex;
+              align-items: flex-start;
+              gap: ${unit * 2.5}px;
+            `}
+          >
+            <AiAvatar size={28} />
+            <AnswerCard>
+              {!turn.answer && !turn.error ? (
+                <output
+                  css={css`
+                    display: flex;
+                    flex-direction: column;
+                    gap: ${unit * 2}px;
+                  `}
+                >
+                  <span
+                    css={css`
+                      display: inline-flex;
+                      align-items: center;
+                      gap: ${unit * 2}px;
+                      color: ${ai.muted};
+                      font-weight: 500;
+                    `}
+                  >
+                    <Icons.LoadingOutlined iconSize="s" iconColor={ai.violet} />
+                    {turn.steps.length
+                      ? t('Working on it')
+                      : t('Reading the question')}
+                  </span>
+                  <ToolSteps steps={turn.steps} done={false} />
+                </output>
+              ) : (
+                <ToolSteps steps={turn.steps} done />
+              )}
+              {turn.error && <Alert type="error" message={turn.error} />}
+              {turn.answer && <AnswerView answer={turn.answer} />}
+              {!!turn.answer?.reports?.length && (
+                <ReportLinks reports={turn.answer.reports} />
+              )}
+              {turn.answer?.proposals?.map(proposal => (
+                <ProposalCard
+                  key={proposal.id ?? proposal.query_id}
+                  proposal={proposal}
+                  inEditor={onChart}
+                  preview={turn.answer?.queries.find(
+                    q => q.id === proposal.query_id,
+                  )}
+                />
+              ))}
+              {!onChart && !!turn.answer?.apply_filters?.length && (
+                <ApplyFiltersButton filters={turn.answer.apply_filters} />
+              )}
+              {turn.answer?.message_id && (
+                <FeedbackButtons messageId={turn.answer.message_id} />
+              )}
+            </AnswerCard>
+          </div>
+        </div>
+      ))}
+      <div ref={end} />
+    </div>
+  );
+
+  if (reports) {
+    return (
+      <ThemeProvider theme={panelTheme}>
+        <AntdThemeProvider theme={antdPanelTheme}>
+          <PageFrame data-test="ask-reports">
+            {header}
+            <div className="ask-body">{body}</div>
+            <div className="ask-composer">{footer}</div>
+          </PageFrame>
+        </AntdThemeProvider>
+      </ThemeProvider>
+    );
+  }
+
   return (
     <>
       <AskButton
@@ -413,11 +819,7 @@ export default function AskAgentButton({
         onClick={() => setOpen(true)}
         data-test="ask-agent-button"
         aria-label={agent.name}
-        title={
-          onChart
-            ? t('Ask AI about this chart')
-            : t('Ask AI about this dashboard')
-        }
+        title={copy.title}
       >
         <AiSparkle size={15} />
         {t('Ask AI')}
@@ -440,324 +842,10 @@ export default function AskAgentButton({
                 background: ai.surface,
               },
             }}
-            footer={
-              <div
-                css={css`
-                  display: flex;
-                  flex-direction: column;
-                  gap: ${unit * 2}px;
-                `}
-              >
-                <Composer>
-                  <Input.TextArea
-                    aria-label={t('Your question')}
-                    placeholder={
-                      conversation
-                        ? t('Ask a follow-up…')
-                        : onChart
-                          ? t('Ask about this chart…')
-                          : t('Ask about this dashboard…')
-                    }
-                    value={question}
-                    onChange={e => setQuestion(e.target.value)}
-                    onPressEnter={e => {
-                      if (!e.shiftKey) {
-                        e.preventDefault();
-                        ask(question);
-                      }
-                    }}
-                    autoSize={{ minRows: 1, maxRows: 5 }}
-                    maxLength={1000}
-                    disabled={busy}
-                    variant="borderless"
-                  />
-                  <Send
-                    type="button"
-                    aria-label={t('Ask')}
-                    onClick={() => ask(question)}
-                    disabled={busy || question.trim().length < 2}
-                  >
-                    {busy ? (
-                      <Icons.LoadingOutlined iconSize="m" iconColor="#fff" />
-                    ) : (
-                      <Icons.ArrowRightOutlined iconSize="m" iconColor="#fff" />
-                    )}
-                  </Send>
-                </Composer>
-                <div
-                  css={css`
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    color: ${ai.muted};
-                    font-size: ${theme.fontSizeSM - 1}px;
-                  `}
-                >
-                  <LinkButton
-                    type="button"
-                    onClick={restart}
-                    disabled={busy || !turns.length}
-                  >
-                    <Icons.PlusOutlined iconSize="s" />
-                    {t('New conversation')}
-                  </LinkButton>
-                  <span>{t('Enter to send · Shift+Enter for a new line')}</span>
-                </div>
-              </div>
-            }
+            footer={footer}
           >
-            <div
-              css={css`
-                position: sticky;
-                top: 0;
-                z-index: 2;
-                display: flex;
-                align-items: center;
-                gap: ${unit * 3}px;
-                padding: ${unit * 4}px ${unit * 4}px ${unit * 4}px ${unit * 5}px;
-                color: #fff;
-                background: ${aiHeaderGradient};
-              `}
-            >
-              <AiAvatar size={38} ring />
-              <div
-                css={css`
-                  display: flex;
-                  flex-direction: column;
-                  min-width: 0;
-                `}
-              >
-                <span
-                  css={css`
-                    font-size: ${theme.fontSizeLG}px;
-                    font-weight: 600;
-                  `}
-                >
-                  {agent.name}
-                </span>
-                <span
-                  css={css`
-                    display: inline-flex;
-                    align-items: center;
-                    gap: ${unit * 1.5}px;
-                    font-size: ${theme.fontSizeSM - 1}px;
-                    color: rgba(255, 255, 255, 0.72);
-                  `}
-                >
-                  <span
-                    css={css`
-                      width: 7px;
-                      height: 7px;
-                      border-radius: 50%;
-                      background: #34d399;
-                      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
-                    `}
-                  />
-                  {onChart
-                    ? t('Online · answers from this chart, with your access')
-                    : t(
-                        'Online · answers from this dashboard, with your access',
-                      )}
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label={t('Close')}
-                onClick={() => setOpen(false)}
-                css={css`
-                  margin-left: auto;
-                  display: inline-flex;
-                  padding: ${unit * 1.5}px;
-                  border: none;
-                  border-radius: 8px;
-                  color: rgba(255, 255, 255, 0.8);
-                  background: rgba(255, 255, 255, 0.08);
-                  cursor: pointer;
-                  &:hover {
-                    background: rgba(255, 255, 255, 0.18);
-                    color: #fff;
-                  }
-                `}
-              >
-                <Icons.CloseOutlined iconSize="m" />
-              </button>
-            </div>
-
-            <div
-              css={css`
-                display: flex;
-                flex-direction: column;
-                gap: ${unit * 6}px;
-                padding: ${unit * 5}px;
-              `}
-            >
-              {!turns.length && (
-                <div
-                  css={css`
-                    display: flex;
-                    flex-direction: column;
-                    gap: ${unit * 5}px;
-                    animation: ${rise} 260ms ease-out;
-                  `}
-                >
-                  <div
-                    css={css`
-                      display: flex;
-                      flex-direction: column;
-                      align-items: center;
-                      gap: ${unit * 2}px;
-                      padding: ${unit * 8}px ${unit * 5}px ${unit * 6}px;
-                      border: 1px solid ${ai.line};
-                      border-radius: 20px;
-                      text-align: center;
-                      background:
-                        radial-gradient(
-                          120% 80% at 50% 0%,
-                          ${ai.tint} 0%,
-                          rgba(255, 255, 255, 0) 70%
-                        ),
-                        #fff;
-                    `}
-                  >
-                    <AiAvatar size={54} />
-                    <span
-                      css={css`
-                        margin-top: ${unit * 2}px;
-                        font-size: ${theme.fontSizeHeading4}px;
-                        font-weight: 700;
-                        color: ${ai.ink};
-                      `}
-                    >
-                      {t('What would you like to know?')}
-                    </span>
-                    <span
-                      css={css`
-                        max-width: 340px;
-                        color: ${ai.muted};
-                      `}
-                    >
-                      {t(
-                        'Answers come from this dashboard’s data, with your access. Check important figures before you rely on them.',
-                      )}
-                    </span>
-                  </div>
-                  {!!agent.sample_questions.length && (
-                    <div
-                      css={css`
-                        display: flex;
-                        flex-direction: column;
-                        gap: ${unit * 2}px;
-                      `}
-                    >
-                      <span
-                        css={css`
-                          color: ${ai.muted};
-                          font-size: ${theme.fontSizeSM - 1}px;
-                          font-weight: 700;
-                          letter-spacing: 0.8px;
-                          text-transform: uppercase;
-                        `}
-                      >
-                        {t('Try asking')}
-                      </span>
-                      {agent.sample_questions.map(q => (
-                        <Suggestion
-                          key={q}
-                          type="button"
-                          onClick={() => ask(q)}
-                          aria-label={q}
-                        >
-                          <span className="lead">
-                            <AiSparkle size={14} />
-                          </span>
-                          <span>{q}</span>
-                          <span className="go">
-                            <Icons.ArrowRightOutlined iconSize="s" />
-                          </span>
-                        </Suggestion>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {turns.map((turn, i) => (
-                <div
-                  key={i}
-                  data-test="agent-chat-turn"
-                  css={css`
-                    display: flex;
-                    flex-direction: column;
-                    gap: ${unit * 3}px;
-                  `}
-                >
-                  <Bubble>{turn.question}</Bubble>
-                  <div
-                    css={css`
-                      display: flex;
-                      align-items: flex-start;
-                      gap: ${unit * 2.5}px;
-                    `}
-                  >
-                    <AiAvatar size={28} />
-                    <AnswerCard>
-                      {!turn.answer && !turn.error ? (
-                        <output
-                          css={css`
-                            display: flex;
-                            flex-direction: column;
-                            gap: ${unit * 2}px;
-                          `}
-                        >
-                          <span
-                            css={css`
-                              display: inline-flex;
-                              align-items: center;
-                              gap: ${unit * 2}px;
-                              color: ${ai.muted};
-                              font-weight: 500;
-                            `}
-                          >
-                            <Icons.LoadingOutlined
-                              iconSize="s"
-                              iconColor={ai.violet}
-                            />
-                            {turn.steps.length
-                              ? t('Working on it')
-                              : t('Reading the question')}
-                          </span>
-                          <ToolSteps steps={turn.steps} done={false} />
-                        </output>
-                      ) : (
-                        <ToolSteps steps={turn.steps} done />
-                      )}
-                      {turn.error && (
-                        <Alert type="error" message={turn.error} />
-                      )}
-                      {turn.answer && <AnswerView answer={turn.answer} />}
-                      {turn.answer?.proposals?.map(proposal => (
-                        <ProposalCard
-                          key={proposal.id ?? proposal.query_id}
-                          proposal={proposal}
-                          inEditor={onChart}
-                          preview={turn.answer?.queries.find(
-                            q => q.id === proposal.query_id,
-                          )}
-                        />
-                      ))}
-                      {!onChart && !!turn.answer?.apply_filters?.length && (
-                        <ApplyFiltersButton
-                          filters={turn.answer.apply_filters}
-                        />
-                      )}
-                      {turn.answer?.message_id && (
-                        <FeedbackButtons messageId={turn.answer.message_id} />
-                      )}
-                    </AnswerCard>
-                  </div>
-                </div>
-              ))}
-              <div ref={end} />
-            </div>
+            {header}
+            {body}
           </Drawer>
         </AntdThemeProvider>
       </ThemeProvider>

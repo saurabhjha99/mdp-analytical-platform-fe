@@ -220,6 +220,9 @@ const AgentLog = lazyWithRetry(
 const AgentAsk = lazyWithRetry(
   () => import(/* webpackChunkName: "AgentAsk" */ 'src/pages/AgentLog/Ask'),
 );
+const AskReports = lazyWithRetry(
+  () => import(/* webpackChunkName: "AskReports" */ 'src/pages/AskReports'),
+);
 
 const DataRefresh = lazyWithRetry(
   () => import(/* webpackChunkName: "DataRefresh" */ 'src/pages/DataRefresh'),
@@ -368,6 +371,7 @@ export const routes: Routes = [
   { path: RoutePaths.DATA_REFRESH, Component: DataRefresh },
   // Before AGENT_LOG: routes match by prefix.
   { path: RoutePaths.AGENT_ASK, Component: AgentAsk },
+  { path: RoutePaths.ASK_REPORTS, Component: AskReports },
   { path: RoutePaths.AGENT_LOG, Component: AgentLog },
   { path: RoutePaths.TASKS, Component: TaskList },
   { path: RoutePaths.SQLLAB, Component: SqlLab },

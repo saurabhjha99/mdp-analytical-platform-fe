@@ -60,6 +60,16 @@ export interface SavedProposal {
   url: string;
 }
 
+/** A dashboard or chart find_reports found (ag23), as a link. */
+export interface AgentReport {
+  kind: 'dashboard' | 'chart';
+  id: number;
+  title: string;
+  url: string;
+  dataset_id?: number;
+  ai_ready?: boolean;
+}
+
 /** A filter value the agent proposes for the dashboard (ag18). */
 export interface AgentFilter {
   filter_id: string;
@@ -82,6 +92,7 @@ export interface AgentAnswer {
   queries: AgentQuery[];
   apply_filters?: AgentFilter[];
   proposals?: AgentProposal[];
+  reports?: AgentReport[];
   usage: {
     input_tokens: number;
     output_tokens: number;
@@ -276,6 +287,7 @@ export async function discardProposal(id: string): Promise<void> {
   });
 }
 
+/** Where Ask AI can answer (a chart, or across reports) and what to ask. */
 export interface ChartAgent {
   available: boolean;
   reason: string | null;
@@ -287,6 +299,19 @@ export async function loadChartAgent(chartId: number): Promise<ChartAgent> {
   try {
     const { json } = await SupersetClient.get({
       endpoint: `/api/v1/agent/chart/${chartId}`,
+    });
+    return (json as { result: ChartAgent }).result;
+  } catch (response) {
+    const error = await getClientErrorObject(response);
+    throw new Error(error.message || error.error || String(response));
+  }
+}
+
+/** Whether Ask AI can answer across reports, for the Ask reports page. */
+export async function loadReportsAgent(): Promise<ChartAgent> {
+  try {
+    const { json } = await SupersetClient.get({
+      endpoint: '/api/v1/agent/reports',
     });
     return (json as { result: ChartAgent }).result;
   } catch (response) {
