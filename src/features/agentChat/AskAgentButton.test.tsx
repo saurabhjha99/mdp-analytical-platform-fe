@@ -260,3 +260,101 @@ test('in the chart editor, shows nothing when the chart is not ready for AI', as
   await waitFor(() => expect(fetchMock.callHistory.calls()).toHaveLength(1));
   expect(screen.queryByTestId('ask-agent-button')).not.toBeInTheDocument();
 });
+
+test('on the Ask reports page, asks across reports and links what it found', async () => {
+  fetchMock.get('glob:*/api/v1/agent/reports', {
+    result: {
+      available: true,
+      reason: null,
+      sample_questions: ['Which report shows turnover by segment?'],
+    },
+  });
+  fetchMock.post(
+    'glob:*/api/v1/agent/ask',
+    stream([
+      'answer',
+      {
+        type: 'answer',
+        answer: {
+          ...ANSWER,
+          reports: [
+            {
+              kind: 'dashboard',
+              id: 11,
+              title: 'Trading Desk',
+              url: '/superset/dashboard/trading-desk/',
+            },
+            {
+              kind: 'chart',
+              id: 141,
+              title: 'Weekly turnover by market segment',
+              url: '/explore/?slice_id=141',
+              ai_ready: true,
+            },
+          ],
+        },
+      },
+    ]),
+  );
+  render(<AskAgentButton reports />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  expect(await screen.findByTestId('ask-reports')).toBeInTheDocument();
+  expect(screen.queryByTestId('ask-agent-button')).not.toBeInTheDocument();
+  expect(
+    screen.getByText('Online · answers from every report you can see'),
+  ).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole('button', {
+      name: 'Which report shows turnover by segment?',
+    }),
+  );
+  const found = await screen.findByRole('navigation', {
+    name: 'Reports found',
+  });
+  expect(found).toHaveTextContent('Trading Desk');
+  expect(
+    screen.getByRole('link', { name: /Weekly turnover by market segment/ }),
+  ).toHaveAttribute('href', '/explore/?slice_id=141');
+  const body = JSON.parse(
+    String(
+      fetchMock.callHistory.lastCall('glob:*/api/v1/agent/ask')?.options.body,
+    ),
+  );
+  expect(body).toEqual({ question: 'Which report shows turnover by segment?' });
+  expect(
+    fetchMock.callHistory.calls('glob:*/api/v1/dashboard_agent/*'),
+  ).toHaveLength(0);
+});
+
+test('on the Ask reports page, says why it cannot answer', async () => {
+  fetchMock.get('glob:*/api/v1/agent/reports', {
+    result: {
+      available: false,
+      reason: 'None of the data you can see is approved for AI yet.',
+      sample_questions: [],
+    },
+  });
+  render(<AskAgentButton reports />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  expect(
+    await screen.findByText(
+      'None of the data you can see is approved for AI yet.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.queryByTestId('ask-reports')).not.toBeInTheDocument();
+});
+
+test('on the Ask reports page, says so without the Agents permission', async () => {
+  render(<AskAgentButton reports />, {
+    useRedux: true,
+    initialState: without,
+  });
+  expect(
+    await screen.findByText('You don’t have access to Ask AI.'),
+  ).toBeInTheDocument();
+  expect(fetchMock.callHistory.calls()).toHaveLength(0);
+});
