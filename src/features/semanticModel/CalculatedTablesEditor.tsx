@@ -46,6 +46,7 @@ import {
   ModelMeasure,
   SemanticModel,
 } from './types';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const Box = styled.div`
   ${({ theme }) => css`
@@ -317,7 +318,9 @@ export function CalculatedTablesEditor({
                 </Button>
                 {table.dataset_id && (
                   <Typography.Link
-                    href={`/explore/?datasource_type=table&datasource_id=${table.dataset_id}`}
+                    href={ensureAppRoot(
+                      `/explore/?datasource_type=table&datasource_id=${table.dataset_id}`,
+                    )}
                     target="_blank"
                   >
                     {t('Open dataset')}

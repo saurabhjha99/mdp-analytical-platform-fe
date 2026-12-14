@@ -95,4 +95,4 @@ export const deleteBookmark = (
 
 /** Where a bookmark opens: its permalink, which restores the view. */
 export const bookmarkUrl = (bookmark: Bookmark) =>
-  `/superset/dashboard/p/${bookmark.permalink}/`;
+  `/dashboard/p/${bookmark.permalink}/`;

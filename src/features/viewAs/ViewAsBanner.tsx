@@ -33,7 +33,7 @@ export default function ViewAsBanner({ viewing }: { viewing?: Principal }) {
     setBusy(true);
     try {
       await stopViewAs();
-      navigateTo('/superset/welcome/', { assign: true });
+      navigateTo('/welcome/', { assign: true });
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
