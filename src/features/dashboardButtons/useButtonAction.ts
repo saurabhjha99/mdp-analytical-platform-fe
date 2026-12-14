@@ -88,13 +88,9 @@ export function useButtonAction() {
       }
       const url = action.url ?? '';
       if (!isSafeUrl(url)) return t('The button has no valid web address.');
-      if (action.newTab) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } else if (/^https?:/i.test(url)) {
-        window.location.assign(url);
-      } else {
-        navigateTo(url, { assign: true });
-      }
+      // External or in-app: navigateTo checks the scheme and adds the app
+      // root to in-app paths, in this tab or a new one.
+      navigateTo(url, { newWindow: Boolean(action.newTab), assign: true });
       return null;
     },
     [dashboardId, dataMask, dispatch, tabs],
