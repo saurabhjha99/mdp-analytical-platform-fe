@@ -22,14 +22,24 @@ import path from 'path';
 
 // Runs the actual inline script from the OAuth2 popup callback template
 // (not a reimplementation of it), so a future edit to the template can't
-// silently drift from this regression coverage.
-const TEMPLATE_PATH = path.join(
-  __dirname,
-  '../../../../superset/templates/superset/oauth2.html',
-);
+// silently drift from this regression coverage. The template is a backend
+// file: in a monorepo it sits beside the frontend; with the frontend and
+// backend in separate checkouts, MDP_BACKEND_DIR or a sibling
+// mdp-analytical-platform-be checkout supplies it.
+const TEMPLATE = 'superset/templates/superset/oauth2.html';
+const TEMPLATE_PATH = [
+  path.join(__dirname, '../../../../', TEMPLATE),
+  process.env.MDP_BACKEND_DIR
+    ? path.join(process.env.MDP_BACKEND_DIR, TEMPLATE)
+    : '',
+  path.join(__dirname, '../../../../mdp-analytical-platform-be', TEMPLATE),
+].find(candidate => candidate && fs.existsSync(candidate));
+
+// Without the backend checkout there is no template to run.
+const testWithTemplate = TEMPLATE_PATH ? test : test.skip;
 
 function extractCallbackScript(): string {
-  const html = fs.readFileSync(TEMPLATE_PATH, 'utf-8');
+  const html = fs.readFileSync(TEMPLATE_PATH as string, 'utf-8');
   const script = new DOMParser()
     .parseFromString(html, 'text/html')
     .querySelector('script')?.textContent;
@@ -79,37 +89,43 @@ function runCallbackScript({
   return closeMock;
 }
 
-test('closes the popup once the storage signal is sent', () => {
+testWithTemplate('closes the popup once the storage signal is sent', () => {
   const closeMock = runCallbackScript({});
 
   expect(closeMock).toHaveBeenCalledTimes(1);
 });
 
-test('closes the popup once the BroadcastChannel signal is sent', () => {
-  const closeMock = runCallbackScript({
-    broadcastChannel: jest.fn().mockImplementation(() => ({
-      postMessage: jest.fn(),
-      close: jest.fn(),
-    })),
-    setItem: () => {
+testWithTemplate(
+  'closes the popup once the BroadcastChannel signal is sent',
+  () => {
+    const closeMock = runCallbackScript({
+      broadcastChannel: jest.fn().mockImplementation(() => ({
+        postMessage: jest.fn(),
+        close: jest.fn(),
+      })),
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+
+    expect(closeMock).toHaveBeenCalledTimes(1);
+  },
+);
+
+testWithTemplate(
+  'leaves the popup open when both channels fail, so the re-run instructions stay visible',
+  () => {
+    function BlockedBroadcastChannel(): BroadcastChannel {
       throw new Error('blocked');
-    },
-  });
+    }
+    const closeMock = runCallbackScript({
+      broadcastChannel:
+        BlockedBroadcastChannel as unknown as () => BroadcastChannel,
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
 
-  expect(closeMock).toHaveBeenCalledTimes(1);
-});
-
-test('leaves the popup open when both channels fail, so the re-run instructions stay visible', () => {
-  function BlockedBroadcastChannel(): BroadcastChannel {
-    throw new Error('blocked');
-  }
-  const closeMock = runCallbackScript({
-    broadcastChannel:
-      BlockedBroadcastChannel as unknown as () => BroadcastChannel,
-    setItem: () => {
-      throw new Error('blocked');
-    },
-  });
-
-  expect(closeMock).not.toHaveBeenCalled();
-});
+    expect(closeMock).not.toHaveBeenCalled();
+  },
+);
