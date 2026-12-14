@@ -60,6 +60,7 @@ import {
   Suggestion,
   TableInfo,
 } from 'src/features/semanticModel';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -450,7 +451,9 @@ export default function SemanticModelPage() {
             {datasetId && (
               <Button
                 buttonStyle="secondary"
-                href={`/explore/?datasource_type=table&datasource_id=${datasetId}`}
+                href={ensureAppRoot(
+                  `/explore/?datasource_type=table&datasource_id=${datasetId}`,
+                )}
               >
                 {t('Explore')}
               </Button>
