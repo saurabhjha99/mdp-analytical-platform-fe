@@ -47,6 +47,7 @@ import * as chartActions from 'src/components/Chart/chartAction';
 import * as datasourceActions from 'src/dashboard/actions/datasources';
 import type { ExplorePageState } from 'src/explore/types';
 import ExploreViewContainer from '.';
+import { brandName } from 'src/utils/brand';
 
 jest.doMock('@superset-ui/core', () => ({
   __esModule: true,
@@ -2022,7 +2023,7 @@ test('document.title falls back to the app name on unmount, not the title presen
 
     unmount();
 
-    expect(document.title).toBe('Superset');
+    expect(document.title).toBe(brandName());
   } finally {
     document.title = titleBeforeTest;
   }
