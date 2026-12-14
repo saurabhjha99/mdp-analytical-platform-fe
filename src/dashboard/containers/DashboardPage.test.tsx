@@ -62,6 +62,7 @@ import {
   resetFilterKeyHold,
 } from 'src/dashboard/util/sharedFilterStateHold';
 import { DashboardPage } from './DashboardPage';
+import { brandName } from 'src/utils/brand';
 
 const mockTheme = {
   id: 42,
@@ -853,7 +854,7 @@ test('document.title falls back to the app name on unmount, not the title presen
 
     unmount();
 
-    expect(document.title).toBe('Superset');
+    expect(document.title).toBe(brandName());
   } finally {
     document.title = titleBeforeTest;
   }

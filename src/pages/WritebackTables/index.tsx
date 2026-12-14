@@ -42,6 +42,7 @@ import {
   WritebackSetup,
   WritebackTable,
 } from 'src/features/writeback/api';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const Body = styled.div`
   ${({ theme }) => css`
@@ -356,7 +357,9 @@ export default function WritebackTables() {
                 </Flex>
                 <Flex gap="small">
                   <Typography.Link
-                    href={`/explore/?datasource_type=table&datasource_id=${table.dataset_id}&viz_type=mdp_input_form`}
+                    href={ensureAppRoot(
+                      `/explore/?datasource_type=table&datasource_id=${table.dataset_id}&viz_type=mdp_input_form`,
+                    )}
                   >
                     {t('Make a form')}
                   </Typography.Link>

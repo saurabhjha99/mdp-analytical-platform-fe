@@ -37,6 +37,7 @@ import {
 } from 'src/features/agentLog/ask';
 import AnswerView from 'src/features/agentChat/AnswerView';
 import ToolSteps from 'src/features/agentChat/ToolSteps';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const Layout = styled.div`
   ${({ theme }) => css`
@@ -118,7 +119,7 @@ export default function AgentAsk() {
           {t(
             'Ask a dashboard’s agent a question and see each step it takes. Questions are logged in the Agent log. Only datasets approved for AI are used.',
           )}{' '}
-          <Typography.Link href="/agentlog/">
+          <Typography.Link href={ensureAppRoot('/agentlog/')}>
             {t('Open the Agent log')}
           </Typography.Link>
         </Typography.Text>

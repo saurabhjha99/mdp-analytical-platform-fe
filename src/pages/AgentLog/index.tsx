@@ -41,6 +41,7 @@ import {
   loadLog,
   loadMessage,
 } from 'src/features/agentLog/api';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const Layout = styled.div`
   ${({ theme }) => css`
@@ -404,7 +405,10 @@ export default function AgentLog() {
                 sortComparator={() => 0}
               />
             </div>
-            <Button buttonStyle="secondary" href="/agentlog/ask/">
+            <Button
+              buttonStyle="secondary"
+              href={ensureAppRoot('/agentlog/ask/')}
+            >
               {t('Ask an agent')}
             </Button>
             <Button

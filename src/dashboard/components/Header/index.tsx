@@ -1044,7 +1044,7 @@ const Header = ({ onOpenMobileFilters }: HeaderComponentProps): JSX.Element => {
           id={dashboardInfo.id}
           title={dashboardTitle ?? ''}
           link={`${window.location.origin}${makeUrl(
-            `/superset/dashboard/${dashboardInfo.slug || dashboardInfo.id}/`,
+            `/dashboard/${dashboardInfo.slug || dashboardInfo.id}/`,
           )}`}
           canManage={Boolean(userCanEdit)}
           onHide={() => setShowingShareModal(false)}
