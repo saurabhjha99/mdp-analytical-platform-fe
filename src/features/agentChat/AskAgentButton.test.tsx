@@ -411,3 +411,24 @@ test('on the Ask reports page, a dataset link pins the questions to that dataset
   expect(screen.queryByText('How many clients?')).not.toBeInTheDocument();
   window.history.pushState({}, '', '/');
 });
+
+test('on a dashboard, offers a summary first unless the author already does', async () => {
+  render(<AskAgentButton dashboardId={11} />, {
+    useRedux: true,
+    initialState: withAgents,
+  });
+  await userEvent.click(await screen.findByTestId('ask-agent-button'));
+  const suggestions = screen
+    .getAllByRole('button')
+    .map(b => b.getAttribute('aria-label'))
+    .filter(Boolean);
+  expect(suggestions).toEqual(
+    expect.arrayContaining([
+      'Summarize this dashboard',
+      'Which segment has the most orders?',
+    ]),
+  );
+  expect(suggestions.indexOf('Summarize this dashboard')).toBeLessThan(
+    suggestions.indexOf('Which segment has the most orders?'),
+  );
+});
