@@ -56,6 +56,7 @@ import {
   profileRecipe,
   TableProfile,
 } from 'src/features/prepareData';
+import { ensureAppRoot } from 'src/utils/navigationUtils';
 
 const PREVIEW_ROWS = 100;
 const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -472,7 +473,9 @@ export default function PrepareData() {
             {datasetId && (
               <Button
                 buttonStyle="secondary"
-                href={`/explore/?datasource_type=table&datasource_id=${datasetId}`}
+                href={ensureAppRoot(
+                  `/explore/?datasource_type=table&datasource_id=${datasetId}`,
+                )}
               >
                 {t('Explore')}
               </Button>

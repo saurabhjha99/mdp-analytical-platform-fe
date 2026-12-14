@@ -41,7 +41,7 @@ export default function ViewAsModal({ show, onHide }: Props) {
     try {
       await startViewAs(who.kind, who.id);
       // A full load, so nothing fetched as the administrator stays on screen.
-      navigateTo('/superset/welcome/', { assign: true });
+      navigateTo('/welcome/', { assign: true });
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
