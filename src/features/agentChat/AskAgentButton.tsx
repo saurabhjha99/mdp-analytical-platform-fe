@@ -393,6 +393,15 @@ const PageFrame = styled.section`
   `}
 `;
 
+/** The author's sample questions, led by a dashboard summary (ai01). */
+const withSummary = (questions: string[]): string[] => {
+  const summary = t('Summarize this dashboard');
+  const asked = questions.some(
+    q => q.trim().toLowerCase() === summary.toLowerCase(),
+  );
+  return asked ? questions : [summary, ...questions];
+};
+
 export default function AskAgentButton({
   dashboardId,
   chartId,
@@ -453,7 +462,16 @@ export default function AskAgentButton({
         .catch(() => setAgent(null));
     } else if (dashboardId) {
       loadDashboardAgent(dashboardId)
-        .then(found => setAgent(found.enabled ? found : null))
+        .then(found =>
+          setAgent(
+            found.enabled
+              ? {
+                  name: found.name,
+                  sample_questions: withSummary(found.sample_questions),
+                }
+              : null,
+          ),
+        )
         .catch(() => setAgent(null));
     }
   }, [allowed, dashboardId, chartId, reports]);
