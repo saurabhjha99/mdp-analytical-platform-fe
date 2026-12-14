@@ -51,7 +51,7 @@ test('names who is being viewed as, and stops', async () => {
   expect(screen.getByText(/Viewing as the role Gamma/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Stop viewing' }));
   await waitFor(() =>
-    expect(navigateTo).toHaveBeenCalledWith('/superset/welcome/', {
+    expect(navigateTo).toHaveBeenCalledWith('/welcome/', {
       assign: true,
     }),
   );
